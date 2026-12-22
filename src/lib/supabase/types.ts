@@ -37,6 +37,142 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"cash_entries": {
+                  Row: {
+                    "actor_id": string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at": string,"description": string | null,"id": number,"method": Database["public"]['Enums']["payment_method"],"order_id": string | null,"reverses_id": number | null,"session_id": number,"store_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method": Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"reverses_id"?: number | null,"session_id": number,"store_id": number
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"actor_name"?: string,"amount"?: number,"category"?: Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method"?: Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"reverses_id"?: number | null,"session_id"?: number,"store_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_entries_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_entries_reverses_id_fkey"
+      columns: ["reverses_id"]
+isOneToOne: true
+      referencedRelation: "cash_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_entries_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "cash_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_entries_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cash_sessions": {
+                  Row: {
+                    "closed_at": string | null,"closed_by": string | null,"counted_amount": number | null,"expected_amount": number | null,"id": number,"note": string | null,"opened_at": string,"opened_by": string,"opening_amount": number,"store_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"counted_amount"?: number | null,"expected_amount"?: number | null,"id"?: never,"note"?: string | null,"opened_at"?: string,"opened_by": string,"opening_amount": number,"store_id": number
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"closed_by"?: string | null,"counted_amount"?: number | null,"expected_amount"?: number | null,"id"?: never,"note"?: string | null,"opened_at"?: string,"opened_by"?: string,"opening_amount"?: number,"store_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cash_sessions_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoices": {
+                  Row: {
+                    "blocked_parts": (string)[],"created_at": string,"order_id": string,"status": Database["public"]['Enums']["invoice_status"],"store_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_parts"?: (string)[],"created_at"?: string,"order_id": string,"status": Database["public"]['Enums']["invoice_status"],"store_id": number
+                  }
+                  Update: {
+                    "blocked_parts"?: (string)[],"created_at"?: string,"order_id"?: string,"status"?: Database["public"]['Enums']["invoice_status"],"store_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "code": string,"line": number,"name": string,"order_id": string,"part_id": string,"quantity": number,"source_store_id": number,"total": number,"unit": string,"unit_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"line": number,"name": string,"order_id": string,"part_id": string,"quantity": number,"source_store_id": number,"total": number,"unit": string,"unit_price": number
+                  }
+                  Update: {
+                    "code"?: string,"line"?: number,"name"?: string,"order_id"?: string,"part_id"?: string,"quantity"?: number,"source_store_id"?: number,"total"?: number,"unit"?: string,"unit_price"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_part_id_fkey"
+      columns: ["part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_source_store_id_fkey"
+      columns: ["source_store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cashier_id": string | null,"cashier_name": string | null,"created_at": string,"customer_document": string | null,"customer_name": string | null,"discount": number,"id": string,"number": number,"paid_at": string | null,"seller_id": string | null,"seller_name": string,"status": Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id": string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name": string,"status"?: Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"total": number
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id"?: string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: number,"subtotal"?: number,"total"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"part_costs": {
                   Row: {
                     "cost": number,"part_id": string
@@ -111,6 +247,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"settings": {
+                  Row: {
+                    "employee_discount_limit": number,"id": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "employee_discount_limit"?: number,"id"?: boolean
+                  }
+                  Update: {
+                    "employee_discount_limit"?: number,"id"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"stock": {
                   Row: {
                     "counted_at": string | null,"minimum": number,"part_id": string,"quantity": number,"store_id": number
@@ -139,17 +289,23 @@ isOneToOne: false
                   ]
                 },"stock_movements": {
                   Row: {
-                    "actor_id": string | null,"actor_name": string,"balance": number,"created_at": string,"delta": number,"id": number,"kind": Database["public"]['Enums']["movement_kind"],"note": string | null,"part_id": string,"store_id": number,"transfer_id": string | null
+                    "actor_id": string | null,"actor_name": string,"balance": number,"created_at": string,"delta": number,"id": number,"kind": Database["public"]['Enums']["movement_kind"],"note": string | null,"order_id": string | null,"part_id": string,"store_id": number,"transfer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"actor_name": string,"balance": number,"created_at"?: string,"delta": number,"id"?: never,"kind": Database["public"]['Enums']["movement_kind"],"note"?: string | null,"part_id": string,"store_id": number,"transfer_id"?: string | null
+                    "actor_id"?: string | null,"actor_name": string,"balance": number,"created_at"?: string,"delta": number,"id"?: never,"kind": Database["public"]['Enums']["movement_kind"],"note"?: string | null,"order_id"?: string | null,"part_id": string,"store_id": number,"transfer_id"?: string | null
                   }
                   Update: {
-                    "actor_id"?: string | null,"actor_name"?: string,"balance"?: number,"created_at"?: string,"delta"?: number,"id"?: never,"kind"?: Database["public"]['Enums']["movement_kind"],"note"?: string | null,"part_id"?: string,"store_id"?: number,"transfer_id"?: string | null
+                    "actor_id"?: string | null,"actor_name"?: string,"balance"?: number,"created_at"?: string,"delta"?: number,"id"?: never,"kind"?: Database["public"]['Enums']["movement_kind"],"note"?: string | null,"order_id"?: string | null,"part_id"?: string,"store_id"?: number,"transfer_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "stock_movements_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "stock_movements_part_id_fkey"
       columns: ["part_id"]
 isOneToOne: false
@@ -183,8 +339,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "adjust_stock":
+            "add_cash_entry":
+{ Args: { "p_amount": number,"p_category": Database["public"]['Enums']["cash_category"],"p_description"?: string,"p_method": Database["public"]['Enums']["payment_method"],"p_store": number }; Returns: undefined
+                           },
+"adjust_stock":
 { Args: { "p_delta": number,"p_note": string,"p_part": string,"p_store": number }; Returns: number
+                           },
+"cancel_order":
+{ Args: { "p_order": string,"p_reason"?: string }; Returns: undefined
+                           },
+"close_cash":
+{ Args: { "p_counted": number,"p_note"?: string,"p_store": number }; Returns: undefined
                            },
 "count_stock":
 { Args: { "p_note"?: string,"p_part": string,"p_quantity": number,"p_store": number }; Returns: number
@@ -192,8 +357,20 @@ isOneToOne: false
 "import_parts":
 { Args: { "p_rows": Json }; Returns: Json
                            },
+"open_cash":
+{ Args: { "p_amount": number,"p_store": number }; Returns: undefined
+                           },
 "part_groups":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"pay_order":
+{ Args: { "p_order": string,"p_payments": Json,"p_total": number }; Returns: undefined
+                           },
+"reverse_cash_entry":
+{ Args: { "p_entry": number }; Returns: undefined
+                           },
+"save_order":
+{ Args: { "p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number }; Returns: number
                            },
 "save_part":
 { Args: { "p_active": boolean,"p_barcode": string,"p_code": string,"p_cost": number,"p_group": string,"p_id": string,"p_manufacturer_code": string,"p_name": string,"p_notes": string,"p_price": number,"p_unit": string }; Returns: string
@@ -202,6 +379,9 @@ isOneToOne: false
 { Args: { "p_filter"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_store"?: number }; Returns: {
               "active": boolean,"code": string,"group_name": string,"id": string,"manufacturer_code": string,"name": string,"price": number,"stock": Json,"total": number,"unit": string
             }[]
+                           },
+"set_discount_limit":
+{ Args: { "p_limit": number }; Returns: undefined
                            },
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined
@@ -219,7 +399,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
+            "cash_category": "part_sale"|"service_appliance"|"service_refrigeration"|"service_workshop"|"service_external"|"other_income"|"expense"|"cash_supply"|"cash_withdrawal","invoice_status": "simulated"|"blocked"|"cancelled","movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in"|"sale"|"sale_return","order_status": "open"|"paid"|"cancelled","payment_method": "cash"|"pix"|"debit"|"credit","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -339,7 +519,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
+            "cash_category": ["part_sale", "service_appliance", "service_refrigeration", "service_workshop", "service_external", "other_income", "expense", "cash_supply", "cash_withdrawal"],"invoice_status": ["simulated", "blocked", "cancelled"],"movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in", "sale", "sale_return"],"order_status": ["open", "paid", "cancelled"],"payment_method": ["cash", "pix", "debit", "credit"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
           }
         }
 } as const
