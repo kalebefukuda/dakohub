@@ -9,6 +9,9 @@ Web system for two small repair-parts stores. Works on computer, tablet and phon
 - Separate stock per store, transfers between stores and full history
 - Gradual stock count from the phone
 - Import of parts from the previous system
+- Sales: the seller builds the order, the cashier receives and stock follows
+- Daily cash opening and closing, and a cash book per store
+- Simulated receipt, with no fiscal value
 
 ## Run locally
 
