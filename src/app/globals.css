@@ -90,3 +90,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Receipt printers use 80 mm paper. */
+@media print {
+  @page { margin: 4mm; }
+  html { background: white; }
+  .receipt { max-width: 72mm; border: 0; border-radius: 0; padding: 0; color: black; }
+}

@@ -5,8 +5,8 @@ import { getSession, roleLabels } from "@/lib/session";
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { profile, stores, store } = await getSession();
   return (
-    <div className="mx-auto max-w-[1240px] md:grid md:grid-cols-[232px_minmax(0,1fr)]">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-canvas px-4 py-3 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-7 md:border-b-0 md:border-r md:px-5 md:py-8">
+    <div className="mx-auto max-w-[1240px] md:grid md:grid-cols-[232px_minmax(0,1fr)] print:block">
+      <div className="print:hidden sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-canvas px-4 py-3 md:h-dvh md:flex-col md:items-stretch md:justify-start md:gap-7 md:border-b-0 md:border-r md:px-5 md:py-8">
         <p className="text-lg font-bold tracking-[-0.03em] text-accent md:px-3">DakoHub</p>
         <StoreSwitch stores={stores} current={store} fixed={profile.role === "employee"} />
         <Nav role={profile.role} />
