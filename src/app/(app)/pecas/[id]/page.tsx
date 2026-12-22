@@ -102,7 +102,10 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
             <dt className="text-sm text-muted md:text-base">NCM (para a nota)</dt>
             <dd>
               {tax?.ncm ?? "Falta preencher"}
-              {tax?.ncm && tax.status !== "reviewed" && <span className="text-muted"> · falta o contador conferir</span>}
+              {tax?.ncm && tax.status === "doubtful" && (
+                <span className="text-danger"> · pode ser de outra peça, falta alguém confirmar</span>
+              )}
+              {tax?.ncm && tax.status === "unreviewed" && <span className="text-muted"> · falta o contador conferir</span>}
             </dd>
           </div>
         </dl>

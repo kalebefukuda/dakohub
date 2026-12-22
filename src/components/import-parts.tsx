@@ -72,7 +72,8 @@ export function ImportParts() {
         ["Com estoque negativo", rows.filter((r) => r.quantity < 0).length],
         ["Sem preço", rows.filter((r) => !hasPrice(r.price)).length],
         ["Inativas", rows.filter((r) => !r.active).length],
-        ["Com NCM", rows.filter((r) => r.ncm).length],
+        ["Com NCM de par seguro", rows.filter((r) => r.ncm && !r.tax_doubtful).length],
+        ["Com NCM a confirmar", rows.filter((r) => r.ncm && r.tax_doubtful).length],
       ]
     : [];
 

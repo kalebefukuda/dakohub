@@ -34,6 +34,7 @@ TypeScript · Next.js (App Router) · Tailwind CSS · Supabase (Postgres, Auth) 
 - **Stock may go below zero.** Not everything has been counted, and that must not stop a sale.
 - **Never join the two old systems by part code.** They number parts differently. Use the match file.
 - **Never invent tax data.** Accounting defines it; imported values stay `unreviewed` or `doubtful` until then.
+  `doubtful` means the match between the two old systems may be wrong: such a part must never go on an invoice.
 - **No store data in the repository**: no customer, price, cost, tax ID or exported file. `supabase/seed.sql` is made up.
 - `src/lib/supabase/admin.ts` skips every database rule. Call `requireOwner()` first.
 - Migrations already applied online are never edited. Add a new one.
