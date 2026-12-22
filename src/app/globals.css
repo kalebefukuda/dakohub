@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-canvas: #f6f7f6;
+  --color-surface: #ffffff;
+  --color-line: #e2e6e4;
+  --color-ink: #17211e;
+  --color-muted: #5b6864;
+  --color-accent: #0f5f55;
+  --color-accent-strong: #0a4a42;
+  --color-accent-soft: #e6f0ee;
+  --color-danger: #a3271f;
+  --color-danger-soft: #faeceb;
+  --radius-card: 14px;
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: -0.006em;
+  }
+  h1, h2 {
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  button, summary, [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+/* 16px on phones keeps iOS from zooming into the field. */
+@utility field {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  background: var(--color-surface);
+  border: 1px solid #cbd3d0;
+  border-radius: 12px;
+  font-size: 16px;
+  &::placeholder { color: #7d8985; }
+  &:disabled { background: var(--color-canvas); color: var(--color-muted); }
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  &:disabled { opacity: 0.55; cursor: default; }
+}
+
+@utility btn-primary {
+  background: var(--color-accent);
+  color: white;
+  &:hover:not(:disabled) { background: var(--color-accent-strong); }
+}
+
+@utility btn-quiet {
+  background: var(--color-surface);
+  border: 1px solid #cbd3d0;
+  &:hover:not(:disabled) { border-color: var(--color-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,45 @@
+# DakoHub
+
+Web system for two small repair-parts stores. Works on computer, tablet and phone.
+
+## Ready so far
+
+- Sign-in with three kinds of access: owner, employee and accountant
+- Parts register with search by name, store code or manufacturer code
+- Separate stock per store, transfers between stores and full history
+- Gradual stock count from the phone
+- Import of parts from the previous system
+
+## Run locally
+
+Needs Node 22 and Docker.
+
+```bash
+npm install
+npm run db:start            # prints the URL and keys
+cp .env.example .env.local  # fill in with those values
+npm run db:reset            # creates the tables and made-up data
+npm run dev
+```
+
+Sign in at http://localhost:3000 with `dono@exemplo.test`, `matriz@exemplo.test`, `filial@exemplo.test` or
+`contador@exemplo.test`. The password is `dakohub-local`. These users exist only on your computer.
+
+## Checks
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run test:db && npm run build
+```
+
+## Put online
+
+1. Create a Supabase project, apply `supabase/migrations` and turn off "Allow new users to sign up".
+2. Set the three variables from `.env.example` in the hosting service.
+3. Create the first user in Supabase (Authentication → Users), then give it access:
+
+   ```sql
+   insert into public.profiles (user_id, full_name, role)
+   select id, 'Your name', 'owner' from auth.users where email = 'you@example.com';
+   ```
+
+Everyone else is created inside the system, under Ajustes → Usuários.
