@@ -17,8 +17,8 @@ Kalebe runs the project for the owner, who is family. Talk to Kalebe in simple B
 
 ## Live now
 
-https://dakohub.vercel.app runs steps 1 to 3 below: parts, stock, count, import, orders, cashier, cash book,
-separate seller and cashier sign-ins, selling offline, and repairs. The main store's parts are imported.
+https://dakohub.vercel.app runs steps 1 to 4 below, except the automatic arrival of invoices: parts, stock, count, import, orders, cashier, cash book,
+separate seller and cashier sign-ins, selling offline, repairs, purchases and accounts payable. The main store's parts are imported.
 Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
 ## Look
@@ -34,7 +34,7 @@ On a phone a table keeps at most the name and one or two numbers; mark the other
 | 1 | Sign-in, parts, stock per store, count, import from the old system | Done |
 | 2 | Order, cashier, cash book, simulated receipt, offline sale | Done |
 | 3 | Repairs | Done |
-| 4 | Purchases | **Next** |
+| 4 | Purchases and accounts payable | Done, except the automatic arrival of invoices |
 | 5 | Real invoices | Waits for accounting |
 | 6 | Card and PIX | Waits for accounting and the banks |
 | 7 | Real use | Not started |
@@ -89,7 +89,7 @@ Accounting (holds steps 5 and 6):
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223150000` are applied online. For a new one:
+All migrations in `supabase/migrations` up to `20261223200000` are applied online. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
@@ -126,6 +126,19 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - Parts come only from the repair's own store: transfer first if the other store has it. Repairs need internet.
 - The slips have no fiscal value. Step 5 has to decide how the parts used in a repair get their receipt.
 
+## Purchases and bills
+
+- Only the owner sees them, because they show cost. Employees see just the quantity, in the stock history.
+- A purchase is a draft until the owner receives it. Receiving moves stock, updates the cost and creates the bills, all or nothing.
+- It starts from the supplier's XML, read in the browser by `src/lib/invoice-xml.ts`, or is typed. The file itself and its tax data are not kept.
+- An item is matched by what was chosen last time for that supplier, code and unit, or by the same barcode. Never by a similar code.
+- `pack` is how many of our units come in each of theirs: a box of 12, a 50 m roll.
+- The cost is the last one paid, not an average. What the invoice charges beyond the items is shared by value.
+- Undoing puts the purchase back as a draft, takes the stock out and cancels the bills. It is refused while a bill is paid.
+- A bill paid from the drawer is an expense in the cash book. One paid by the bank is not in the cash book.
+- When invoices start arriving by themselves, they only have to call `save_purchase` and wait as drafts.
+- Not done: a screen to rename suppliers, bills that repeat every month.
+
 ## Confirmed decisions
 
 - The seller builds the order, the cashier only confirms the payment, and stock follows. The order appears by itself to the cashier.
@@ -147,6 +160,8 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - A part taken from the other store counts as a transfer followed by a sale.
 - A sale made offline keeps the price the device had. If the price or discount no longer matches, the sale is still accepted and marked to be checked.
 - Offline, only whoever has the cashier duty sells. A seller-only sign-in just looks up parts and prices.
+- Only the owner enters purchases and pays bills. The cost of a part is the last one paid.
+- Bills due within 7 days show as a warning on the owner's first screen.
 - An offline sale is sent when the internet returns and needs the store's cash open.
 
 ## Asked, no answer yet

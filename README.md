@@ -13,6 +13,7 @@ Web system for two small repair-parts stores. Works on computer, tablet and phon
 - Daily cash opening and closing, and a cash book per store
 - Simulated receipt, with no fiscal value
 - Repairs from arrival to delivery: quote, customer answer, parts used, payment and printed slips
+- Purchases from the supplier's invoice file or typed, with stock entry, cost and accounts payable
 - Selling when the internet drops, sent by itself when it returns
 
 ## Run locally
