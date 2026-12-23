@@ -86,11 +86,13 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
                     <p className="font-medium">
                       {e.order_id && e.orders
                         ? <Link className="hover:text-accent" href={`/vendas/${e.order_id}`}>Pedido {e.orders.number}</Link>
-                        : categoryLabels[e.category]}
+                        : e.repair_id && profile.role !== "accountant"
+                          ? <Link className="hover:text-accent" href={`/consertos/${e.repair_id}`}>{categoryLabels[e.category]}</Link>
+                          : categoryLabels[e.category]}
                       {e.description && <span className="font-normal text-muted"> · {e.description}</span>}
                     </p>
                     <p className="text-sm text-muted">{methodLabels[e.method]} · {e.actor_name} · {formatDateTime(e.created_at)}</p>
-                    {profile.role === "owner" && !e.order_id && !e.reverses_id && !reversed.has(e.id) && (
+                    {profile.role === "owner" && !e.order_id && !e.repair_id && !e.reverses_id && !reversed.has(e.id) && (
                       <details className="text-sm">
                         <summary className="inline-flex min-h-11 items-center font-medium text-accent">Desfazer</summary>
                         <ActionForm action={reverseEntry} submit="Sim, desfazer">

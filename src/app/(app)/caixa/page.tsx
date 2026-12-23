@@ -6,6 +6,7 @@ import { CashEntryForm } from "@/components/cash-entry-form";
 import { QueueWatcher } from "@/components/queue-watcher";
 import { Empty, Field, PageHeader } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { statusLabels } from "@/lib/repairs";
 import { sum } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { closeCash, openCash } from "./actions";
@@ -15,11 +16,12 @@ export const metadata: Metadata = { title: "Caixa" };
 export default async function CashierPage() {
   const { supabase, profile, store, canReceive } = await getSession();
   if (!canReceive) redirect(profile.role === "accountant" ? "/livro-caixa" : "/vender");
-  const [{ data: session, error }, { data: orders, error: ordersError }] = await Promise.all([
+  const [{ data: session, error }, { data: orders, error: ordersError }, { data: repairs, error: repairsError }] = await Promise.all([
     supabase.from("cash_sessions").select("*, cash_entries(amount, method)").eq("store_id", store.id).is("closed_at", null).maybeSingle(),
     supabase.from("orders").select("*, order_items(name)").eq("store_id", store.id).eq("status", "open").order("created_at"),
+    supabase.from("repairs").select("id, number, status, customer_name, appliance, total").eq("store_id", store.id).in("status", ["ready", "refused"]).order("created_at"),
   ]);
-  if (error || ordersError) throw error ?? ordersError;
+  if (error || ordersError || repairsError) throw error ?? ordersError ?? repairsError;
 
   if (!session) {
     return (
@@ -43,7 +45,7 @@ export default async function CashierPage() {
 
   return (
     <>
-      <QueueWatcher store={store.id} version={orders.map((o) => `${o.id}:${o.total}`).join()} />
+      <QueueWatcher store={store.id} version={orders.map((o) => `${o.id}:${o.total}`).join()} repairs={repairs.map((r) => `${r.id}:${r.total}`).join()} />
       <PageHeader title={`Caixa: ${store.name}`}>
         Aberto por {session.opened_by} em {formatDateTime(session.opened_at)}.
       </PageHeader>
@@ -66,6 +68,26 @@ export default async function CashierPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {repairs.length > 0 && (
+        <section className="mt-12">
+          <h2 className="mb-1 text-xl font-semibold">Consertos para entregar</h2>
+          <p className="mb-4 text-muted">Abra quando o cliente vier buscar o aparelho.</p>
+          <ul className="card divide-y divide-line overflow-hidden">
+            {repairs.map((repair) => (
+              <li key={repair.id}>
+                <Link href={`/consertos/${repair.id}`} className="flex items-center justify-between gap-4 px-4 py-4 -outline-offset-2 transition-colors hover:bg-canvas md:px-6">
+                  <span className="min-w-0">
+                    <span className="block font-semibold">Conserto {repair.number} · {repair.customer_name}</span>
+                    <span className="block text-sm text-muted">{repair.appliance} · {statusLabels[repair.status]}</span>
+                  </span>
+                  <span className="shrink-0 text-xl font-bold tracking-[-0.02em] tabular-nums">{formatMoney(repair.total)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="mt-12">

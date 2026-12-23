@@ -9,10 +9,12 @@ type Props = {
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
+  /** For a step that is not the main one on the screen. */
+  quiet?: boolean;
 };
 
 /** Form that keeps what was typed when something goes wrong, and always says what happened. */
-export function ActionForm({ action, submit, children, className, resetOnSuccess }: Props) {
+export function ActionForm({ action, submit, children, className, resetOnSuccess, quiet }: Props) {
   const [state, dispatch] = useActionState(action, null);
   const [pending, startTransition] = useTransition();
   const form = useRef<HTMLFormElement>(null);
@@ -33,7 +35,7 @@ export function ActionForm({ action, submit, children, className, resetOnSuccess
     >
       {children}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <button className="btn btn-primary" disabled={pending}>
+        <button className={`btn ${quiet ? "btn-quiet" : "btn-primary"}`} disabled={pending}>
           {pending ? "Salvando…" : submit}
         </button>
         <p role="status" className={`text-sm ${state && !state.ok ? "text-danger" : "text-muted"}`}>

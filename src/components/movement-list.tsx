@@ -14,6 +14,8 @@ const labels: Record<Movement["kind"], string> = {
   transfer_in: "Veio da outra loja",
   sale: "Venda",
   sale_return: "Venda cancelada",
+  repair_use: "Usada em conserto",
+  repair_return: "Voltou do conserto",
 };
 
 export function MovementList({ movements, storeNames }: { movements: Movement[]; storeNames: Map<number, string> }) {

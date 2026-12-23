@@ -291,7 +291,7 @@ export function PartPicker({ store, stores, search = searchOnline, onPick }: Pic
           value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
         />
       </div>
-      {onPick && <p className="mt-2 hidden text-sm text-muted md:block">Use as setas para escolher e Enter para colocar no pedido.</p>}
+      {onPick && <p className="mt-2 hidden text-sm text-muted md:block">Use as setas para escolher e Enter para colocar na lista.</p>}
       {text.length >= 2 && rows && (
         rows.length === 0 ? (
           <p className="card mt-4 px-5 py-8 text-center text-muted">
