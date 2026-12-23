@@ -17,8 +17,8 @@ Kalebe runs the project for the owner, who is family. Talk to Kalebe in simple B
 
 ## Live now
 
-https://dakohub.vercel.app runs steps 1 and 2 below: parts, stock, count, import, orders, cashier, cash book,
-separate seller and cashier sign-ins, and selling offline. The main store's parts are imported.
+https://dakohub.vercel.app runs steps 1 to 3 below: parts, stock, count, import, orders, cashier, cash book,
+separate seller and cashier sign-ins, selling offline, and repairs. The main store's parts are imported.
 Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
 ## Plan
@@ -27,15 +27,12 @@ Receipts are simulated and have no fiscal value. The store does not use the syst
 |---|---|---|
 | 1 | Sign-in, parts, stock per store, count, import from the old system | Done |
 | 2 | Order, cashier, cash book, simulated receipt, offline sale | Done |
-| 3 | Repairs | **Next** |
-| 4 | Purchases | Not started |
+| 3 | Repairs | Done |
+| 4 | Purchases | **Next** |
 | 5 | Real invoices | Waits for accounting |
 | 6 | Card and PIX | Waits for accounting and the banks |
 | 7 | Real use | Not started |
 
-- **3. Repairs.** Service order (O.S.) from quote to delivery: customer, appliance, defect, quote, technician and status.
-  Parts used leave the store's stock. Payment goes to the cashier and the cash book, under the existing service
-  categories (appliance, refrigeration, workshop, external). Needs nothing from outside.
 - **4. Purchases.** Accounts payable by supplier and store, with a warning before the due date. Supplier invoices arrive by
   themselves; the owner checks them, and only then do they add stock and create the bill. Buying by the pack and selling by
   unit, meter or kilo belongs here. Automatic arrival needs an account with a fiscal provider.
@@ -86,7 +83,7 @@ Accounting (holds steps 5 and 6):
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223060000` are applied online. For a new one:
+All migrations in `supabase/migrations` up to `20261223150000` are applied online. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
@@ -112,6 +109,17 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - Do not turn on Next's own offline retry for server actions: it could repeat a sale.
 - Service workers need HTTPS or `localhost`. Test with `npm run build && npm start`, then turn the network off in the browser tools.
 
+## Repairs
+
+- Steps: received → quoted → approved → ready → delivered. A refused quote goes to `refused`, with an optional fee, and is then delivered.
+- A part leaves the stock when marked as used, not when paid. It comes back when returned, or when the repair is refused or cancelled.
+- A part already on the quote keeps its price. If an approved quote goes up, the customer has to approve again.
+- In the cash book, parts go under part sale and labor under the service type. A split payment fills the parts first.
+- Undoing a delivery takes the money out of the book and keeps the parts as used.
+- Any employee of the store handles repairs; only the cashier duty receives. The accountant does not see them, because of the phones.
+- Parts come only from the repair's own store: transfer first if the other store has it. Repairs need internet.
+- The slips have no fiscal value. Step 5 has to decide how the parts used in a repair get their receipt.
+
 ## Confirmed decisions
 
 - The seller builds the order, the cashier only confirms the payment, and stock follows. The order appears by itself to the cashier.
@@ -121,6 +129,7 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - The cashier may cancel a paid sale. A reason is required.
 - No credit sales. Sales must work when the internet drops.
 - Colors and logo follow the store's own logo.
+- Repairs: parts leave the stock when used, an optional fee for a refused quote, no deposit, and technicians are only names in a list.
 - Nothing with a monthly cost without asking first.
 - Each piece goes all the way to the live site, so it can be tried there.
 
@@ -133,6 +142,10 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - A sale made offline keeps the price the device had. If the price or discount no longer matches, the sale is still accepted and marked to be checked.
 - Offline, only whoever has the cashier duty sells. A seller-only sign-in just looks up parts and prices.
 - An offline sale is sent when the internet returns and needs the store's cash open.
+
+## Asked, no answer yet
+
+- How many days of warranty a repair has. Until the owner fills it in Ajustes, nothing is printed.
 
 ## Security
 
