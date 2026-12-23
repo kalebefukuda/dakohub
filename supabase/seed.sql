@@ -9,7 +9,9 @@ from (values
   ('00000000-0000-0000-0000-00000000000a', 'dono@exemplo.test'),
   ('00000000-0000-0000-0000-00000000000b', 'matriz@exemplo.test'),
   ('00000000-0000-0000-0000-00000000000c', 'filial@exemplo.test'),
-  ('00000000-0000-0000-0000-00000000000d', 'contador@exemplo.test')
+  ('00000000-0000-0000-0000-00000000000d', 'contador@exemplo.test'),
+  ('00000000-0000-0000-0000-00000000000e', 'vendedor@exemplo.test'),
+  ('00000000-0000-0000-0000-00000000000f', 'caixa@exemplo.test')
 ) as u (id, email);
 
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -20,6 +22,9 @@ insert into public.profiles (user_id, full_name, role, store_id) values
   ('00000000-0000-0000-0000-00000000000b', 'Funcionário Matriz', 'employee', 1),
   ('00000000-0000-0000-0000-00000000000c', 'Funcionário Filial', 'employee', 2),
   ('00000000-0000-0000-0000-00000000000d', 'Contador Exemplo', 'accountant', null);
+insert into public.profiles (user_id, full_name, role, store_id, duty) values
+  ('00000000-0000-0000-0000-00000000000e', 'Vendedor Matriz', 'employee', 1, 'seller'),
+  ('00000000-0000-0000-0000-00000000000f', 'Caixa Matriz', 'employee', 1, 'cashier');
 
 insert into public.parts (code, name, group_name, manufacturer_code, unit, price, notes) values
   ('00101', 'COPO LIQUIDIFICADOR EXEMPLO 2L CRISTAL', 'LIQUIDIFICADOR', 'EX-200.10', 'UN', 48.00, 'Modelos EX200 e EX210'),
