@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"cash_entries": {
                   Row: {
-                    "actor_id": string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at": string,"description": string | null,"id": number,"method": Database["public"]['Enums']["payment_method"],"order_id": string | null,"reverses_id": number | null,"session_id": number,"store_id": number
+                    "actor_id": string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at": string,"description": string | null,"id": number,"method": Database["public"]['Enums']["payment_method"],"order_id": string | null,"repair_id": string | null,"reverses_id": number | null,"session_id": number,"store_id": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method": Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"reverses_id"?: number | null,"session_id": number,"store_id": number
+                    "actor_id"?: string | null,"actor_name": string,"amount": number,"category": Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method": Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"repair_id"?: string | null,"reverses_id"?: number | null,"session_id": number,"store_id": number
                   }
                   Update: {
-                    "actor_id"?: string | null,"actor_name"?: string,"amount"?: number,"category"?: Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method"?: Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"reverses_id"?: number | null,"session_id"?: number,"store_id"?: number
+                    "actor_id"?: string | null,"actor_name"?: string,"amount"?: number,"category"?: Database["public"]['Enums']["cash_category"],"created_at"?: string,"description"?: string | null,"id"?: never,"method"?: Database["public"]['Enums']["payment_method"],"order_id"?: string | null,"repair_id"?: string | null,"reverses_id"?: number | null,"session_id"?: number,"store_id"?: number
                   }
                   Relationships: [
                     {
@@ -54,6 +54,12 @@ export type Database = {
       columns: ["order_id"]
 isOneToOne: false
       referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cash_entries_repair_id_fkey"
+      columns: ["repair_id"]
+isOneToOne: false
+      referencedRelation: "repairs"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "cash_entries_reverses_id_fkey"
@@ -247,16 +253,68 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"settings": {
+                },"repair_items": {
                   Row: {
-                    "employee_discount_limit": number,"id": boolean,"technician_discount": number
+                    "code": string,"line": number,"name": string,"part_id": string,"quantity": number,"repair_id": string,"total": number,"unit": string,"unit_price": number,"used": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "employee_discount_limit"?: number,"id"?: boolean,"technician_discount"?: number
+                    "code": string,"line": number,"name": string,"part_id": string,"quantity": number,"repair_id": string,"total": number,"unit": string,"unit_price": number,"used"?: boolean
                   }
                   Update: {
-                    "employee_discount_limit"?: number,"id"?: boolean,"technician_discount"?: number
+                    "code"?: string,"line"?: number,"name"?: string,"part_id"?: string,"quantity"?: number,"repair_id"?: string,"total"?: number,"unit"?: string,"unit_price"?: number,"used"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "repair_items_part_id_fkey"
+      columns: ["part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repair_items_repair_id_fkey"
+      columns: ["repair_id"]
+isOneToOne: false
+      referencedRelation: "repairs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"repairs": {
+                  Row: {
+                    "accessories": string | null,"appliance": string,"approved_total": number | null,"brand_model": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"category": Database["public"]['Enums']["cash_category"],"created_at": string,"created_by": string,"customer_name": string,"customer_phone": string | null,"defect": string,"delivered_at": string | null,"delivered_by": string | null,"diagnosis": string | null,"id": string,"labor": number,"number": number,"parts_total": number,"status": Database["public"]['Enums']["repair_status"],"store_id": number,"technician_id": number | null,"total": number,"warranty_days": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accessories"?: string | null,"appliance": string,"approved_total"?: number | null,"brand_model"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"category": Database["public"]['Enums']["cash_category"],"created_at"?: string,"created_by": string,"customer_name": string,"customer_phone"?: string | null,"defect": string,"delivered_at"?: string | null,"delivered_by"?: string | null,"diagnosis"?: string | null,"id"?: string,"labor"?: number,"number"?: never,"parts_total"?: number,"status"?: Database["public"]['Enums']["repair_status"],"store_id": number,"technician_id"?: number | null,"total"?: number,"warranty_days"?: number | null
+                  }
+                  Update: {
+                    "accessories"?: string | null,"appliance"?: string,"approved_total"?: number | null,"brand_model"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"category"?: Database["public"]['Enums']["cash_category"],"created_at"?: string,"created_by"?: string,"customer_name"?: string,"customer_phone"?: string | null,"defect"?: string,"delivered_at"?: string | null,"delivered_by"?: string | null,"diagnosis"?: string | null,"id"?: string,"labor"?: number,"number"?: never,"parts_total"?: number,"status"?: Database["public"]['Enums']["repair_status"],"store_id"?: number,"technician_id"?: number | null,"total"?: number,"warranty_days"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "repairs_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "repairs_technician_id_fkey"
+      columns: ["technician_id"]
+isOneToOne: false
+      referencedRelation: "technicians"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"settings": {
+                  Row: {
+                    "employee_discount_limit": number,"id": boolean,"repair_warranty_days": number | null,"technician_discount": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "employee_discount_limit"?: number,"id"?: boolean,"repair_warranty_days"?: number | null,"technician_discount"?: number
+                  }
+                  Update: {
+                    "employee_discount_limit"?: number,"id"?: boolean,"repair_warranty_days"?: number | null,"technician_discount"?: number
                   }
                   Relationships: [
                     
@@ -333,6 +391,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"technicians": {
+                  Row: {
+                    "active": boolean,"id": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"id"?: never,"name": string
+                  }
+                  Update: {
+                    "active"?: boolean,"id"?: never,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -342,17 +414,32 @@ isOneToOne: false
             "add_cash_entry":
 { Args: { "p_amount": number,"p_category": Database["public"]['Enums']["cash_category"],"p_description"?: string,"p_method": Database["public"]['Enums']["payment_method"],"p_store": number }; Returns: undefined
                            },
+"add_technician":
+{ Args: { "p_name": string }; Returns: undefined
+                           },
 "adjust_stock":
 { Args: { "p_delta": number,"p_note": string,"p_part": string,"p_store": number }; Returns: number
                            },
+"approve_repair":
+{ Args: { "p_repair": string,"p_total": number }; Returns: undefined
+                           },
 "cancel_order":
 { Args: { "p_order": string,"p_reason"?: string }; Returns: undefined
+                           },
+"cancel_repair":
+{ Args: { "p_reason": string,"p_repair": string }; Returns: undefined
                            },
 "close_cash":
 { Args: { "p_counted": number,"p_note"?: string,"p_store": number }; Returns: undefined
                            },
 "count_stock":
 { Args: { "p_note"?: string,"p_part": string,"p_quantity": number,"p_store": number }; Returns: number
+                           },
+"deliver_repair":
+{ Args: { "p_payments": Json,"p_repair": string,"p_total": number }; Returns: undefined
+                           },
+"finish_repair":
+{ Args: { "p_repair": string }; Returns: undefined
                            },
 "import_parts":
 { Args: { "p_rows": Json }; Returns: Json
@@ -372,6 +459,12 @@ isOneToOne: false
 "record_offline_sale":
 { Args: { "p_customer_document": string,"p_customer_name": string,"p_discount": number,"p_id": string,"p_items": Json,"p_payments": Json,"p_sold_at": string,"p_sold_by": string,"p_store": number,"p_technician": boolean,"p_total": number }; Returns: number
                            },
+"refuse_repair":
+{ Args: { "p_fee"?: number,"p_repair": string }; Returns: undefined
+                           },
+"reopen_repair":
+{ Args: { "p_repair": string }; Returns: undefined
+                           },
 "reverse_cash_entry":
 { Args: { "p_entry": number }; Returns: undefined
                            },
@@ -380,6 +473,12 @@ isOneToOne: false
                            },
 "save_part":
 { Args: { "p_active": boolean,"p_barcode": string,"p_code": string,"p_cost": number,"p_group": string,"p_id": string,"p_manufacturer_code": string,"p_name": string,"p_notes": string,"p_price": number,"p_unit": string }; Returns: string
+                           },
+"save_repair":
+{ Args: { "p_accessories": string,"p_appliance": string,"p_brand_model": string,"p_category": Database["public"]['Enums']["cash_category"],"p_customer_name": string,"p_customer_phone": string,"p_defect": string,"p_id"?: string,"p_store": number }; Returns: string
+                           },
+"save_repair_quote":
+{ Args: { "p_diagnosis": string,"p_items": Json,"p_labor": number,"p_repair": string,"p_technician"?: number }; Returns: undefined
                            },
 "search_parts":
 { Args: { "p_filter"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_store"?: number }; Returns: {
@@ -395,6 +494,12 @@ isOneToOne: false
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined
                            },
+"set_repair_warranty":
+{ Args: { "p_days"?: number }; Returns: undefined
+                           },
+"set_technician_active":
+{ Args: { "p_active": boolean,"p_technician": number }; Returns: undefined
+                           },
 "store_summary":
 { Args: Record<PropertyKey, never>; Returns: {
               "active_parts": number,"counted": number,"low": number,"negative": number,"parts_in_stock": number,"store_id": number,"store_name": string
@@ -403,12 +508,18 @@ isOneToOne: false
 "transfer_stock":
 { Args: { "p_from": number,"p_note"?: string,"p_part": string,"p_quantity": number,"p_to": number }; Returns: undefined
                            },
+"undo_repair_delivery":
+{ Args: { "p_reason": string,"p_repair": string }; Returns: undefined
+                           },
 "update_user":
 { Args: { "p_active": boolean,"p_name": string,"p_role": Database["public"]['Enums']["user_role"],"p_store": number,"p_user": string }; Returns: undefined
+                           },
+"use_repair_part":
+{ Args: { "p_part": string,"p_repair": string,"p_used": boolean }; Returns: undefined
                            }
           }
           Enums: {
-            "cash_category": "part_sale"|"service_appliance"|"service_refrigeration"|"service_workshop"|"service_external"|"other_income"|"expense"|"cash_supply"|"cash_withdrawal","duty": "both"|"seller"|"cashier","invoice_status": "simulated"|"blocked"|"cancelled","movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in"|"sale"|"sale_return","order_status": "open"|"paid"|"cancelled","payment_method": "cash"|"pix"|"debit"|"credit","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
+            "cash_category": "part_sale"|"service_appliance"|"service_refrigeration"|"service_workshop"|"service_external"|"other_income"|"expense"|"cash_supply"|"cash_withdrawal","duty": "both"|"seller"|"cashier","invoice_status": "simulated"|"blocked"|"cancelled","movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in"|"sale"|"sale_return"|"repair_use"|"repair_return","order_status": "open"|"paid"|"cancelled","payment_method": "cash"|"pix"|"debit"|"credit","repair_status": "received"|"quoted"|"approved"|"ready"|"refused"|"delivered"|"cancelled","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -528,7 +639,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "cash_category": ["part_sale", "service_appliance", "service_refrigeration", "service_workshop", "service_external", "other_income", "expense", "cash_supply", "cash_withdrawal"],"duty": ["both", "seller", "cashier"],"invoice_status": ["simulated", "blocked", "cancelled"],"movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in", "sale", "sale_return"],"order_status": ["open", "paid", "cancelled"],"payment_method": ["cash", "pix", "debit", "credit"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
+            "cash_category": ["part_sale", "service_appliance", "service_refrigeration", "service_workshop", "service_external", "other_income", "expense", "cash_supply", "cash_withdrawal"],"duty": ["both", "seller", "cashier"],"invoice_status": ["simulated", "blocked", "cancelled"],"movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in", "sale", "sale_return", "repair_use", "repair_return"],"order_status": ["open", "paid", "cancelled"],"payment_method": ["cash", "pix", "debit", "credit"],"repair_status": ["received", "quoted", "approved", "ready", "refused", "delivered", "cancelled"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
           }
         }
 } as const
