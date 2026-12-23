@@ -12,7 +12,7 @@ create temp table t as select
   (select id from public.parts where code = '00112') z;
 grant select on t to authenticated, anon;
 update public.stock set quantity = 10 where part_id in (select a from t union select b from t);
-insert into public.part_taxes (part_id, ncm) select b, '00000000' from t;
+insert into public.part_taxes (part_id, ncm) select b, '00000000' from t on conflict (part_id) do update set ncm = excluded.ncm;
 create function pg_temp.o(n int) returns uuid language sql as $$ select ('10000000-0000-0000-0000-00000000000' || n)::uuid $$;
 create function pg_temp.qty(p uuid, s int) returns numeric language sql as $$ select quantity from public.stock where part_id = p and store_id = s $$;
 

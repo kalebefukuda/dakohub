@@ -43,4 +43,5 @@ insert into public.part_costs (part_id, cost) select id, round(price * 0.55, 2) 
 insert into public.stock (part_id, store_id, quantity, minimum)
   select p.id, s.id, (ascii(right(p.code, 1)) * (3 + s.id)) % 14, 3 from public.parts p, public.stores s;
 insert into public.part_taxes (part_id, ncm, icms_treatment, status)
-  select id, '00000000', 'EXEMPLO', 'doubtful' from public.parts where code = '00101';
+  select id, '00000000', 'EXEMPLO', 'doubtful' from public.parts where code = '00101'
+  on conflict (part_id) do update set ncm = excluded.ncm, icms_treatment = excluded.icms_treatment, status = excluded.status;

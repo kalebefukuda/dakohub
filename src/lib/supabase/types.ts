@@ -239,14 +239,14 @@ isOneToOne: true
                   ]
                 },"part_taxes": {
                   Row: {
-                    "icms_code": string | null,"icms_treatment": string | null,"ncm": string | null,"part_id": string,"status": Database["public"]['Enums']["tax_status"]
+                    "confirmed_at": string | null,"confirmed_by": string | null,"icms_code": string | null,"icms_treatment": string | null,"ncm": string | null,"part_id": string,"status": Database["public"]['Enums']["tax_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "icms_code"?: string | null,"icms_treatment"?: string | null,"ncm"?: string | null,"part_id": string,"status"?: Database["public"]['Enums']["tax_status"]
+                    "confirmed_at"?: string | null,"confirmed_by"?: string | null,"icms_code"?: string | null,"icms_treatment"?: string | null,"ncm"?: string | null,"part_id": string,"status"?: Database["public"]['Enums']["tax_status"]
                   }
                   Update: {
-                    "icms_code"?: string | null,"icms_treatment"?: string | null,"ncm"?: string | null,"part_id"?: string,"status"?: Database["public"]['Enums']["tax_status"]
+                    "confirmed_at"?: string | null,"confirmed_by"?: string | null,"icms_code"?: string | null,"icms_treatment"?: string | null,"ncm"?: string | null,"part_id"?: string,"status"?: Database["public"]['Enums']["tax_status"]
                   }
                   Relationships: [
                     {
@@ -577,6 +577,9 @@ isOneToOne: false
 "finish_repair":
 { Args: { "p_repair": string }; Returns: undefined
                            },
+"import_ncm":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
 "import_parts":
 { Args: { "p_rows": Json }; Returns: Json
                            },
@@ -641,6 +644,9 @@ isOneToOne: false
                            },
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined
+                           },
+"set_ncm":
+{ Args: { "p_ncm"?: string,"p_parts": (string)[],"p_reviewed"?: boolean }; Returns: number
                            },
 "set_repair_warranty":
 { Args: { "p_days"?: number }; Returns: undefined
