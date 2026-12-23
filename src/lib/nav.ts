@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, BookOpen, ClipboardCheck, House, Package, Receipt, Settings, ShoppingCart, Truck, UserRound, Wallet, Wrench, type LucideIcon,
+  ArrowLeftRight, BookOpen, ClipboardCheck, House, Landmark, Package, Receipt, Settings, ShoppingCart, Truck, UserRound, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
 import type { Role } from "./session";
 
@@ -18,6 +18,7 @@ const items: { href: string; label: string; icon: LucideIcon; roles: Role[]; nee
   { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["employee"], needs: "canReceive", group: "Gestão" },
   { href: "/compras", label: "Compras", icon: Truck, roles: ["owner"], group: "Gestão" },
   { href: "/contas", label: "Contas a pagar", icon: Receipt, roles: ["owner"], group: "Gestão" },
+  { href: "/impostos", label: "Impostos", icon: Landmark, roles: ["owner", "accountant"], group: "Gestão" },
   { href: "/contagem", label: "Contagem", icon: ClipboardCheck, roles: ["owner", "employee"], group: "Estoque" },
   { href: "/movimentos", label: "Histórico", icon: ArrowLeftRight, roles: ["owner", "employee", "accountant"], group: "Estoque" },
   { href: "/ajustes", label: "Ajustes", icon: Settings, roles: ["owner"], group: "Gestão" },
