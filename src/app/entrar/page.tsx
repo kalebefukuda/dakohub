@@ -9,8 +9,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/entrar">) 
   const { motivo } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-5 py-12">
-      <p className="text-lg font-bold tracking-[-0.03em] text-accent">DakoHub</p>
-      <h1 className="mb-8 mt-3 text-[32px] font-bold leading-tight">Entrar no sistema</h1>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
+      <img src="/logo.svg" alt="Dakopeças, o técnico da família" width={196} height={114} />
+      <h1 className="mb-8 mt-8 text-[32px] font-bold leading-tight">Entrar no sistema</h1>
       {motivo === "sem-acesso" && (
         <p className="mb-6 rounded-xl bg-danger-soft px-4 py-3 text-danger">
           Seu usuário está sem acesso. Peça para o dono liberar.

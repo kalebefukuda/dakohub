@@ -2,14 +2,15 @@
 
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-canvas: #f6f7f6;
+  --color-canvas: #f7f7fa;
   --color-surface: #ffffff;
-  --color-line: #e2e6e4;
-  --color-ink: #17211e;
-  --color-muted: #5b6864;
-  --color-accent: #0f5f55;
-  --color-accent-strong: #0a4a42;
-  --color-accent-soft: #e6f0ee;
+  --color-line: #e3e3ec;
+  --color-ink: #17182b;
+  --color-muted: #5c5e73;
+  /* Blue of the Dakopeças logo. Its red, #ed1c24, stays in the logo: here red means a problem. */
+  --color-accent: #2e3092;
+  --color-accent-strong: #232575;
+  --color-accent-soft: #ebebf7;
   --color-danger: #a3271f;
   --color-danger-soft: #faeceb;
   --radius-card: 14px;
@@ -50,10 +51,10 @@
   min-height: 46px;
   padding: 0 14px;
   background: var(--color-surface);
-  border: 1px solid #cbd3d0;
+  border: 1px solid #cbccda;
   border-radius: 12px;
   font-size: 16px;
-  &::placeholder { color: #7d8985; }
+  &::placeholder { color: #73758a; }
   &:disabled { background: var(--color-canvas); color: var(--color-muted); }
 }
 
@@ -80,7 +81,7 @@
 
 @utility btn-quiet {
   background: var(--color-surface);
-  border: 1px solid #cbd3d0;
+  border: 1px solid #cbccda;
   &:hover:not(:disabled) { border-color: var(--color-ink); }
 }
 
@@ -89,4 +90,11 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Receipt printers use 80 mm paper. */
+@media print {
+  @page { margin: 4mm; }
+  html { background: white; }
+  .receipt { max-width: 72mm; border: 0; border-radius: 0; padding: 0; color: black; }
 }
