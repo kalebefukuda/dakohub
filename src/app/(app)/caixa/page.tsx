@@ -13,8 +13,8 @@ import { closeCash, openCash } from "./actions";
 export const metadata: Metadata = { title: "Caixa" };
 
 export default async function CashierPage() {
-  const { supabase, profile, store } = await getSession();
-  if (profile.role === "accountant") redirect("/livro-caixa");
+  const { supabase, profile, store, canReceive } = await getSession();
+  if (!canReceive) redirect(profile.role === "accountant" ? "/livro-caixa" : "/vender");
   const [{ data: session, error }, { data: orders, error: ordersError }] = await Promise.all([
     supabase.from("cash_sessions").select("*, cash_entries(amount, method)").eq("store_id", store.id).is("closed_at", null).maybeSingle(),
     supabase.from("orders").select("*, order_items(name)").eq("store_id", store.id).eq("status", "open").order("created_at"),

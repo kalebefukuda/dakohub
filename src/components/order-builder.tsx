@@ -24,12 +24,12 @@ export type CartLine = {
 };
 
 type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean; customerName: string; customerDocument: string };
-type Props = { store: Store; stores: Store[]; technicianDiscount: number; editing?: Draft & { number: number; store: number } };
+type Props = { store: Store; stores: Store[]; technicianDiscount: number; /** Where to go after saving a change. */ after: string; editing?: Draft & { number: number; store: number } };
 
 const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerName: "", customerDocument: "" });
 const unitPrice = (line: CartLine) => (hasPrice(line.price) ? line.price : parseNumber(line.typedPrice));
 
-export function OrderBuilder({ store, stores, technicianDiscount, editing }: Props) {
+export function OrderBuilder({ store, stores, technicianDiscount, after, editing }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(editing ?? null);
   const [message, setMessage] = useState("");
@@ -102,7 +102,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, editing }: Pro
           technician: draft!.technician,
         });
         if (!result.ok) return setMessage(result.message);
-        if (editing) return router.push("/caixa");
+        if (editing) return router.push(after);
         setSent(result.number!);
         setDraft(newDraft());
       } catch {

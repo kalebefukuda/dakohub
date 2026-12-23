@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader } from "@/components/ui";
 import { UserFields } from "@/components/user-fields";
-import { requireOwner, roleLabels } from "@/lib/session";
+import { accessLabel, requireOwner } from "@/lib/session";
 import { createUser, updateUser } from "./actions";
 
 export const metadata: Metadata = { title: "Usuários" };
@@ -23,7 +23,7 @@ export default async function UsersPage() {
                 <span>
                   <span className="block font-semibold">{user.full_name}{user.user_id === me.user_id && " (você)"}</span>
                   <span className="text-sm text-muted">
-                    {roleLabels[user.role]}
+                    {accessLabel(user)}
                     {user.store_id && ` · ${stores.find((s) => s.id === user.store_id)?.name}`}
                     {!user.active && " · sem acesso"}
                   </span>
@@ -33,7 +33,7 @@ export default async function UsersPage() {
               <div className="px-4 pb-6 pt-2 md:px-6">
                 <ActionForm action={updateUser} submit="Salvar" className="grid max-w-xl gap-5">
                   <input type="hidden" name="user" value={user.user_id} />
-                  <UserFields stores={stores} name={user.full_name} role={user.role} store={user.store_id} />
+                  <UserFields stores={stores} name={user.full_name} role={user.role} duty={user.duty} store={user.store_id} />
                   <Field label="Nova senha" hint="Deixe em branco para manter a atual.">
                     <input className="field" name="password" type="password" autoComplete="new-password" minLength={8} />
                   </Field>
