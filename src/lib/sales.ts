@@ -23,6 +23,9 @@ export const categoryLabels: Record<CashCategory, string> = {
   cash_withdrawal: "Retirada da gaveta",
 };
 
+/** What leaves the drawer. The others come in. */
+export const isOutgoing = (category: CashCategory) => category === "expense" || category === "cash_withdrawal";
+
 /** Moving money in or out of the drawer is not income nor expense. */
 export const isDrawerOnly = (category: CashCategory) => category === "cash_supply" || category === "cash_withdrawal";
 

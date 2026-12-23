@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PurchaseEditor } from "@/components/purchase-editor";
-import { BackLink, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { requireOwner } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Nova compra" };
@@ -14,8 +14,7 @@ export default async function NewPurchasePage() {
   if (error || suppliersError) throw error ?? suppliersError;
   return (
     <>
-      <BackLink href="/compras">Compras</BackLink>
-      <PageHeader title="Nova compra">Use o arquivo da nota ou coloque os itens você mesmo.</PageHeader>
+      <PageHeader title="Nova compra" back="/compras" />
       <PurchaseEditor
         stores={stores} suppliers={suppliers.map((s) => s.name)}
         initial={{ id: null, store: store.id, supplier: "", document: "", key: "", number: "", issuedOn: "", total: "", lines: [], installments: [] }}

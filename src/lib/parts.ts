@@ -35,6 +35,23 @@ export async function searchParts(
   return { rows, total: rows[0]?.total ?? 0 };
 }
 
+/** What this store sold last, so the search does not start empty. */
+export async function recentParts({ supabase, store }: Awaited<ReturnType<typeof getSession>>): Promise<PartRow[]> {
+  const { data: orders, error } = await supabase
+    .from("orders").select("order_items(part_id)").eq("store_id", store.id).neq("status", "cancelled")
+    .order("created_at", { ascending: false }).limit(20);
+  if (error) throw error;
+  const ids = [...new Set(orders.flatMap((o) => o.order_items.map((i) => i.part_id)))].slice(0, 8);
+  if (!ids.length) return [];
+  const { data: parts, error: partsError } = await supabase
+    .from("parts").select("id, code, name, manufacturer_code, group_name, unit, price, active, stock(store_id, quantity, minimum, counted_at)")
+    .in("id", ids).eq("active", true);
+  if (partsError) throw partsError;
+  return parts
+    .map((part) => ({ ...part, stock: Object.fromEntries(part.stock.map((line) => [line.store_id, line])), total: 0 }))
+    .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+}
+
 export function readSearch(params: Record<string, string | string[] | undefined>, defaultFilter = "active") {
   const text = (key: string) => (typeof params[key] === "string" ? params[key] : "");
   return {

@@ -44,7 +44,7 @@ export function OfflineKeeper({ access }: { access: Access }) {
   if (online && waiting.length === 0) return null;
   const problem = waiting.find((sale) => sale.problem)?.problem;
   return (
-    <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[10px] bg-danger-soft px-4 py-3 print:hidden">
+    <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-danger-soft px-4 py-3 print:hidden">
       <p>
         <strong className="block font-semibold text-danger">
           {!online ? "Sem internet" : waiting.length === 1 ? "1 venda ainda não foi enviada" : `${waiting.length} vendas ainda não foram enviadas`}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { RepairQuote } from "@/components/repair-quote";
-import { BackLink, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Orçamento" };
@@ -22,8 +22,7 @@ export default async function QuotePage({ params }: PageProps<"/consertos/[id]/o
 
   return (
     <>
-      <BackLink href={`/consertos/${id}`}>Conserto {repair.number}</BackLink>
-      <PageHeader title={`Orçamento do conserto ${repair.number}`}>
+      <PageHeader title={`Orçamento do conserto ${repair.number}`} back={`/consertos/${id}`}>
         {repair.appliance}{repair.brand_model && ` ${repair.brand_model}`} de {repair.customer_name}. Defeito: {repair.defect}
       </PageHeader>
       <RepairQuote

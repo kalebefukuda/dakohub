@@ -1,8 +1,11 @@
-import { Plus } from "lucide-react";
+import { Plus, Receipt } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { BillForm } from "@/components/bill-form";
+import { Dialog } from "@/components/dialog";
 import { Filters, Pages } from "@/components/list-controls";
-import { Badge, Cell, Empty, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
+import { PayBillForm } from "@/components/pay-bill-form";
+import { SearchBox } from "@/components/search-box";
+import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Stats, Sub, Table } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
 import { addDays, dueState, formatDay, WARNING_DAYS } from "@/lib/purchases";
@@ -13,7 +16,7 @@ export const metadata: Metadata = { title: "Contas a pagar" };
 const SIZE = 50;
 
 export default async function BillsPage({ searchParams }: PageProps<"/contas">) {
-  const { supabase, store } = await requireOwner();
+  const { supabase, store, stores } = await requireOwner();
   const search = readSearch(await searchParams, "abertas");
   const paid = search.filter === "pagas";
   const now = today();
@@ -29,65 +32,92 @@ export default async function BillsPage({ searchParams }: PageProps<"/contas">) 
     query = query.in("supplier_id", found.map((s) => s.id));
   }
   const start = (search.page - 1) * SIZE;
-  const [{ data: bills, count, error }, { data: open, error: openError }] = await Promise.all([
+  const [{ data: bills, count, error }, { data: open, error: openError }, { data: suppliers, error: suppliersError }] = await Promise.all([
     query.order(paid ? "paid_on" : "due_on", { ascending: !paid }).order("id").range(start, start + SIZE - 1),
     supabase.from("bills").select("due_on, amount").eq("store_id", store.id).is("paid_on", null).is("cancelled_at", null),
+    supabase.from("suppliers").select("name").order("name"),
   ]);
-  if (error || openError) throw error ?? openError;
+  if (error || openError || suppliersError) throw error ?? openError ?? suppliersError;
 
-  const totals: [string, number, boolean][] = [
-    ["Vencidas", sum(open.filter((b) => b.due_on < now).map((b) => b.amount)), true],
-    [`Próximos ${WARNING_DAYS} dias`, sum(open.filter((b) => b.due_on >= now && b.due_on <= addDays(now, WARNING_DAYS)).map((b) => b.amount)), false],
-    ["Tudo em aberto", sum(open.map((b) => b.amount)), false],
-  ];
+  const late = open.filter((b) => b.due_on < now);
+  const soon = open.filter((b) => b.due_on >= now && b.due_on <= addDays(now, WARNING_DAYS));
+  const many = (list: typeof open) => (list.length === 1 ? "1 conta" : `${list.length} contas`);
+  const amount = (list: typeof open) => formatMoney(sum(list.map((b) => b.amount)));
 
   return (
     <>
-      <PageHeader title={`Contas a pagar: ${store.name}`} action={<Link className="btn btn-primary" href="/contas/nova"><Plus size={18} aria-hidden /> Nova conta</Link>} />
-      <dl className="card mb-6 grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {totals.map(([label, value, late]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 px-5 py-3 sm:block sm:py-4">
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className={`text-xl font-bold tracking-[-0.03em] tabular-nums ${late && value > 0 ? "text-danger" : ""}`}>{formatMoney(value)}</dd>
-          </div>
-        ))}
-      </dl>
-      <form className="flex gap-2">
-        <input type="hidden" name="filtro" value={search.filter} />
-        <input className="field" type="search" name="q" defaultValue={text} aria-label="Buscar fornecedor" placeholder="Nome do fornecedor" />
-        <button className="btn btn-quiet">Buscar</button>
-      </form>
-      <Filters path="/contas" search={search} options={[["abertas", "Em aberto"], ["vencidas", "Vencidas"], ["semana", `Próximos ${WARNING_DAYS} dias`], ["pagas", "Pagas"]]} />
-      {bills.length === 0 ? (
-        <Empty title="Nenhuma conta aqui">{text ? "Confira o nome do fornecedor." : "As contas das compras aparecem sozinhas. As outras você coloca em Nova conta."}</Empty>
-      ) : (
-        <Table
-          columns={[
-            { label: "Conta" },
-            { label: paid ? "Paga em" : "Vencimento", width: "w-32", wide: true },
-            { label: "Situação", width: "w-44", wide: true },
-            { label: "Valor", width: "w-32", right: true },
-          ]}
-        >
-          {bills.map((bill) => {
-            const state = bill.paid_on ? { label: "Paga", tone: "success" as const } : dueState(bill.due_on, now);
-            const day = formatDay(bill.paid_on ?? bill.due_on);
-            return (
-              <Row key={bill.id} link>
-                <Cell>
-                  <RowLink href={`/contas/${bill.id}`}>{bill.suppliers?.name ?? bill.description}</RowLink>
-                  {bill.suppliers && <Sub>{bill.description}</Sub>}
-                  <Sub phone><span className="mr-2">{day}</span><Badge tone={state.tone}>{state.label}</Badge></Sub>
-                </Cell>
-                <Cell wide>{day}</Cell>
-                <Cell wide><Badge tone={state.tone}>{state.label}</Badge></Cell>
-                <Cell right strong>{formatMoney(bill.paid_amount ?? bill.amount)}</Cell>
-              </Row>
-            );
-          })}
-        </Table>
-      )}
-      <Pages path="/contas" search={search} total={count ?? 0} size={SIZE} />
+      <PageHeader
+        title="Contas a pagar"
+        action={
+          <Dialog
+            className="btn btn-primary" trigger={<><Plus size={18} aria-hidden /> Nova conta</>} title="Nova conta" icon={<Receipt size={19} aria-hidden />}
+            hint="Aluguel, energia, internet. As contas das compras aparecem sozinhas."
+          >
+            <BillForm stores={stores} store={store.id} suppliers={suppliers.map((s) => s.name)} />
+          </Dialog>
+        }
+      />
+      <Stats
+        items={[
+          { label: "Vencidas", value: amount(late), hint: many(late), tone: late.length ? "danger" : undefined, href: "/contas?filtro=vencidas" },
+          { label: `Vencem em ${WARNING_DAYS} dias`, value: amount(soon), hint: many(soon), href: "/contas?filtro=semana" },
+          { label: "Tudo em aberto", value: amount(open), hint: many(open), href: "/contas?filtro=abertas" },
+        ]}
+      />
+      <Panel
+        top={
+          <ListTop search={<SearchBox placeholder="Nome do fornecedor" />}>
+            <Filters
+              path="/contas" search={search}
+              options={[["abertas", "Em aberto", open.length], ["vencidas", "Vencidas", late.length], ["semana", `Próximos ${WARNING_DAYS} dias`, soon.length], ["pagas", "Pagas"]]}
+            />
+          </ListTop>
+        }
+        footer={<Pages path="/contas" search={search} total={count ?? 0} size={SIZE} />}
+      >
+        {bills.length === 0 ? (
+          <Empty icon={<Receipt size={22} strokeWidth={1.8} aria-hidden />} title={text ? "Nenhuma conta encontrada" : "Nenhuma conta aqui"}>
+            {text ? "Confira o nome do fornecedor." : paid ? "As contas pagas aparecem aqui." : "As contas das compras aparecem sozinhas. As outras você coloca em Nova conta."}
+          </Empty>
+        ) : (
+          <Table
+            columns={[
+              { label: "Conta" },
+              { label: paid ? "Paga em" : "Vencimento", width: "w-32", wide: true },
+              { label: "Situação", width: "w-44", wide: true },
+              { label: "Valor", width: "w-32", right: true },
+              ...(paid ? [] : [{ label: "Pagar", width: "w-28", right: true, wide: true, silent: true }]),
+            ]}
+          >
+            {bills.map((bill) => {
+              const state = bill.paid_on ? { label: "Paga", tone: "success" as const } : dueState(bill.due_on, now);
+              const day = formatDay(bill.paid_on ?? bill.due_on);
+              return (
+                <Row key={bill.id} link>
+                  <Cell>
+                    <RowLink href={`/contas/${bill.id}`}>{bill.suppliers?.name ?? bill.description}</RowLink>
+                    {bill.suppliers && <Sub>{bill.description}</Sub>}
+                    <Sub phone><span className="mr-2">{day}</span><Badge tone={state.tone}>{state.label}</Badge></Sub>
+                  </Cell>
+                  <Cell wide>{day}</Cell>
+                  <Cell wide><Badge tone={state.tone}>{state.label}</Badge></Cell>
+                  <Cell right strong>{formatMoney(bill.paid_amount ?? bill.amount)}</Cell>
+                  {!paid && (
+                    <Cell wide right>
+                      <Dialog
+                        className="btn btn-quiet btn-small relative" trigger="Pagar" title={`Pagar ${bill.suppliers?.name ?? bill.description}`}
+                        hint={`${formatMoney(bill.amount)}, vence em ${day}`} icon={<Receipt size={19} aria-hidden />}
+                      >
+                        <PayBillForm bill={bill} />
+                      </Dialog>
+                    </Cell>
+                  )}
+                </Row>
+              );
+            })}
+          </Table>
+        )}
+      </Panel>
     </>
   );
 }

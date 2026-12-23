@@ -8,7 +8,8 @@ import { formatMoney, formatQuantity, hasPrice, parseNumber } from "@/lib/format
 import type { PartRow } from "@/lib/parts";
 import { lineTotal, sum } from "@/lib/sales";
 import type { Store } from "@/lib/session";
-import { PartPicker } from "./order-builder";
+import { PartPicker, Quantity } from "./order-builder";
+import { toast } from "./toaster";
 import { Field } from "./ui";
 
 type Line = {
@@ -62,6 +63,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
           items: quote.lines.map((l) => ({ part_id: l.part, quantity: parseNumber(l.quantity) ?? 0, unit_price: parseNumber(l.price) })),
         });
         if (result && !result.ok) return setMessage(result.message);
+        toast("Orçamento salvo.");
         router.push(`/consertos/${repair}`);
       } catch {
         setMessage("Sem conexão. Confira a internet e tente de novo.");
@@ -70,7 +72,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
       <PartPicker store={store} stores={stores} onPick={add} />
 
       <section className="card grid gap-5 p-5" aria-label="Orçamento">
@@ -109,16 +111,10 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
                       </button>
                     )}
                   </div>
-                  <div className="mt-2 flex flex-wrap items-end gap-3">
-                    <label className="grid gap-1 text-sm text-muted">
-                      Quantidade ({line.unit})
-                      <input
-                        className="field w-24 text-ink" inputMode="decimal" disabled={line.used} value={line.quantity}
-                        onChange={(e) => changeLine(line.part, { quantity: e.target.value })}
-                      />
-                    </label>
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <Quantity name={line.name} unit={line.unit} disabled={line.used} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
                     {!line.fixedPrice && (
-                      <label className="grid gap-1 text-sm text-muted">
+                      <label className="flex items-center gap-2 text-sm text-muted">
                         Preço (R$)
                         <input
                           className="field w-28 text-ink" inputMode="decimal" value={line.price}
@@ -126,7 +122,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
                         />
                       </label>
                     )}
-                    <p className="ml-auto pb-3 font-semibold tabular-nums">
+                    <p className="ml-auto font-semibold tabular-nums">
                       {formatMoney(lineTotal(parseNumber(line.quantity) ?? 0, parseNumber(line.price) ?? 0))}
                     </p>
                   </div>

@@ -1,9 +1,10 @@
-import { Plus } from "lucide-react";
+import { Plus, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Filters, Pages } from "@/components/list-controls";
-import { Badge, Cell, Empty, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
+import { SearchBox } from "@/components/search-box";
+import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
 import { formatPhone, statusLabels, statusTones, type RepairStatus } from "@/lib/repairs";
@@ -38,52 +39,58 @@ export default async function RepairsPage({ searchParams }: PageProps<"/conserto
   else if (digits && !/\p{L}/u.test(text)) query = query.or(`customer_phone.like.*${digits}*${digits.length <= 9 ? `,number.eq.${digits}` : ""}`);
   else query = query.ilike("customer_name", `%${text.replace(/[\\%_]/g, "\\$&")}%`);
   const start = (search.page - 1) * SIZE;
-  const { data: repairs, count, error } = await query
-    .order("created_at", { ascending: !text && oldestFirst })
-    .range(start, start + SIZE - 1);
-  if (error) throw error;
+  const [{ data: repairs, count, error }, { data: waiting, error: waitingError }] = await Promise.all([
+    query.order("created_at", { ascending: !text && oldestFirst }).range(start, start + SIZE - 1),
+    // Only what is still in the store gets a number on its tab.
+    supabase.from("repairs").select("status").eq("store_id", store.id).in("status", filters[0][2]),
+  ]);
+  if (error || waitingError) throw error ?? waitingError;
+
+  const create = <Link className="btn btn-primary" href="/consertos/novo"><Plus size={18} aria-hidden /> Novo conserto</Link>;
+  const many = (list: RepairStatus[]) => waiting.filter((r) => list.includes(r.status)).length;
 
   return (
     <>
-      <PageHeader title={`Consertos: ${store.name}`} action={<Link className="btn btn-primary" href="/consertos/novo"><Plus size={18} aria-hidden /> Novo conserto</Link>} />
-      <form className="flex gap-2">
-        <input className="field" type="search" name="q" defaultValue={text} aria-label="Buscar conserto" placeholder="Nome, telefone ou número do conserto" />
-        <button className="btn btn-quiet">Buscar</button>
-      </form>
-      {text ? (
-        <p className="my-4 flex min-h-11 items-center gap-3 text-muted">
-          Resultado para “{text}”. <Link className="font-medium text-accent underline underline-offset-4" href="/consertos">Limpar busca</Link>
-        </p>
-      ) : (
-        <Filters path="/consertos" search={search} options={filters.map(([value, label]) => [value, label])} />
-      )}
-      {repairs.length === 0 ? (
-        <Empty title="Nenhum conserto aqui">{text ? "Confira o nome, o telefone ou o número." : "Quando um aparelho chegar, toque em Novo conserto."}</Empty>
-      ) : (
-        <Table
-          columns={[
-            { label: "Aparelho" },
-            { label: "Cliente", width: "w-52", wide: true },
-            { label: "Chegou", width: "w-36", wide: true },
-            { label: "Situação", width: "w-40 md:w-48" },
-            { label: "Valor", width: "w-28", right: true, wide: true },
-          ]}
-        >
-          {repairs.map((repair) => (
-            <Row key={repair.id} link>
-              <Cell>
-                <RowLink href={`/consertos/${repair.id}`}>{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</RowLink>
-                <Sub>Conserto {repair.number}<span className="lg:hidden"> · {repair.customer_name}</span></Sub>
-              </Cell>
-              <Cell wide>{repair.customer_name}{repair.customer_phone && <Sub>{formatPhone(repair.customer_phone)}</Sub>}</Cell>
-              <Cell wide muted>{formatDateTime(repair.created_at)}</Cell>
-              <Cell><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
-              <Cell wide right strong>{repair.status !== "received" && formatMoney(repair.total)}</Cell>
-            </Row>
-          ))}
-        </Table>
-      )}
-      <Pages path="/consertos" search={search} total={count ?? 0} size={SIZE} />
+      <PageHeader title="Consertos" action={create}>Do aparelho que chega até a entrega, na {store.name}.</PageHeader>
+      <Panel
+        top={
+          <ListTop search={<SearchBox placeholder="Nome, telefone ou número" />}>
+            {text ? <p className="px-4 py-3 text-sm text-muted md:px-5">Procurando “{text}” em todos os consertos</p> : (
+              <Filters path="/consertos" search={search} options={filters.map(([value, label, list]) => [value, label, many(list)])} />
+            )}
+          </ListTop>
+        }
+        footer={<Pages path="/consertos" search={search} total={count ?? 0} size={SIZE} />}
+      >
+        {repairs.length === 0 ? (
+          <Empty icon={<Wrench size={22} strokeWidth={1.8} aria-hidden />} title={text ? "Nenhum conserto encontrado" : "Nenhum conserto aqui"} action={!text && search.filter === "aqui" && create}>
+            {text ? "Confira o nome, o telefone ou o número." : "Quando um aparelho chegar, abra um conserto."}
+          </Empty>
+        ) : (
+          <Table
+            columns={[
+              { label: "Aparelho" },
+              { label: "Cliente", width: "w-52", wide: true },
+              { label: "Chegou", width: "w-36", wide: true },
+              { label: "Situação", width: "w-40 md:w-48" },
+              { label: "Valor", width: "w-28", right: true, wide: true },
+            ]}
+          >
+            {repairs.map((repair) => (
+              <Row key={repair.id} link>
+                <Cell>
+                  <RowLink href={`/consertos/${repair.id}`}>{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</RowLink>
+                  <Sub>Conserto {repair.number}<span className="lg:hidden"> · {repair.customer_name}</span></Sub>
+                </Cell>
+                <Cell wide>{repair.customer_name}{repair.customer_phone && <Sub>{formatPhone(repair.customer_phone)}</Sub>}</Cell>
+                <Cell wide muted>{formatDateTime(repair.created_at)}</Cell>
+                <Cell><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
+                <Cell wide right strong>{repair.status !== "received" && formatMoney(repair.total)}</Cell>
+              </Row>
+            ))}
+          </Table>
+        )}
+      </Panel>
     </>
   );
 }

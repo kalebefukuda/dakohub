@@ -59,7 +59,7 @@ export async function approveRepair(_: ActionState, data: FormData): Promise<Act
   const { error } = await supabase.rpc("approve_repair", { p_repair: text(data, "repair"), p_total: Number(data.get("total")) });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Orçamento aprovado." };
 }
 
 export async function refuseRepair(_: ActionState, data: FormData): Promise<ActionState> {
@@ -69,7 +69,7 @@ export async function refuseRepair(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("refuse_repair", { p_repair: text(data, "repair"), p_fee: fee });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Marcado como não aprovado." };
 }
 
 export async function markPart(_: ActionState, data: FormData): Promise<ActionState> {
@@ -79,7 +79,7 @@ export async function markPart(_: ActionState, data: FormData): Promise<ActionSt
   });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Estoque atualizado." };
 }
 
 export async function finishRepair(_: ActionState, data: FormData): Promise<ActionState> {
@@ -87,7 +87,7 @@ export async function finishRepair(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("finish_repair", { p_repair: text(data, "repair") });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Conserto pronto para retirar." };
 }
 
 export async function reopenRepair(_: ActionState, data: FormData): Promise<ActionState> {
@@ -95,7 +95,7 @@ export async function reopenRepair(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("reopen_repair", { p_repair: text(data, "repair") });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Voltou para o conserto." };
 }
 
 export async function payRepair(repair: string, total: number, payments: { method: PaymentMethod; amount: number }[]): Promise<ActionState> {
@@ -108,7 +108,8 @@ export async function payRepair(repair: string, total: number, payments: { metho
 
 /** Nothing to pay, such as a refused quote without a fee. */
 export async function handBack(_: ActionState, data: FormData): Promise<ActionState> {
-  return payRepair(text(data, "repair"), 0, []);
+  const result = await payRepair(text(data, "repair"), 0, []);
+  return result?.ok ? { ok: true, message: "Aparelho entregue." } : result;
 }
 
 export async function undoDelivery(_: ActionState, data: FormData): Promise<ActionState> {
@@ -116,7 +117,7 @@ export async function undoDelivery(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("undo_repair_delivery", { p_repair: text(data, "repair"), p_reason: text(data, "reason") });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Entrega desfeita." };
 }
 
 export async function cancelRepair(_: ActionState, data: FormData): Promise<ActionState> {
@@ -124,5 +125,5 @@ export async function cancelRepair(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("cancel_repair", { p_repair: text(data, "repair"), p_reason: text(data, "reason") });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Conserto cancelado." };
 }

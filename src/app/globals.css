@@ -2,8 +2,9 @@
 
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-canvas: #ffffff;
-  /* Sidebar, table heads and row hover. */
+  /* Behind the panels, so each block of the screen has a clear edge. */
+  --color-canvas: #f4f5f9;
+  /* Table heads, panel feet and row hover. */
   --color-subtle: #f8f8fb;
   --color-surface: #ffffff;
   --color-line: #e6e7ee;
@@ -19,7 +20,14 @@
   --color-success-soft: #e6f4ec;
   --color-warning: #8a5200;
   --color-warning-soft: #fdf1dc;
-  --radius-card: 12px;
+  --radius-card: 14px;
+}
+
+/* The side menu with its words showing. Smaller screens, and whoever closed it, see only the icons. */
+@custom-variant full {
+  @media (width >= 64rem) {
+    &:where([data-menu="open"] *) { @slot; }
+  }
 }
 
 @layer base {
@@ -50,6 +58,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgb(23 24 43 / 0.04);
 }
 
 /* 16px on phones keeps iOS from zooming into the field. */
@@ -74,7 +83,7 @@
   justify-content: center;
   gap: 8px;
   min-height: 46px;
-  padding: 0 18px;
+  padding: 0 16px;
   border-radius: 10px;
   font-weight: 600;
   font-size: 15px;
@@ -101,6 +110,42 @@
   background: var(--color-surface);
   border: 1px solid #d3d4e0;
   &:hover:not(:disabled) { background: var(--color-subtle); border-color: #a9abc0; }
+}
+
+/* Cancels and undoes. */
+@utility btn-danger {
+  background: var(--color-danger);
+  color: white;
+  &:hover:not(:disabled) { background: #86201a; }
+}
+
+@utility btn-small {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  @media (width >= 48rem) { min-height: 34px; font-size: 13px; border-radius: 8px; }
+}
+
+/* A link in a block title. The extra height is only for the finger. */
+@utility link {
+  margin-block: -12px;
+  padding-block: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  &:hover { text-decoration: underline; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@utility rise {
+  animation: rise 180ms ease-out;
+}
+
+dialog::backdrop {
+  background: rgb(23 24 43 / 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

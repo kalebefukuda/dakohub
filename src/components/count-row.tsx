@@ -11,7 +11,7 @@ export function CountRow({ part, store, current }: Props) {
   const [state, setState] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
   return (
-    <li className="px-4 py-3.5 md:px-5">
+    <li className="px-4 py-3 md:px-5">
       <form
         className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"
         onSubmit={(event) => {
@@ -23,9 +23,9 @@ export function CountRow({ part, store, current }: Props) {
         <input type="hidden" name="part" value={part.id} />
         <input type="hidden" name="store" value={store} />
         <div className="min-w-0">
-          <p className="font-medium [overflow-wrap:anywhere]">{part.name}</p>
-          <p className="text-sm text-muted">{part.code} · no sistema: {formatQuantity(current)} {part.unit}</p>
-          <p role="status" className={`text-sm ${state?.ok ? "text-accent" : "text-danger"}`}>{state?.message}</p>
+          <p className="text-sm font-medium [overflow-wrap:anywhere]">{part.name}</p>
+          <p className="text-[13px] text-muted">{part.code} · no sistema: {formatQuantity(current)} {part.unit}</p>
+          <p role="status" className={`text-sm ${state?.ok ? "text-success" : "text-danger"}`}>{state?.message}</p>
         </div>
         <div className="flex gap-2">
           <input

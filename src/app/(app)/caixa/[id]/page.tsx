@@ -1,10 +1,12 @@
+import { X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { Dialog } from "@/components/dialog";
 import { OrderLines } from "@/components/order-lines";
 import { PaymentForm } from "@/components/payment-form";
-import { BackLink, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { formatDocument } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { cancelOrder, payOrder } from "../actions";
@@ -22,28 +24,28 @@ export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
 
   return (
     <>
-      <BackLink href="/caixa">Caixa</BackLink>
-      <PageHeader title={`Pedido ${order.number}`}>
+      <PageHeader
+        title={`Receber o pedido ${order.number}`} back="/caixa"
+        action={
+          <>
+            <Dialog trigger="Cancelar pedido" title={`Cancelar o pedido ${order.number}?`} icon={<X size={19} aria-hidden />}>
+              <ActionForm action={cancelOrder} submit="Sim, cancelar" danger>
+                <input type="hidden" name="order" value={order.id} />
+                <p>O estoque não muda, porque ele ainda não foi pago.</p>
+              </ActionForm>
+            </Dialog>
+            {canSell && <Link className="btn btn-quiet" href={`/vender?pedido=${order.id}`}>Alterar pedido</Link>}
+          </>
+        }
+      >
         {names.get(order.store_id)} · vendedor {order.seller_name}
         {order.customer_name && ` · cliente ${order.customer_name}`}
         {order.technician && " · técnico"}
         {order.customer_document && ` · ${formatDocument(order.customer_document)}`}
       </PageHeader>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <OrderLines order={order} items={order.order_items} storeNames={names} />
         <PaymentForm key={order.total} total={order.total} pay={payOrder.bind(null, order.id, order.total)} />
-      </div>
-      <div className="mt-8 flex flex-wrap gap-3">
-        {canSell && <Link className="btn btn-quiet" href={`/vender?pedido=${order.id}`}>Alterar pedido</Link>}
-        <details>
-          <summary className="btn btn-quiet">Cancelar pedido</summary>
-          <div className="mt-3">
-            <ActionForm action={cancelOrder} submit="Sim, cancelar">
-              <input type="hidden" name="order" value={order.id} />
-              <p>Cancelar o pedido {order.number}? O estoque não muda, porque ele ainda não foi pago.</p>
-            </ActionForm>
-          </div>
-        </details>
       </div>
     </>
   );

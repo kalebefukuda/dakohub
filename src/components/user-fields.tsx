@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import type { Duty, Role, Store } from "@/lib/session";
-import { Field } from "./ui";
+import { Choices, Field } from "./ui";
 
 type Access = Duty | Exclude<Role, "employee">;
-const options: [Access, string][] = [
-  ["seller", "Vendedor: busca peças e monta os pedidos"],
-  ["cashier", "Caixa: recebe os pedidos e cuida do livro caixa"],
-  ["both", "Vendedor e caixa: faz os dois"],
-  ["owner", "Dono: vê e muda tudo nas duas lojas"],
-  ["accountant", "Contador: só consulta"],
+const options: [Access, string, string][] = [
+  ["seller", "Vendedor", "Busca peças e monta os pedidos"],
+  ["cashier", "Caixa", "Recebe os pedidos e cuida do livro caixa"],
+  ["both", "Vendedor e caixa", "Faz os dois"],
+  ["owner", "Dono", "Vê e muda tudo nas duas lojas"],
+  ["accountant", "Contador", "Só consulta"],
 ];
 
 type Props = { stores: Store[]; name?: string; role?: Role; duty?: Duty; store?: number | null };
@@ -20,17 +20,9 @@ export function UserFields({ stores, name, role = "employee", duty = "seller", s
   return (
     <>
       <Field label="Nome"><input className="field" name="name" defaultValue={name} required /></Field>
-      <Field label="Tipo de acesso">
-        <select className="field" name="access" value={access} onChange={(e) => setAccess(e.target.value as Access)}>
-          {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </Field>
+      <Choices label="O que a pessoa faz" name="access" value={access} onChange={setAccess} columns="sm:grid-cols-2" options={options.map(([value, label, hint]) => ({ value, label, hint }))} />
       {access !== "owner" && access !== "accountant" && (
-        <Field label="Loja onde trabalha">
-          <select className="field" name="store" defaultValue={store ?? stores[0].id}>
-            {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </Field>
+        <Choices label="Loja onde trabalha" name="store" defaultValue={String(store ?? stores[0].id)} options={stores.map((s) => ({ value: String(s.id), label: s.name }))} />
       )}
     </>
   );

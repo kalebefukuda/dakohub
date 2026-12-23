@@ -1,5 +1,6 @@
 import { formatMoney, formatQuantity } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
+import { Panel } from "./ui";
 
 type Tables = Database["public"]["Tables"];
 type Props = {
@@ -10,7 +11,7 @@ type Props = {
 
 export function OrderLines({ order, items, storeNames }: Props) {
   return (
-    <div className="card">
+    <Panel title="Peças do pedido">
       <ul className="divide-y divide-line">
         {[...items].sort((a, b) => a.line - b.line).map((item) => (
           <li key={item.line} className="flex justify-between gap-4 px-4 py-3.5 md:px-5">
@@ -27,7 +28,7 @@ export function OrderLines({ order, items, storeNames }: Props) {
           </li>
         ))}
       </ul>
-      <dl className="grid gap-1 border-t border-line px-4 py-4 tabular-nums md:px-5">
+      <dl className="grid gap-1 border-t border-line bg-subtle px-4 py-4 tabular-nums md:px-5">
         {order.discount > 0 && (
           <>
             <div className="flex justify-between text-muted"><dt>Peças</dt><dd>{formatMoney(order.subtotal)}</dd></div>
@@ -38,6 +39,6 @@ export function OrderLines({ order, items, storeNames }: Props) {
           <dt>Total</dt><dd className="text-2xl font-bold tracking-[-0.03em]">{formatMoney(order.total)}</dd>
         </div>
       </dl>
-    </div>
+    </Panel>
   );
 }

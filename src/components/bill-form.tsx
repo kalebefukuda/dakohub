@@ -1,7 +1,7 @@
 import { saveBill } from "@/app/(app)/contas/actions";
 import type { Store } from "@/lib/session";
 import { ActionForm } from "./action-form";
-import { Field } from "./ui";
+import { Choices, Field } from "./ui";
 
 type Props = {
   stores: Store[]; suppliers: string[]; store: number;
@@ -25,11 +25,7 @@ export function BillForm({ stores, suppliers, store, bill }: Props) {
           <input className="field" name="amount" inputMode="decimal" autoComplete="off" defaultValue={bill && String(bill.amount).replace(".", ",")} required />
         </Field>
       </div>
-      <Field label="Loja">
-        <select className="field" name="store" defaultValue={store}>
-          {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-      </Field>
+      <Choices label="Loja" name="store" defaultValue={String(store)} options={stores.map((s) => ({ value: String(s.id), label: s.name }))} />
     </ActionForm>
   );
 }
