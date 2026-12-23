@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui";
+import { Badge, PageHeader } from "@/components/ui";
 import { formatMoney, formatQuantity } from "@/lib/format";
 import { dayRange, sum, today, type CashCategory } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -41,41 +41,35 @@ export default async function OverviewPage() {
       <PageHeader title="As duas lojas hoje">
         {formatQuantity(data[0].active_parts)} peças ativas no cadastro, o mesmo para as duas lojas.
       </PageHeader>
-      <div className="card overflow-x-auto">
-        <table className="w-full tabular-nums">
-          <thead>
-            <tr className="border-b border-line text-sm text-muted">
-              <th className="px-4 py-3 text-left font-medium md:px-6">Loja</th>
-              {data.map((s) => <th key={s.store_id} className="px-4 py-3 text-right font-medium md:px-6">{s.store_name}</th>)}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {([["Venda de peças hoje", ["part_sale"]], ["Serviços hoje", services]] as [string, CashCategory[]][]).map(([label, categories]) => (
-              <tr key={label}>
-                <th scope="row" className="px-4 py-5 text-left font-medium md:px-6">{label}</th>
-                {data.map((s) => (
-                  <td key={s.store_id} className="px-4 py-5 text-right text-lg font-bold tracking-[-0.03em] md:px-6 md:text-2xl">{money(s.store_id, categories)}</td>
-                ))}
-              </tr>
-            ))}
-            <tr>
-              <th scope="row" className="px-4 py-5 text-left font-medium md:px-6">Caixa</th>
-              {data.map((s) => (
-                <td key={s.store_id} className="px-4 py-5 text-right md:px-6">{open.some((o) => o.store_id === s.store_id) ? "Aberto" : "Fechado"}</td>
+      <div className="grid gap-5 lg:grid-cols-2">
+        {data.map((s) => (
+          <section key={s.store_id} className="card p-5 md:p-6">
+            <h2 className="mb-5 flex items-center justify-between gap-4 section-title">
+              {s.store_name}
+              {open.some((o) => o.store_id === s.store_id) ? <Badge tone="success">Caixa aberto</Badge> : <Badge>Caixa fechado</Badge>}
+            </h2>
+            <dl className="mb-5 grid grid-cols-2 gap-4">
+              {([["Peças vendidas hoje", ["part_sale"]], ["Serviços hoje", services]] as [string, CashCategory[]][]).map(([label, categories]) => (
+                <div key={label}>
+                  <dt className="text-sm text-muted">{label}</dt>
+                  <dd className="mt-0.5 text-2xl font-bold tracking-[-0.03em] tabular-nums">{money(s.store_id, categories)}</dd>
+                </div>
               ))}
-            </tr>
-            {rows.map(([label, key]) => (
-              <tr key={key}>
-                <th scope="row" className="px-4 py-5 text-left font-medium md:px-6">{label}</th>
-                {data.map((s) => (
-                  <td key={s.store_id} className="px-4 py-5 text-right text-2xl font-bold tracking-[-0.03em] md:px-6">
-                    {formatQuantity(s[key])}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </dl>
+            <dl className="divide-y divide-line border-t border-line text-sm">
+              {rows.map(([label, key]) => (
+                <div key={key} className="flex min-h-11 items-center justify-between gap-4">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {s[key] > 0 && key === "negative" ? <Badge tone="danger">{formatQuantity(s[key])}</Badge>
+                      : s[key] > 0 && key === "low" ? <Badge tone="warning">{formatQuantity(s[key])}</Badge>
+                      : formatQuantity(s[key])}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
       </div>
       <p className="mt-6 text-muted">
         Para ver a lista de peças, escolha a loja e abra{" "}

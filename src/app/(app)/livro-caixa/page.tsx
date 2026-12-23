@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
-import { Empty, PageHeader } from "@/components/ui";
+import { Cell, Empty, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { categoryLabels, dayRange, isDrawerOnly, methodLabels, sum, today, type CashCategory, type PaymentMethod } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -48,7 +47,7 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
           <div className="grid gap-5 lg:grid-cols-2">
             {groups.map(([title, rows]) => (
               <section key={title} className="card p-5 md:p-6">
-                <h2 className="mb-3 text-lg font-semibold">{title}</h2>
+                <h2 className="mb-3 section-title">{title}</h2>
                 <dl className="divide-y divide-line tabular-nums">
                   {rows.filter(([, value]) => value !== 0).map(([label, value]) => (
                     <div key={label} className="flex justify-between gap-4 py-2.5"><dt className="text-muted">{label}</dt><dd>{formatMoney(value)}</dd></div>
@@ -77,35 +76,35 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
             );
           })}
 
-          <h2 className="mb-4 mt-12 text-xl font-semibold">Lançamentos</h2>
+          <h2 className="mb-3 mt-10 section-title">Lançamentos</h2>
           {entries.length === 0 ? <p className="text-muted">Nenhum lançamento ainda.</p> : (
-            <ul className="card divide-y divide-line">
-              {entries.map((e) => (
-                <li key={e.id} className="flex items-start justify-between gap-4 px-4 py-3.5 md:px-5">
-                  <div className="min-w-0">
-                    <p className="font-medium">
-                      {e.order_id && e.orders
-                        ? <Link className="hover:text-accent" href={`/vendas/${e.order_id}`}>Pedido {e.orders.number}</Link>
-                        : e.repair_id && profile.role !== "accountant"
-                          ? <Link className="hover:text-accent" href={`/consertos/${e.repair_id}`}>{categoryLabels[e.category]}</Link>
-                          : categoryLabels[e.category]}
-                      {e.description && <span className="font-normal text-muted"> · {e.description}</span>}
-                    </p>
-                    <p className="text-sm text-muted">{methodLabels[e.method]} · {e.actor_name} · {formatDateTime(e.created_at)}</p>
-                    {profile.role === "owner" && !e.order_id && !e.repair_id && !e.reverses_id && !reversed.has(e.id) && (
-                      <details className="text-sm">
-                        <summary className="inline-flex min-h-11 items-center font-medium text-accent">Desfazer</summary>
-                        <ActionForm action={reverseEntry} submit="Sim, desfazer">
-                          <input type="hidden" name="entry" value={e.id} />
-                          <p>Entra um lançamento contrário no caixa aberto. Os dois continuam no livro.</p>
-                        </ActionForm>
-                      </details>
-                    )}
-                  </div>
-                  <p className="shrink-0 font-semibold tabular-nums">{e.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(e.amount))}</p>
-                </li>
-              ))}
-            </ul>
+            <Table columns={[{ label: "Lançamento" }, { label: "Pagamento", width: "w-40", wide: true }, { label: "Quem e quando", width: "w-52", wide: true }, { label: "Valor", width: "w-32", right: true }]}>
+              {entries.map((e) => {
+                const href = e.order_id && e.orders ? `/vendas/${e.order_id}` : e.repair_id && profile.role !== "accountant" ? `/consertos/${e.repair_id}` : null;
+                const name = e.order_id && e.orders ? `Pedido ${e.orders.number}` : categoryLabels[e.category];
+                return (
+                  <Row key={e.id} link={Boolean(href)}>
+                    <Cell>
+                      {href ? <RowLink href={href}>{name}</RowLink> : <span className="font-medium">{name}</span>}
+                      {e.description && <Sub>{e.description}</Sub>}
+                      <Sub phone>{methodLabels[e.method]} · {e.actor_name} · {formatDateTime(e.created_at)}</Sub>
+                      {profile.role === "owner" && !e.order_id && !e.repair_id && !e.reverses_id && !reversed.has(e.id) && (
+                        <details>
+                          <summary className="inline-flex min-h-11 items-center font-medium text-accent md:min-h-8">Desfazer</summary>
+                          <ActionForm action={reverseEntry} submit="Sim, desfazer">
+                            <input type="hidden" name="entry" value={e.id} />
+                            <p>Entra um lançamento contrário no caixa aberto. Os dois continuam no livro.</p>
+                          </ActionForm>
+                        </details>
+                      )}
+                    </Cell>
+                    <Cell wide muted>{methodLabels[e.method]}</Cell>
+                    <Cell wide>{e.actor_name}<Sub>{formatDateTime(e.created_at)}</Sub></Cell>
+                    <Cell right strong><span className={e.amount > 0 ? "text-success" : ""}>{e.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(e.amount))}</span></Cell>
+                  </Row>
+                );
+              })}
+            </Table>
           )}
         </>
       )}

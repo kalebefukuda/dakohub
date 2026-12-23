@@ -1,11 +1,12 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Filters, Pages } from "@/components/list-controls";
-import { Empty, PageHeader } from "@/components/ui";
+import { Badge, Cell, Empty, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
-import { formatPhone, statusLabels, type RepairStatus } from "@/lib/repairs";
+import { formatPhone, statusLabels, statusTones, type RepairStatus } from "@/lib/repairs";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Consertos" };
@@ -44,7 +45,7 @@ export default async function RepairsPage({ searchParams }: PageProps<"/conserto
 
   return (
     <>
-      <PageHeader title={`Consertos: ${store.name}`} action={<Link className="btn btn-primary" href="/consertos/novo">Novo conserto</Link>} />
+      <PageHeader title={`Consertos: ${store.name}`} action={<Link className="btn btn-primary" href="/consertos/novo"><Plus size={18} aria-hidden /> Novo conserto</Link>} />
       <form className="flex gap-2">
         <input className="field" type="search" name="q" defaultValue={text} aria-label="Buscar conserto" placeholder="Nome, telefone ou número do conserto" />
         <button className="btn btn-quiet">Buscar</button>
@@ -59,25 +60,28 @@ export default async function RepairsPage({ searchParams }: PageProps<"/conserto
       {repairs.length === 0 ? (
         <Empty title="Nenhum conserto aqui">{text ? "Confira o nome, o telefone ou o número." : "Quando um aparelho chegar, toque em Novo conserto."}</Empty>
       ) : (
-        <ul className="card divide-y divide-line overflow-hidden">
+        <Table
+          columns={[
+            { label: "Aparelho" },
+            { label: "Cliente", width: "w-52", wide: true },
+            { label: "Chegou", width: "w-36", wide: true },
+            { label: "Situação", width: "w-40 md:w-48" },
+            { label: "Valor", width: "w-28", right: true, wide: true },
+          ]}
+        >
           {repairs.map((repair) => (
-            <li key={repair.id}>
-              <Link href={`/consertos/${repair.id}`} className="flex items-center justify-between gap-4 px-4 py-4 -outline-offset-2 transition-colors hover:bg-canvas md:px-6">
-                <span className="min-w-0">
-                  <span className="block font-semibold">{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</span>
-                  <span className="block text-sm text-muted">
-                    {repair.number} · {repair.customer_name}{repair.customer_phone && ` · ${formatPhone(repair.customer_phone)}`}
-                  </span>
-                  <span className="block text-sm text-muted">Chegou em {formatDateTime(repair.created_at)}</span>
-                </span>
-                <span className="grid shrink-0 justify-items-end gap-1.5 text-right">
-                  {repair.status !== "received" && <span className="font-bold tabular-nums">{formatMoney(repair.total)}</span>}
-                  <span className="max-w-36 text-sm font-medium text-muted md:max-w-none">{statusLabels[repair.status]}</span>
-                </span>
-              </Link>
-            </li>
+            <Row key={repair.id} link>
+              <Cell>
+                <RowLink href={`/consertos/${repair.id}`}>{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</RowLink>
+                <Sub>Conserto {repair.number}<span className="lg:hidden"> · {repair.customer_name}</span></Sub>
+              </Cell>
+              <Cell wide>{repair.customer_name}{repair.customer_phone && <Sub>{formatPhone(repair.customer_phone)}</Sub>}</Cell>
+              <Cell wide muted>{formatDateTime(repair.created_at)}</Cell>
+              <Cell><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
+              <Cell wide right strong>{repair.status !== "received" && formatMoney(repair.total)}</Cell>
+            </Row>
           ))}
-        </ul>
+        </Table>
       )}
       <Pages path="/consertos" search={search} total={count ?? 0} size={SIZE} />
     </>

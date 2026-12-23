@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/action-form";
 import { PaymentForm } from "@/components/payment-form";
 import { PrintButton } from "@/components/print-button";
-import { Field, PageHeader } from "@/components/ui";
+import { BackLink, Badge, Field, PageHeader } from "@/components/ui";
 import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
-import { formatPhone, statusLabels } from "@/lib/repairs";
+import { formatPhone, statusLabels, statusTones, type RepairStatus } from "@/lib/repairs";
 import { methodLabels, sum, type PaymentMethod } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import {
@@ -117,17 +117,18 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
   return (
     <>
       <div className="print:hidden">
-        <Link href="/consertos" className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink">← Consertos</Link>
-        <PageHeader title={`Conserto ${repair.number}`} action={status !== "cancelled" && <PrintButton />}>
-          {statusLabels[status]}
-          {status === "delivered" && repair.delivered_at && ` em ${formatDateTime(repair.delivered_at)}, por ${repair.delivered_by}`}
-          {status === "cancelled" && ` por ${repair.cancelled_by}: ${repair.cancel_reason}`}
+        <BackLink href="/consertos">Consertos</BackLink>
+        <PageHeader title={`Conserto ${repair.number}`} badge={<Badge tone={statusTones[status]}>{statusLabels[status]}</Badge>} action={status !== "cancelled" && <PrintButton />}>
+          {repair.appliance} de {repair.customer_name}
+          {status === "delivered" && repair.delivered_at && `, entregue em ${formatDateTime(repair.delivered_at)}, por ${repair.delivered_by}`}
+          {status === "cancelled" && `, cancelado por ${repair.cancelled_by}: ${repair.cancel_reason}`}
         </PageHeader>
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        {status !== "cancelled" && <Steps status={status} refused={refused} />}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
           <div className="grid gap-6">
             <section className="card p-5 md:p-6">
               <div className="mb-3 flex items-start justify-between gap-4">
-                <h2 className="text-xl font-semibold">{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</h2>
+                <h2 className="section-title">{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</h2>
                 {!closed && <Link className="font-medium text-accent" href={`/consertos/${id}/editar`}>Corrigir</Link>}
               </div>
               <dl className="grid gap-3">
@@ -141,7 +142,7 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
             {status !== "received" && (
               <section className="card p-5 md:p-6">
                 <div className="mb-3 flex items-start justify-between gap-4">
-                  <h2 className="text-xl font-semibold">Orçamento</h2>
+                  <h2 className="section-title">Orçamento</h2>
                   {canQuote && <Link className="font-medium text-accent" href={`/consertos/${id}/orcamento`}>Alterar</Link>}
                 </div>
                 <dl className="mb-4 grid gap-3">
@@ -211,7 +212,7 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
       </div>
 
       {status !== "cancelled" && (
-        <article className="receipt card mt-10 max-w-[360px] p-6 text-sm print:mt-0" aria-label="Comprovante">
+        <article className="receipt card hidden max-w-[360px] p-6 text-sm print:block" aria-label="Comprovante">
           <p className="text-center text-base font-bold">Dakopeças {store}</p>
           <p className="my-3 border-y border-dashed border-ink py-2 text-center font-bold">
             {status === "delivered" ? "ENTREGA DE CONSERTO" : "ENTRADA PARA CONSERTO"} {repair.number}<br />SEM VALOR FISCAL
@@ -249,8 +250,29 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
   );
 }
 
+const steps = ["Entrada", "Orçamento", "Conserto", "Pronto", "Entregue"];
+const reached: Record<Exclude<RepairStatus, "cancelled">, number> = { received: 0, quoted: 1, approved: 2, ready: 3, refused: 3, delivered: 4 };
+
+/** Where the appliance is, at a glance. A refused quote skips the repair itself. */
+function Steps({ status, refused }: { status: Exclude<RepairStatus, "cancelled">; refused: boolean }) {
+  const shown = steps.map((label, index) => ({ label: index === 3 && refused ? "Para retirar" : label, index })).filter(({ index }) => !(refused && index === 2));
+  return (
+    <ol className="mb-6 flex gap-1.5" aria-label="Etapas do conserto">
+      {shown.map(({ label, index }) => {
+        const current = index === reached[status];
+        return (
+          <li key={label} aria-current={current ? "step" : undefined} className="min-w-0 flex-1">
+            <span className={`block h-1 rounded-full ${index <= reached[status] ? "bg-accent" : "bg-line"}`} />
+            <span className={`mt-2 block truncate text-[11px] tracking-tight md:text-[13px] ${current ? "font-semibold text-accent-strong" : "text-muted"}`}>{label}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Step({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="card p-5 md:p-6"><h2 className="mb-2 text-xl font-semibold">{title}</h2>{children}</section>;
+  return <section className="card p-5 md:p-6"><h2 className="mb-2 section-title">{title}</h2>{children}</section>;
 }
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {

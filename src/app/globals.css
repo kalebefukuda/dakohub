@@ -2,9 +2,11 @@
 
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-canvas: #f7f7fa;
+  --color-canvas: #ffffff;
+  /* Sidebar, table heads and row hover. */
+  --color-subtle: #f8f8fb;
   --color-surface: #ffffff;
-  --color-line: #e3e3ec;
+  --color-line: #e6e7ee;
   --color-ink: #17182b;
   --color-muted: #5c5e73;
   /* Blue of the Dakopeças logo. Its red, #ed1c24, stays in the logo: here red means a problem. */
@@ -13,7 +15,11 @@
   --color-accent-soft: #ebebf7;
   --color-danger: #a3271f;
   --color-danger-soft: #faeceb;
-  --radius-card: 14px;
+  --color-success: #17683f;
+  --color-success-soft: #e6f4ec;
+  --color-warning: #8a5200;
+  --color-warning-soft: #fdf1dc;
+  --radius-card: 12px;
 }
 
 @layer base {
@@ -25,8 +31,9 @@
   body {
     font-family: var(--font-sans);
     letter-spacing: -0.006em;
+    @media (width >= 48rem) { font-size: 15px; }
   }
-  h1, h2 {
+  h1, h2, h3 {
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
@@ -49,13 +56,16 @@
 @utility field {
   width: 100%;
   min-height: 46px;
-  padding: 0 14px;
+  padding: 0 12px;
   background: var(--color-surface);
-  border: 1px solid #cbccda;
-  border-radius: 12px;
+  border: 1px solid #d3d4e0;
+  border-radius: 10px;
   font-size: 16px;
+  transition: border-color 160ms ease-out;
+  &:hover:not(:disabled) { border-color: #a9abc0; }
+  @media (width >= 48rem) { min-height: 40px; font-size: 14px; }
   &::placeholder { color: #73758a; }
-  &:disabled { background: var(--color-canvas); color: var(--color-muted); }
+  &:disabled { background: var(--color-subtle); color: var(--color-muted); }
 }
 
 @utility btn {
@@ -65,12 +75,20 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 18px;
-  border-radius: 12px;
+  border-radius: 10px;
   font-weight: 600;
   font-size: 15px;
   white-space: nowrap;
+  @media (width >= 48rem) { min-height: 40px; padding: 0 14px; font-size: 14px; }
   transition: background-color 160ms ease-out, border-color 160ms ease-out;
   &:disabled { opacity: 0.55; cursor: default; }
+}
+
+/* One size for every block title inside a page. */
+@utility section-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 @utility btn-primary {
@@ -81,8 +99,8 @@
 
 @utility btn-quiet {
   background: var(--color-surface);
-  border: 1px solid #cbccda;
-  &:hover:not(:disabled) { border-color: var(--color-ink); }
+  border: 1px solid #d3d4e0;
+  &:hover:not(:disabled) { background: var(--color-subtle); border-color: #a9abc0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

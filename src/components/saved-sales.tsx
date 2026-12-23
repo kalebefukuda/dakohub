@@ -14,8 +14,8 @@ export function SavedSales() {
   const sales = useSavedSales();
   if (sales.length === 0) return null;
   return (
-    <section className="mt-12">
-      <h2 className="mb-4 text-xl font-semibold">Guardadas neste aparelho</h2>
+    <section className="mt-10">
+      <h2 className="mb-3 section-title">Guardadas neste aparelho</h2>
       <ul className="card divide-y divide-line">
         {sales.map((sale) => (
           <li key={sale.id} className="px-4 py-4 md:px-6">

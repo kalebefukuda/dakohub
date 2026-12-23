@@ -13,9 +13,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/entrar">) 
       <ForgetCopy />
       {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
       <img src="/logo.svg" alt="Dakopeças, o técnico da família" width={196} height={114} />
-      <h1 className="mb-8 mt-8 text-[32px] font-bold leading-tight">Entrar no sistema</h1>
+      <h1 className="mb-8 mt-8 text-2xl font-semibold tracking-[-0.03em] leading-tight">Entrar no sistema</h1>
       {motivo === "sem-acesso" && (
-        <p className="mb-6 rounded-xl bg-danger-soft px-4 py-3 text-danger">
+        <p className="mb-6 rounded-[10px] bg-danger-soft px-4 py-3 text-danger">
           Seu usuário está sem acesso. Peça para o dono liberar.
         </p>
       )}

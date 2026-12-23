@@ -117,7 +117,7 @@ function Sell({ access, copy }: Device) {
         Loja {store.name}. Preços e estoque de {formatDateTime(copy.savedAt)}. A venda fica neste aparelho e vai para o sistema quando a internet voltar.
       </PageHeader>
       {saved && (
-        <p role="status" className="mb-6 rounded-xl bg-accent-soft px-4 py-3 font-medium text-accent-strong">
+        <p role="status" className="mb-6 rounded-[10px] bg-accent-soft px-4 py-3 font-medium text-accent-strong">
           Venda de {formatMoney(saved.total)} guardada. Pode fazer a próxima.
         </p>
       )}

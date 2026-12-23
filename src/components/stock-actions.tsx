@@ -29,15 +29,15 @@ export function StockActions({ part, unit, store, others, owner, minimum }: Prop
 
   return (
     <section className="card p-5 md:p-6">
-      <h2 className="mb-4 text-lg font-semibold">Mexer no estoque: {store.name}</h2>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <h2 className="mb-3 section-title">Mexer no estoque: {store.name}</h2>
+      <div className="mb-5 flex flex-wrap gap-1">
         {tabs.map(([value, label]) => (
           <button
             key={value}
             aria-pressed={tab === value}
             onClick={() => setTab(value)}
-            className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
-              tab === value ? "border-ink bg-ink text-white" : "border-line text-muted hover:text-ink"
+            className={`min-h-11 rounded-lg px-3 text-sm font-medium transition-colors md:min-h-9 ${
+              tab === value ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink"
             }`}
           >
             {label}

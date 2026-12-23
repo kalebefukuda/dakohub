@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CashEntryForm } from "@/components/cash-entry-form";
 import { QueueWatcher } from "@/components/queue-watcher";
-import { Empty, Field, PageHeader } from "@/components/ui";
+import { Badge, Cell, Empty, Field, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
-import { statusLabels } from "@/lib/repairs";
+import { statusLabels, statusTones } from "@/lib/repairs";
 import { sum } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { closeCash, openCash } from "./actions";
@@ -26,9 +25,9 @@ export default async function CashierPage() {
   if (!session) {
     return (
       <>
-        <PageHeader title={`Caixa: ${store.name}`}>O caixa está fechado.</PageHeader>
-        <section className="card max-w-lg p-5 md:p-8">
-          <h2 className="mb-5 text-xl font-semibold">Abrir o caixa</h2>
+        <PageHeader title={`Caixa: ${store.name}`} badge={<Badge>Fechado</Badge>}>Abra o caixa para começar a receber.</PageHeader>
+        <section className="card max-w-lg p-5 md:p-6">
+          <h2 className="mb-5 section-title">Abrir o caixa</h2>
           <ActionForm action={openCash} submit="Abrir caixa" className="grid gap-5">
             <input type="hidden" name="store" value={store.id} />
             <Field label="Troco na gaveta (R$)" hint="Conte o dinheiro antes de começar. Use 0 se não tiver.">
@@ -46,59 +45,64 @@ export default async function CashierPage() {
   return (
     <>
       <QueueWatcher store={store.id} version={orders.map((o) => `${o.id}:${o.total}`).join()} repairs={repairs.map((r) => `${r.id}:${r.total}`).join()} />
-      <PageHeader title={`Caixa: ${store.name}`}>
+      <PageHeader title={`Caixa: ${store.name}`} badge={<Badge tone="success">Aberto</Badge>}>
         Aberto por {session.opened_by} em {formatDateTime(session.opened_at)}.
       </PageHeader>
 
-      <h2 className="mb-4 text-xl font-semibold">Esperando pagamento</h2>
+      <div className="grid items-start gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-10">
+      <section>
+      <h2 className="mb-3 section-title">Esperando pagamento</h2>
       {orders.length === 0 ? (
         <Empty title="Nenhum pedido esperando">Quando o vendedor enviar um pedido, ele aparece aqui sozinho.</Empty>
       ) : (
-        <ul className="card divide-y divide-line overflow-hidden">
+        <Table columns={[{ label: "Pedido" }, { label: "Vendedor", width: "w-48", wide: true }, { label: "Total", width: "w-32", right: true }]}>
           {orders.map((order) => (
-            <li key={order.id}>
-              <Link href={`/caixa/${order.id}`} className="flex items-center justify-between gap-4 px-4 py-4 -outline-offset-2 transition-colors hover:bg-canvas md:px-6">
-                <span className="min-w-0">
-                  <span className="block font-semibold">Pedido {order.number}{order.customer_name && ` · ${order.customer_name}`}</span>
-                  <span className="block truncate text-sm text-muted">{order.order_items.map((i) => i.name).join(", ")}</span>
-                  <span className="block text-sm text-muted">{order.seller_name} · {formatDateTime(order.created_at)}</span>
-                </span>
-                <span className="shrink-0 text-xl font-bold tracking-[-0.02em] tabular-nums">{formatMoney(order.total)}</span>
-              </Link>
-            </li>
+            <Row key={order.id} link>
+              <Cell>
+                <RowLink href={`/caixa/${order.id}`}>Pedido {order.number}{order.customer_name && ` · ${order.customer_name}`}</RowLink>
+                <Sub>{order.order_items.map((i) => i.name).join(", ")}</Sub>
+                <Sub phone>{order.seller_name}</Sub>
+              </Cell>
+              <Cell wide>{order.seller_name}<Sub>{formatDateTime(order.created_at)}</Sub></Cell>
+              <Cell right strong><span className="text-base">{formatMoney(order.total)}</span></Cell>
+            </Row>
           ))}
-        </ul>
+        </Table>
       )}
+      </section>
 
       {repairs.length > 0 && (
-        <section className="mt-12">
-          <h2 className="mb-1 text-xl font-semibold">Consertos para entregar</h2>
-          <p className="mb-4 text-muted">Abra quando o cliente vier buscar o aparelho.</p>
-          <ul className="card divide-y divide-line overflow-hidden">
+        <section>
+          <h2 className="section-title">Consertos para entregar</h2>
+          <p className="mb-3 text-muted">Abra quando o cliente vier buscar o aparelho.</p>
+          <Table columns={[{ label: "Conserto" }, { label: "Situação", width: "w-48", wide: true }, { label: "Total", width: "w-28 md:w-32", right: true }]}>
             {repairs.map((repair) => (
-              <li key={repair.id}>
-                <Link href={`/consertos/${repair.id}`} className="flex items-center justify-between gap-4 px-4 py-4 -outline-offset-2 transition-colors hover:bg-canvas md:px-6">
-                  <span className="min-w-0">
-                    <span className="block font-semibold">Conserto {repair.number} · {repair.customer_name}</span>
-                    <span className="block text-sm text-muted">{repair.appliance} · {statusLabels[repair.status]}</span>
-                  </span>
-                  <span className="shrink-0 text-xl font-bold tracking-[-0.02em] tabular-nums">{formatMoney(repair.total)}</span>
-                </Link>
-              </li>
+              <Row key={repair.id} link>
+                <Cell>
+                  <RowLink href={`/consertos/${repair.id}`}>Conserto {repair.number} · {repair.customer_name}</RowLink>
+                  <Sub>{repair.appliance}</Sub>
+                  <Sub phone><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Sub>
+                </Cell>
+                <Cell wide><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
+                <Cell right strong><span className="text-base">{formatMoney(repair.total)}</span></Cell>
+              </Row>
             ))}
-          </ul>
+          </Table>
         </section>
       )}
 
-      <section className="mt-12">
-        <h2 className="mb-1 text-xl font-semibold">Outro lançamento</h2>
-        <p className="mb-4 text-muted">Serviço, despesa ou dinheiro que entrou e saiu da gaveta.</p>
-        <div className="card p-5 md:p-8"><CashEntryForm store={store.id} /></div>
+      </div>
+      <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-1">
+      <section>
+        <h2 className="section-title">Outro lançamento</h2>
+        <p className="mb-3 text-muted">Serviço, despesa ou dinheiro que entrou e saiu da gaveta.</p>
+        <div className="card p-5"><CashEntryForm store={store.id} /></div>
       </section>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-xl font-semibold">Fechar o caixa</h2>
-        <div className="card p-5 md:p-8">
+      <section>
+        <h2 className="mb-3 section-title">Fechar o caixa</h2>
+        <div className="card p-5">
           <p className="mb-5 text-muted">
             Deve ter <strong className="text-ink">{formatMoney(drawer)}</strong> em dinheiro na gaveta, contando o troco do começo.
           </p>
@@ -109,6 +113,8 @@ export default async function CashierPage() {
           </ActionForm>
         </div>
       </section>
+      </div>
+      </div>
     </>
   );
 }

@@ -21,6 +21,12 @@ https://dakohub.vercel.app runs steps 1 to 3 below: parts, stock, count, import,
 separate seller and cashier sign-ins, selling offline, and repairs. The main store's parts are imported.
 Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
+## Look
+
+White page, light sidebar, one accent (the brand blue), thin borders and no shadows. Tokens are in `src/app/globals.css`.
+Lists are `Table`/`Row`/`Cell` and states are `Badge`, both in `src/components/ui.tsx`: use them instead of styling a list again.
+On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
+
 ## Plan
 
 | Step | What | State |

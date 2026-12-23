@@ -89,8 +89,8 @@ export function ImportParts() {
       </div>
 
       {rows && (
-        <section className="card p-5 md:p-8">
-          <h2 className="mb-4 text-xl font-semibold">Confira antes de importar</h2>
+        <section className="card p-5 md:p-6">
+          <h2 className="mb-3 section-title">Confira antes de importar</h2>
           <dl className="mb-7 divide-y divide-line">
             {summary.map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4 py-2.5">
@@ -107,9 +107,9 @@ export function ImportParts() {
         </section>
       )}
       <div role="status">
-        {problem && <p className="rounded-xl bg-danger-soft px-4 py-3 text-danger">{problem}</p>}
+        {problem && <p className="rounded-[10px] bg-danger-soft px-4 py-3 text-danger">{problem}</p>}
         {result && (
-          <div className="card p-5 md:p-8">
+          <div className="card p-5 md:p-6">
             <p className="text-lg font-semibold">Importação terminada</p>
             <p className="mb-5 mt-1 text-muted">
               {formatQuantity(result.created)} novas, {formatQuantity(result.updated)} atualizadas

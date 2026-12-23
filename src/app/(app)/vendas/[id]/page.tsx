@@ -41,13 +41,13 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
           {invoice && !cancelled && <PrintButton />}
         </div>
         {order.offline_sold_at && (
-          <p className="mb-8 max-w-xl rounded-xl bg-accent-soft px-4 py-3">
+          <p className="mb-8 max-w-xl rounded-[10px] bg-accent-soft px-4 py-3">
             Vendida sem internet em {formatDateTime(order.offline_sold_at)}.
             {order.review.length > 0 && <strong className="mt-1 block text-danger">Conferir: {order.review.join("; ")}.</strong>}
           </p>
         )}
         {invoice?.status === "blocked" && (
-          <div className="mb-8 max-w-xl rounded-xl bg-danger-soft px-4 py-3">
+          <div className="mb-8 max-w-xl rounded-[10px] bg-danger-soft px-4 py-3">
             <p className="font-medium text-danger">Se fosse o cupom de verdade, ele não sairia</p>
             <p className="mt-1">Falta o NCM certo de: {invoice.blocked_parts.join(", ")}. A venda está salva normalmente.</p>
           </div>

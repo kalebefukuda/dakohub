@@ -40,14 +40,14 @@ export function PaymentForm({ total, pay }: Props) {
 
   return (
     <section className="card p-5 md:p-6">
-      <h2 className="mb-4 text-xl font-semibold">Como o cliente pagou?</h2>
+      <h2 className="mb-3 section-title">Como o cliente pagou?</h2>
       <div className="grid grid-cols-2 gap-2">
         {methods.map((method) => (
           <button
             key={method}
             aria-pressed={parts.some((p) => p.method === method)}
             onClick={() => choose(method)}
-            className={`min-h-14 rounded-xl border px-3 text-[15px] font-semibold transition-colors ${
+            className={`min-h-14 rounded-[10px] border px-3 text-[15px] font-semibold transition-colors ${
               parts.some((p) => p.method === method) ? "border-ink bg-ink text-white" : "border-[#cbccda] hover:border-ink"
             }`}
           >
@@ -70,7 +70,7 @@ export function PaymentForm({ total, pay }: Props) {
               </div>
               <button
                 aria-label={`Tirar ${methodLabels[part.method]}`}
-                className="grid size-[46px] place-items-center rounded-xl text-muted hover:text-danger"
+                className="grid size-[46px] place-items-center rounded-[10px] text-muted hover:text-danger"
                 onClick={() => setParts(parts.filter((p) => p.method !== part.method))}
               >
                 <X size={20} aria-hidden />

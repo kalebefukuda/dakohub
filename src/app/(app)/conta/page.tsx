@@ -12,8 +12,8 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title={profile.full_name}>{accessLabel(profile)} · {email}</PageHeader>
-      <section className="card p-5 md:p-8">
-        <h2 className="mb-5 text-xl font-semibold">Trocar a senha</h2>
+      <section className="card p-5 md:p-6">
+        <h2 className="mb-5 section-title">Trocar a senha</h2>
         <ActionForm action={changePassword} submit="Trocar senha" className="grid max-w-md gap-5" resetOnSuccess>
           <input type="hidden" name="username" autoComplete="username" value={email} readOnly />
           <Field label="Senha atual">

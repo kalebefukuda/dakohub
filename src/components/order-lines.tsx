@@ -35,7 +35,7 @@ export function OrderLines({ order, items, storeNames }: Props) {
           </>
         )}
         <div className="flex items-baseline justify-between">
-          <dt>Total</dt><dd className="text-[28px] font-bold tracking-[-0.03em]">{formatMoney(order.total)}</dd>
+          <dt>Total</dt><dd className="text-2xl font-bold tracking-[-0.03em]">{formatMoney(order.total)}</dd>
         </div>
       </dl>
     </div>

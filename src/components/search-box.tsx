@@ -30,9 +30,9 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
         search(String(new FormData(event.currentTarget).get("q")));
       }}
     >
-      <Search size={20} strokeWidth={1.8} aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+      <Search size={18} strokeWidth={1.8} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
       <input
-        className="field min-h-[52px] pl-12"
+        className="field pl-10"
         type="search"
         name="q"
         aria-label={placeholder}

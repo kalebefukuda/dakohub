@@ -13,7 +13,7 @@ export function CashEntryForm({ store }: { store: number }) {
   return (
     <ActionForm action={addEntry} submit="Lançar" className="grid gap-4" resetOnSuccess>
       <input type="hidden" name="store" value={store} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Field label="Tipo">
           <select className="field" name="category" value={category} onChange={(e) => setCategory(e.target.value as CashCategory)}>
             {categories.map((c) => <option key={c} value={c}>{categoryLabels[c]}</option>)}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
-import { Field, PageHeader } from "@/components/ui";
+import { BackLink, Field, PageHeader } from "@/components/ui";
 import { UserFields } from "@/components/user-fields";
 import { accessLabel, requireOwner } from "@/lib/session";
 import { createUser, updateUser } from "./actions";
@@ -14,6 +14,7 @@ export default async function UsersPage() {
 
   return (
     <>
+      <BackLink href="/ajustes">Ajustes</BackLink>
       <PageHeader title="Usuários">Crie um usuário para cada pessoa. Assim o histórico mostra quem fez cada mudança.</PageHeader>
       <ul className="card divide-y divide-line">
         {users.map((user) => (
@@ -48,9 +49,9 @@ export default async function UsersPage() {
         ))}
       </ul>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-xl font-semibold">Novo usuário</h2>
-        <div className="card p-5 md:p-8">
+      <section className="mt-10">
+        <h2 className="mb-3 section-title">Novo usuário</h2>
+        <div className="card p-5 md:p-6">
           <ActionForm action={createUser} submit="Criar usuário" className="grid max-w-xl gap-5" resetOnSuccess>
             <UserFields stores={stores} />
             <Field label="E-mail" hint="É o que a pessoa digita para entrar.">

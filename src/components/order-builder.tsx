@@ -127,9 +127,9 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       <PartPicker store={store} stores={stores} search={offline?.search} onPick={add} />
 
       <section className="card p-5" aria-label="Pedido">
-        <h2 className="mb-4 text-xl font-semibold">Pedido</h2>
+        <h2 className="mb-3 section-title">Pedido</h2>
         {sent !== null && (
-          <p role="status" className="mb-4 rounded-xl bg-accent-soft px-4 py-3 font-medium text-accent-strong">
+          <p role="status" className="mb-4 rounded-[10px] bg-accent-soft px-4 py-3 font-medium text-accent-strong">
             Pedido {sent} enviado para o caixa.
           </p>
         )}
@@ -146,7 +146,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
                     </p>
                     <button
                       aria-label={`Tirar ${line.name}`}
-                      className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:text-danger"
+                      className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-[10px] text-muted hover:text-danger"
                       onClick={() => change({ lines: draft.lines.filter((l) => l.part !== line.part) })}
                     >
                       <Trash2 size={18} strokeWidth={1.8} aria-hidden />
@@ -212,7 +212,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
               </details>
               <p className="flex items-baseline justify-between border-t border-line pt-4">
                 <span className="text-muted">Total</span>
-                <span className="text-[28px] font-bold tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
+                <span className="text-2xl font-bold tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
               </p>
               <button className="btn btn-primary w-full" onClick={send} disabled={pending}>
                 {pending ? "Enviando…" : offline ? "Receber" : editing ? "Salvar pedido" : "Enviar para o caixa"}
@@ -284,9 +284,9 @@ export function PartPicker({ store, stores, search = searchOnline, onPick }: Pic
   return (
     <section aria-label="Buscar peça">
       <div className="relative">
-        <Search size={20} strokeWidth={1.8} aria-hidden className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+        <Search size={18} strokeWidth={1.8} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <input
-          ref={input} type="search" className="field min-h-[52px] pl-12" autoComplete="off" autoFocus
+          ref={input} type="search" className="field pl-10" autoComplete="off" autoFocus
           aria-label="Nome ou código da peça" placeholder="Nome ou código da peça"
           value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
         />
@@ -302,7 +302,7 @@ export function PartPicker({ store, stores, search = searchOnline, onPick }: Pic
             {rows.map((part, index) => (
               <li key={part.id}>
                 <button
-                  className={`flex w-full items-center gap-4 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-canvas ${index === active ? "md:bg-accent-soft" : ""}`}
+                  className={`flex w-full items-center gap-4 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-subtle ${index === active ? "md:bg-accent-soft" : ""}`}
                   onClick={() => pick(part)}
                 >
                   <span className="min-w-0 flex-1">

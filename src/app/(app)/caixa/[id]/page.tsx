@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { OrderLines } from "@/components/order-lines";
 import { PaymentForm } from "@/components/payment-form";
-import { PageHeader } from "@/components/ui";
+import { BackLink, PageHeader } from "@/components/ui";
 import { formatDocument } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { cancelOrder, payOrder } from "../actions";
@@ -22,7 +22,7 @@ export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
 
   return (
     <>
-      <Link href="/caixa" className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink">← Caixa</Link>
+      <BackLink href="/caixa">Caixa</BackLink>
       <PageHeader title={`Pedido ${order.number}`}>
         {names.get(order.store_id)} · vendedor {order.seller_name}
         {order.customer_name && ` · cliente ${order.customer_name}`}

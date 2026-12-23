@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { formatDateTime, formatQuantity } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
+import { Cell, Row, RowLink, Sub, Table } from "./ui";
 
 type Movement = Database["public"]["Tables"]["stock_movements"]["Row"] & {
   parts?: { code: string; name: string } | null;
@@ -19,29 +19,39 @@ const labels: Record<Movement["kind"], string> = {
 };
 
 export function MovementList({ movements, storeNames }: { movements: Movement[]; storeNames: Map<number, string> }) {
+  const named = movements.some((m) => m.parts);
   return (
-    <ul className="card divide-y divide-line">
-      {movements.map((m) => (
-        <li key={m.id} className="flex items-start justify-between gap-4 px-4 py-3.5 md:px-5">
-          <div className="min-w-0">
-            {m.parts && (
-              <Link href={`/pecas/${m.part_id}`} className="block font-medium [overflow-wrap:anywhere] hover:text-accent">
-                {m.parts.code} · {m.parts.name}
-              </Link>
-            )}
-            <p className={m.parts ? "text-sm" : "font-medium"}>
-              {labels[m.kind]}{m.note && <span className="font-normal text-muted"> · {m.note}</span>}
-            </p>
-            <p className="text-sm text-muted">
-              {storeNames.get(m.store_id)} · {m.actor_name} · {formatDateTime(m.created_at)}
-            </p>
-          </div>
-          <p className="shrink-0 text-right tabular-nums">
-            <span className="block font-semibold">{m.delta > 0 ? "+" : ""}{formatQuantity(m.delta)}</span>
-            <span className="text-sm text-muted">ficou {formatQuantity(m.balance)}</span>
-          </p>
-        </li>
-      ))}
-    </ul>
+    <Table
+      columns={[
+        { label: named ? "Peça" : "O que aconteceu" },
+        ...(named ? [{ label: "O que aconteceu", width: "w-64", wide: true }] : []),
+        { label: "Quem e quando", width: "w-56", wide: true },
+        ...(named ? [] : [{ label: "Loja", width: "w-24", wide: true }]),
+        { label: "Mudou", width: "w-20", right: true },
+        { label: "Ficou", width: "w-20", right: true },
+      ]}
+    >
+      {movements.map((m) => {
+        const what = <>{labels[m.kind]}{m.note && <Sub>{m.note}</Sub>}</>;
+        const when = formatDateTime(m.created_at);
+        return (
+          <Row key={m.id} link={named}>
+            <Cell>
+              {m.parts ? (
+                <>
+                  <RowLink href={`/pecas/${m.part_id}`}>{m.parts.name}</RowLink>
+                  <Sub><span className="lg:hidden">{labels[m.kind]} · {when} · </span>{m.parts.code}</Sub>
+                </>
+              ) : <>{what}<Sub phone>{storeNames.get(m.store_id)} · {m.actor_name} · {when}</Sub></>}
+            </Cell>
+            {named && <Cell wide>{what}</Cell>}
+            <Cell wide>{m.actor_name}<Sub>{when}</Sub></Cell>
+            {!named && <Cell wide muted>{storeNames.get(m.store_id)}</Cell>}
+            <Cell right strong>{m.delta > 0 ? <span className="text-success">+{formatQuantity(m.delta)}</span> : formatQuantity(m.delta).replace("-", "−")}</Cell>
+            <Cell right muted>{formatQuantity(m.balance)}</Cell>
+          </Row>
+        );
+      })}
+    </Table>
   );
 }

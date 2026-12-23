@@ -5,18 +5,21 @@ import type { Role } from "./session";
 
 export type NavAccess = { role: Role; canSell: boolean; canReceive: boolean };
 
-const items: { href: string; label: string; icon: LucideIcon; roles: Role[]; needs?: "canSell" | "canReceive" }[] = [
+export const groups = ["Atendimento", "Estoque", "Gestão"] as const;
+type Group = (typeof groups)[number];
+
+const items: { href: string; label: string; icon: LucideIcon; roles: Role[]; needs?: "canSell" | "canReceive"; group?: Group }[] = [
   { href: "/", label: "Início", icon: House, roles: ["owner", "accountant"] },
-  { href: "/vender", label: "Vender", icon: ShoppingCart, roles: ["owner", "employee"], needs: "canSell" },
-  { href: "/caixa", label: "Caixa", icon: Wallet, roles: ["owner", "employee"], needs: "canReceive" },
-  { href: "/pecas", label: "Peças", icon: Package, roles: ["owner", "employee", "accountant"] },
-  { href: "/consertos", label: "Consertos", icon: Wrench, roles: ["owner", "employee"] },
-  { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["owner", "accountant"] },
-  { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["employee"], needs: "canReceive" },
-  { href: "/contagem", label: "Contagem", icon: ClipboardCheck, roles: ["owner", "employee"] },
-  { href: "/movimentos", label: "Histórico", icon: ArrowLeftRight, roles: ["owner", "employee", "accountant"] },
-  { href: "/ajustes", label: "Ajustes", icon: Settings, roles: ["owner"] },
-  { href: "/conta", label: "Minha conta", icon: UserRound, roles: ["employee", "accountant"] },
+  { href: "/vender", label: "Vender", icon: ShoppingCart, roles: ["owner", "employee"], needs: "canSell", group: "Atendimento" },
+  { href: "/caixa", label: "Caixa", icon: Wallet, roles: ["owner", "employee"], needs: "canReceive", group: "Atendimento" },
+  { href: "/pecas", label: "Peças", icon: Package, roles: ["owner", "employee", "accountant"], group: "Estoque" },
+  { href: "/consertos", label: "Consertos", icon: Wrench, roles: ["owner", "employee"], group: "Atendimento" },
+  { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["owner", "accountant"], group: "Gestão" },
+  { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["employee"], needs: "canReceive", group: "Gestão" },
+  { href: "/contagem", label: "Contagem", icon: ClipboardCheck, roles: ["owner", "employee"], group: "Estoque" },
+  { href: "/movimentos", label: "Histórico", icon: ArrowLeftRight, roles: ["owner", "employee", "accountant"], group: "Estoque" },
+  { href: "/ajustes", label: "Ajustes", icon: Settings, roles: ["owner"], group: "Gestão" },
+  { href: "/conta", label: "Minha conta", icon: UserRound, roles: ["employee", "accountant"], group: "Gestão" },
 ];
 
 export const navItems = (access: NavAccess) =>

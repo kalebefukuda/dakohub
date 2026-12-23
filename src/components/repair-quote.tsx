@@ -102,7 +102,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
                     {!line.used && (
                       <button
                         aria-label={`Tirar ${line.name}`}
-                        className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:text-danger"
+                        className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-[10px] text-muted hover:text-danger"
                         onClick={() => change({ lines: quote.lines.filter((l) => l.part !== line.part) })}
                       >
                         <Trash2 size={18} strokeWidth={1.8} aria-hidden />
@@ -138,10 +138,10 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
 
         <p className="flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-muted">Total</span>
-          <span className="text-[28px] font-bold tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
+          <span className="text-2xl font-bold tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
         </p>
         {approvedTotal !== null && total > approvedTotal && (
-          <p className="rounded-xl bg-accent-soft px-4 py-3">
+          <p className="rounded-[10px] bg-accent-soft px-4 py-3">
             O cliente aprovou {formatMoney(approvedTotal)}. Com o valor maior, ele precisa aprovar de novo.
           </p>
         )}

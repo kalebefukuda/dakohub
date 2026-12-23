@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MovementList } from "@/components/movement-list";
 import { StockActions } from "@/components/stock-actions";
+import { BackLink, Badge } from "@/components/ui";
 import { formatDateTime, formatMoney, formatPrice, formatQuantity, hasPrice } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
@@ -32,14 +33,14 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
 
   return (
     <>
-      <Link href="/pecas" className="mb-4 inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink">← Peças</Link>
+      <BackLink href="/pecas">Peças</BackLink>
       <header className="mb-8 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0 max-w-[34ch]">
-          <h1 className="text-[26px] font-bold leading-tight [overflow-wrap:anywhere] md:text-[32px]">{part.name}</h1>
+        <div className="min-w-0 max-w-[48ch]">
+          <h1 className="text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{part.name}</h1>
           {!part.active && <p className="mt-2 text-muted">Peça inativa</p>}
         </div>
         <div className="md:text-right">
-          <p className={`text-[28px] font-bold tracking-[-0.03em] tabular-nums md:text-[32px] ${hasPrice(part.price) ? "" : "text-muted"}`}>
+          <p className={`text-2xl font-bold tracking-[-0.03em] tabular-nums ${hasPrice(part.price) ? "" : "text-muted"}`}>
             {formatPrice(part.price)}
           </p>
           {owner && cost != null && (
@@ -58,7 +59,7 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
           return (
             <div key={s.id} className={`card p-4 md:p-6 ${s.id === store.id ? "border-accent" : ""}`}>
               <p className="text-sm font-medium text-muted">{s.name}</p>
-              <p className={`mt-1 text-[32px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${quantity < 0 ? "text-danger" : ""}`}>
+              <p className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${quantity < 0 ? "text-danger" : ""}`}>
                 {formatQuantity(quantity)} <span className="text-base font-medium tracking-normal text-muted">{part.unit}</span>
               </p>
               <p className="mt-1 text-sm text-muted">
@@ -67,7 +68,7 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
                   : line?.counted_at ? `Contado em ${formatDateTime(line.counted_at)}` : "Ainda não contado"}
               </p>
               {line && line.minimum > 0 && quantity <= line.minimum && (
-                <p className="mt-1 text-sm font-medium">Estoque baixo, mínimo {formatQuantity(line.minimum)}</p>
+                <p className="mt-2"><Badge tone="warning">Estoque baixo, mínimo {formatQuantity(line.minimum)}</Badge></p>
               )}
             </div>
           );
@@ -86,9 +87,9 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
         />
       )}
 
-      <section className="mt-12">
+      <section className="mt-10">
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-xl font-semibold">Dados da peça</h2>
+          <h2 className="section-title">Dados da peça</h2>
           {owner && <Link className="btn btn-quiet" href={`/pecas/${part.id}/editar`}>Editar</Link>}
         </div>
         <dl className="card divide-y divide-line">
@@ -111,8 +112,8 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
         </dl>
       </section>
 
-      <section className="mt-12">
-        <h2 className="mb-4 text-xl font-semibold">Histórico do estoque</h2>
+      <section className="mt-10">
+        <h2 className="mb-3 section-title">Histórico do estoque</h2>
         {movements?.length ? (
           <MovementList movements={movements} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
         ) : (

@@ -5,13 +5,17 @@ export type RepairStatus = Database["public"]["Enums"]["repair_status"];
 
 export const statusLabels: Record<RepairStatus, string> = {
   received: "Para avaliar",
-  quoted: "Esperando o cliente responder",
+  quoted: "Esperando resposta",
   approved: "Em conserto",
   ready: "Pronto para retirar",
-  refused: "Não aprovado, para retirar",
+  refused: "Não aprovado",
   delivered: "Entregue",
   cancelled: "Cancelado",
 };
+
+export const statusTones = {
+  received: "accent", quoted: "warning", approved: "accent", ready: "success", refused: "danger", delivered: "neutral", cancelled: "neutral",
+} as const satisfies Record<RepairStatus, string>;
 
 export const serviceCategories = [
   "service_appliance", "service_refrigeration", "service_workshop", "service_external",

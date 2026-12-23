@@ -27,7 +27,7 @@ export default async function SettingsPage() {
       <ul className="card divide-y divide-line overflow-hidden">
         {links.map(([href, label, text]) => (
           <li key={href}>
-            <Link href={href} className="flex items-center justify-between gap-4 px-4 py-5 -outline-offset-2 transition-colors hover:bg-canvas md:px-6">
+            <Link href={href} className="flex items-center justify-between gap-4 px-4 py-5 -outline-offset-2 transition-colors hover:bg-subtle md:px-6">
               <span><span className="block font-semibold">{label}</span><span className="text-muted">{text}</span></span>
               <ChevronRight size={20} aria-hidden className="shrink-0 text-muted" />
             </Link>
@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         ))}
       </ul>
       <section className="card mt-8 p-5 md:p-6">
-        <h2 className="mb-4 text-lg font-semibold">Descontos</h2>
+        <h2 className="mb-3 section-title">Descontos</h2>
         <ActionForm action={setDiscounts} submit="Salvar">
           <Field label="Desconto máximo sem o dono (%)" hint="Use 0 para o funcionário não dar desconto. O dono não tem limite.">
             <input className="field max-w-32" name="limit" inputMode="decimal" defaultValue={String(settings.employee_discount_limit).replace(".", ",")} required />
@@ -46,7 +46,7 @@ export default async function SettingsPage() {
         </ActionForm>
       </section>
       <section className="card mt-8 p-5 md:p-6">
-        <h2 className="mb-4 text-lg font-semibold">Consertos</h2>
+        <h2 className="mb-3 section-title">Consertos</h2>
         <ActionForm action={setWarranty} submit="Salvar">
           <Field label="Garantia do conserto (dias)" hint="Sai no comprovante de entrega. Em branco, nada é impresso.">
             <input className="field max-w-32" name="days" inputMode="numeric" autoComplete="off" defaultValue={settings.repair_warranty_days ?? ""} />

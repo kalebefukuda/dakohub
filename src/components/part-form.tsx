@@ -20,7 +20,7 @@ const decimal = (value: number | null | undefined) => (value == null ? "" : Stri
 
 export function PartForm({ part, groups }: { part?: PartFormValues; groups: string[] }) {
   return (
-    <ActionForm action={savePart} submit={part ? "Salvar alterações" : "Cadastrar peça"} className="card grid gap-6 p-5 md:p-8">
+    <ActionForm action={savePart} submit={part ? "Salvar alterações" : "Cadastrar peça"} className="card grid gap-6 p-5 md:p-6">
       <input type="hidden" name="id" value={part?.id ?? ""} />
       <div className="grid gap-5 md:grid-cols-6">
         <div className="md:col-span-4">
