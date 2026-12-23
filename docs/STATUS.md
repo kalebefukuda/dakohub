@@ -23,9 +23,15 @@ Receipts are simulated and have no fiscal value. The store does not use the syst
 
 ## Look
 
-White page, light sidebar, one accent (the brand blue), thin borders and no shadows. Tokens are in `src/app/globals.css`.
-Lists are `Table`/`Row`/`Cell` and states are `Badge`, both in `src/components/ui.tsx`: use them instead of styling a list again.
-On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
+Gray page with white blocks, and one accent (the brand blue). Tokens are in `src/app/globals.css`; the pieces are in `src/components/ui.tsx`.
+
+- The menu (`src/lib/nav.ts`) says what to do; the top bar says where: the path, the cash state and the store. The chosen store applies to every screen.
+- Every screen is a `PageHeader` with its main button, then `Panel` blocks. `Table` and `Empty` go inside a `Panel`; search and filters go in its `ListTop`.
+- A short form, a payment or anything that cancels opens in a `Dialog`. Only long forms get their own page.
+- Work with an order to it (purchase, repair) shows `Steps`, and always one clear next button.
+- A choice with few options is `Choices`, not a list to open. A finished action says so with `toast`; `ActionForm` already does it.
+- The owner's home lists what is waiting for a person, each line with a link. What is at zero does not show up.
+- On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
 
 ## Plan
 
