@@ -69,10 +69,10 @@ export async function payOrder(order: string, total: number, payments: { method:
 }
 
 export async function cancelOrder(_: ActionState, data: FormData): Promise<ActionState> {
-  const { supabase } = await getSession();
+  const { supabase, canReceive } = await getSession();
   const order = String(data.get("order"));
   const { error } = await supabase.rpc("cancel_order", { p_order: order, p_reason: String(data.get("reason") ?? "") });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  redirect(data.get("paid") ? `/vendas/${order}` : "/caixa");
+  redirect(data.get("paid") ? `/vendas/${order}` : canReceive ? "/caixa" : "/vender");
 }

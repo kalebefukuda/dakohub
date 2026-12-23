@@ -6,8 +6,8 @@ import { dayRange, sum, today, type CashCategory } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 
 export default async function OverviewPage() {
-  const { supabase, profile } = await getSession();
-  if (profile.role === "employee") redirect("/vender");
+  const { supabase, profile, canSell } = await getSession();
+  if (profile.role === "employee") redirect(canSell ? "/vender" : "/caixa");
   const { from, to } = dayRange(today());
   const [{ data, error }, { data: entries, error: entriesError }, { data: open, error: openError }] = await Promise.all([
     supabase.rpc("store_summary"),

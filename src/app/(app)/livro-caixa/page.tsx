@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Empty, PageHeader } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
@@ -10,7 +11,8 @@ import { reverseEntry } from "../caixa/actions";
 export const metadata: Metadata = { title: "Livro caixa" };
 
 export default async function CashBookPage({ searchParams }: PageProps<"/livro-caixa">) {
-  const { supabase, profile, store } = await getSession();
+  const { supabase, profile, store, canReceive } = await getSession();
+  if (profile.role === "employee" && !canReceive) redirect("/vender");
   const { dia } = await searchParams;
   const day = typeof dia === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dia) && !Number.isNaN(Date.parse(dia)) ? dia : today();
   const { from, to } = dayRange(day);

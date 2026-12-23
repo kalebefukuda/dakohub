@@ -229,14 +229,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "active": boolean,"created_at": string,"full_name": string,"role": Database["public"]['Enums']["user_role"],"store_id": number | null,"user_id": string
+                    "active": boolean,"created_at": string,"duty": Database["public"]['Enums']["duty"],"full_name": string,"role": Database["public"]['Enums']["user_role"],"store_id": number | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"full_name": string,"role": Database["public"]['Enums']["user_role"],"store_id"?: number | null,"user_id": string
+                    "active"?: boolean,"created_at"?: string,"duty"?: Database["public"]['Enums']["duty"],"full_name": string,"role": Database["public"]['Enums']["user_role"],"store_id"?: number | null,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"full_name"?: string,"role"?: Database["public"]['Enums']["user_role"],"store_id"?: number | null,"user_id"?: string
+                    "active"?: boolean,"created_at"?: string,"duty"?: Database["public"]['Enums']["duty"],"full_name"?: string,"role"?: Database["public"]['Enums']["user_role"],"store_id"?: number | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -383,6 +383,9 @@ isOneToOne: false
 "set_discounts":
 { Args: { "p_employee_limit": number,"p_technician": number }; Returns: undefined
                            },
+"set_duty":
+{ Args: { "p_duty": Database["public"]['Enums']["duty"],"p_user": string }; Returns: undefined
+                           },
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined
                            },
@@ -399,7 +402,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "cash_category": "part_sale"|"service_appliance"|"service_refrigeration"|"service_workshop"|"service_external"|"other_income"|"expense"|"cash_supply"|"cash_withdrawal","invoice_status": "simulated"|"blocked"|"cancelled","movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in"|"sale"|"sale_return","order_status": "open"|"paid"|"cancelled","payment_method": "cash"|"pix"|"debit"|"credit","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
+            "cash_category": "part_sale"|"service_appliance"|"service_refrigeration"|"service_workshop"|"service_external"|"other_income"|"expense"|"cash_supply"|"cash_withdrawal","duty": "both"|"seller"|"cashier","invoice_status": "simulated"|"blocked"|"cancelled","movement_kind": "import"|"count"|"adjustment"|"transfer_out"|"transfer_in"|"sale"|"sale_return","order_status": "open"|"paid"|"cancelled","payment_method": "cash"|"pix"|"debit"|"credit","tax_status": "unreviewed"|"doubtful"|"reviewed","user_role": "employee"|"owner"|"accountant"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -519,7 +522,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "cash_category": ["part_sale", "service_appliance", "service_refrigeration", "service_workshop", "service_external", "other_income", "expense", "cash_supply", "cash_withdrawal"],"invoice_status": ["simulated", "blocked", "cancelled"],"movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in", "sale", "sale_return"],"order_status": ["open", "paid", "cancelled"],"payment_method": ["cash", "pix", "debit", "credit"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
+            "cash_category": ["part_sale", "service_appliance", "service_refrigeration", "service_workshop", "service_external", "other_income", "expense", "cash_supply", "cash_withdrawal"],"duty": ["both", "seller", "cashier"],"invoice_status": ["simulated", "blocked", "cancelled"],"movement_kind": ["import", "count", "adjustment", "transfer_out", "transfer_in", "sale", "sale_return"],"order_status": ["open", "paid", "cancelled"],"payment_method": ["cash", "pix", "debit", "credit"],"tax_status": ["unreviewed", "doubtful", "reviewed"],"user_role": ["employee", "owner", "accountant"]
           }
         }
 } as const

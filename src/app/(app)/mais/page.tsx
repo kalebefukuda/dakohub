@@ -8,12 +8,12 @@ import { getSession } from "@/lib/session";
 export const metadata: Metadata = { title: "Mais" };
 
 export default async function MorePage() {
-  const { profile } = await getSession();
+  const { profile, canSell, canReceive } = await getSession();
   return (
     <>
       <PageHeader title="Mais" />
       <ul className="card divide-y divide-line overflow-hidden">
-        {navItems(profile.role).slice(4).map(({ href, label, icon: Icon }) => (
+        {navItems({ role: profile.role, canSell, canReceive }).slice(4).map(({ href, label, icon: Icon }) => (
           <li key={href}>
             <Link href={href} className="flex min-h-16 items-center gap-4 px-4 font-semibold -outline-offset-2">
               <Icon size={20} strokeWidth={1.8} aria-hidden className="text-muted" />

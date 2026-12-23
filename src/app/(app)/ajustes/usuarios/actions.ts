@@ -2,17 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { failure, type ActionState } from "@/lib/action";
-import { requireOwner, type Role } from "@/lib/session";
+import { requireOwner, type Duty, type Role } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const roles: Role[] = ["employee", "owner", "accountant"];
+const roles: Role[] = ["owner", "accountant"];
+const duties: Duty[] = ["both", "seller", "cashier"];
 const MIN_PASSWORD = 8;
 
 function readUser(data: FormData) {
-  const role = roles.find((r) => r === data.get("role"));
+  const duty = duties.find((d) => d === data.get("access"));
+  const role = duty ? "employee" : roles.find((r) => r === data.get("access"));
   const name = String(data.get("name") ?? "").trim();
   if (!role || !name) return null;
-  return { role, name, store: role === "employee" ? Number(data.get("store")) : null };
+  return { role, duty: duty ?? "both", name, store: role === "employee" ? Number(data.get("store")) : null };
 }
 
 export async function createUser(_: ActionState, data: FormData): Promise<ActionState> {
@@ -35,6 +37,7 @@ export async function createUser(_: ActionState, data: FormData): Promise<Action
     user_id: created.user.id,
     full_name: user.name,
     role: user.role,
+    duty: user.duty,
     store_id: user.store,
   });
   if (profileError) {
@@ -62,6 +65,8 @@ export async function updateUser(_: ActionState, data: FormData): Promise<Action
     p_active: data.get("active") === "on",
   });
   if (error) return failure(error);
+  const { error: dutyError } = await supabase.rpc("set_duty", { p_user: id, p_duty: user.duty });
+  if (dutyError) return failure(dutyError);
   if (password) {
     const { error: passwordError } = await createAdminClient().auth.admin.updateUserById(id, { password });
     if (passwordError) return failure(passwordError);

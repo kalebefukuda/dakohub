@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Receber" };
 
 export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
   const { id } = await params;
-  const { supabase, profile, stores } = await getSession();
-  if (profile.role === "accountant") redirect("/livro-caixa");
+  const { supabase, profile, stores, canSell, canReceive } = await getSession();
+  if (!canReceive) redirect(profile.role === "accountant" ? "/livro-caixa" : "/vender");
   const { data: order } = await supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle();
   if (!order) notFound();
   if (order.status !== "open") redirect(`/vendas/${id}`);
@@ -34,7 +34,7 @@ export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
         <PaymentForm key={order.total} order={order.id} total={order.total} />
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link className="btn btn-quiet" href={`/vender?pedido=${order.id}`}>Alterar pedido</Link>
+        {canSell && <Link className="btn btn-quiet" href={`/vender?pedido=${order.id}`}>Alterar pedido</Link>}
         <details>
           <summary className="btn btn-quiet">Cancelar pedido</summary>
           <div className="mt-3">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { signOut } from "@/app/entrar/actions";
 import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader } from "@/components/ui";
-import { getSession, roleLabels } from "@/lib/session";
+import { accessLabel, getSession } from "@/lib/session";
 import { changePassword } from "./actions";
 
 export const metadata: Metadata = { title: "Minha conta" };
@@ -11,7 +11,7 @@ export default async function AccountPage() {
   const { profile, email } = await getSession();
   return (
     <>
-      <PageHeader title={profile.full_name}>{roleLabels[profile.role]} · {email}</PageHeader>
+      <PageHeader title={profile.full_name}>{accessLabel(profile)} · {email}</PageHeader>
       <section className="card p-5 md:p-8">
         <h2 className="mb-5 text-xl font-semibold">Trocar a senha</h2>
         <ActionForm action={changePassword} submit="Trocar senha" className="grid max-w-md gap-5" resetOnSuccess>

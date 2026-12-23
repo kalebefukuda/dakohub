@@ -3,15 +3,14 @@
 import { Ellipsis } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navItems } from "@/lib/nav";
-import type { Role } from "@/lib/session";
+import { navItems, type NavAccess } from "@/lib/nav";
 
 /** Phones fit five buttons, so the rest goes behind "Mais". */
 const ON_PHONE = 4;
 
-export function Nav({ role }: { role: Role }) {
+export function Nav(access: NavAccess) {
   const path = usePathname();
-  const items = navItems(role);
+  const items = navItems(access);
   const crowded = items.length > ON_PHONE + 1;
   const isCurrent = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const hidden = crowded ? items.slice(ON_PHONE) : [];

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Venda" };
 export default async function SalePage({ params, searchParams }: PageProps<"/vendas/[id]">) {
   const { id } = await params;
   const { nova } = await searchParams;
-  const { supabase, profile, stores } = await getSession();
+  const { supabase, stores, canSell, canReceive } = await getSession();
   const { data: order } = await supabase
     .from("orders")
     .select("*, order_items(*), invoices(*), cash_entries(id, method, amount, reverses_id)")
@@ -37,7 +37,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
             : `Pedido ${order.number}. O estoque foi baixado e o valor entrou no livro caixa.`}
         </PageHeader>
         <div className="mb-8 flex flex-wrap gap-3">
-          {profile.role !== "accountant" && <Link className="btn btn-primary" href="/caixa">Voltar ao caixa</Link>}
+          {canReceive ? <Link className="btn btn-primary" href="/caixa">Voltar ao caixa</Link> : canSell && <Link className="btn btn-primary" href="/vender">Voltar</Link>}
           {invoice && !cancelled && <PrintButton />}
         </div>
         {invoice?.status === "blocked" && (
@@ -80,7 +80,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
         </article>
       )}
 
-      {order.status === "paid" && profile.role !== "accountant" && (
+      {order.status === "paid" && canReceive && (
         <details className="mt-10 max-w-xl print:hidden">
           <summary className="btn btn-quiet">Cancelar esta venda</summary>
           <div className="card mt-3 p-5">
