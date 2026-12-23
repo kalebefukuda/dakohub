@@ -14,6 +14,7 @@ Web system for two small repair-parts stores. Works on computer, tablet and phon
 - Simulated receipt, with no fiscal value
 - Repairs from arrival to delivery: quote, customer answer, parts used, payment and printed slips
 - Purchases from the supplier's invoice file or typed, with stock entry, cost and accounts payable
+- Tax review: the accountant fills in the NCM of many parts at a time, on the screen or in a spreadsheet
 - Selling when the internet drops, sent by itself when it returns
 
 ## Run locally

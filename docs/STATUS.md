@@ -18,7 +18,7 @@ Kalebe runs the project for the owner, who is family. Talk to Kalebe in simple B
 ## Live now
 
 https://dakohub.vercel.app runs steps 1 to 4 below, except the automatic arrival of invoices: parts, stock, count, import, orders, cashier, cash book,
-separate seller and cashier sign-ins, selling offline, repairs, purchases and accounts payable. The main store's parts are imported.
+separate seller and cashier sign-ins, selling offline, repairs, purchases, accounts payable and the tax review. The main store's parts are imported.
 Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
 ## Look
@@ -62,6 +62,7 @@ Kalebe:
 Accounting (holds steps 5 and 6):
 
 - NCM and taxes (CFOP, CST, tax substitution) of the parts that have none, and a review of the imported ones.
+  The NCM part can be done in the Impostos screen or its spreadsheet.
 - Is the digital certificate A1 (file) or A3 (card or token)? When does it expire? One is said to serve both tax IDs.
 - What is the state rule for linking card and PIX payments to the receipt?
 - Does taking a part from the other store need a transfer invoice?
@@ -89,7 +90,7 @@ Accounting (holds steps 5 and 6):
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223200000` are applied online. For a new one:
+All migrations in `supabase/migrations` up to `20261223230000` are applied online. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
@@ -138,6 +139,15 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - A bill paid from the drawer is an expense in the cash book. One paid by the bank is not in the cash book.
 - When invoices start arriving by themselves, they only have to call `save_purchase` and wait as drafts.
 - Not done: a screen to rename suppliers, bills that repeat every month.
+
+## Tax review
+
+- The Impostos screen is for the owner and the accountant. It sets or confirms the NCM of many parts at once, never suggests one.
+- What the accountant saves is `reviewed`. What the owner saves is `unreviewed`, unless the owner says accounting confirmed it.
+- The spreadsheet has every active part still waiting. What comes back filled in counts as confirmed by accounting.
+  A line only enters if both code and name match, because Excel drops the zeros of the code.
+- A new import never overwrites an NCM a person saved here.
+- `reviewed` is about the NCM only. ICMS, CFOP and CST still need accounting before step 5.
 
 ## Confirmed decisions
 
