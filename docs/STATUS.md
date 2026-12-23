@@ -1,46 +1,128 @@
 # Where the project stands
 
-For whoever picks the work up next, person or AI. Update it in the same PR that changes the facts below.
+For whoever picks the work up next, person or AI. It assumes you know nothing about earlier conversations.
+Update it in the same PR that changes the facts below.
 Rules for writing code are in [CLAUDE.md](../CLAUDE.md); how to run it is in the [README](../README.md).
+
+Last updated: 2026-12-23.
+
+## What this is
+
+Two small stores (the main one, `Matriz`, and `Filial`) sell home appliance parts and do repairs in Mato Grosso, Brazil.
+Each has its own tax ID, stock, cash and invoice numbering. Parts and users are shared.
+DakoHub replaces two desktop systems: **AC**, used for parts and stock, and **Infopoint**, used for invoices.
+Both stay in use until the switch. Never change anything inside them.
+
+Kalebe runs the project for the owner, who is family. Talk to Kalebe in simple Brazilian Portuguese, and explain invoice terms.
+
+## Live now
+
+https://dakohub.vercel.app runs steps 1 and 2 below: parts, stock, count, import, orders, cashier, cash book,
+separate seller and cashier sign-ins, and selling offline. The main store's parts are imported.
+Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
 ## Plan
 
 | Step | What | State |
 |---|---|---|
 | 1 | Sign-in, parts, stock per store, count, import from the old system | Done |
-| 2 | Order, cashier, cash book, simulated receipt | Done, offline sale included |
-| 3 | Repairs | Not started |
-| 4 | Purchases: accounts payable and supplier invoices | Not started |
-| 5 | Real invoices through a fiscal provider | Not started, provider not chosen |
-| 6 | Card and PIX | Not started |
-| 7 | Real use, one store at a time | Not started |
+| 2 | Order, cashier, cash book, simulated receipt, offline sale | Done |
+| 3 | Repairs | **Next** |
+| 4 | Purchases | Not started |
+| 5 | Real invoices | Waits for accounting |
+| 6 | Card and PIX | Waits for accounting and the banks |
+| 7 | Real use | Not started |
 
-The main store comes first. The second store's parts are a later import.
+- **3. Repairs.** Service order (O.S.) from quote to delivery: customer, appliance, defect, quote, technician and status.
+  Parts used leave the store's stock. Payment goes to the cashier and the cash book, under the existing service
+  categories (appliance, refrigeration, workshop, external). Needs nothing from outside.
+- **4. Purchases.** Accounts payable by supplier and store, with a warning before the due date. Supplier invoices arrive by
+  themselves; the owner checks them, and only then do they add stock and create the bill. Buying by the pack and selling by
+  unit, meter or kilo belongs here. Automatic arrival needs an account with a fiscal provider.
+- **5. Invoices.** Consumer receipt (NFC-e) and product invoice (NF-e) from the same order, issued by the store that sold, with
+  cancellation and second copy, first in the test environment. Read-only area for the accountant. Goes through a fiscal
+  provider's API, not straight to the tax office. Focus NFe was only looked at as an example.
+- **6. Card and PIX.** Link the card machines (Sicredi and Sicoob) to the sale, as the state rule requires.
+- **7. Real use.** One store first, then the other. Infopoint is cancelled only after both issue invoices here and its data is saved.
+
+The main store comes first. The second store's parts are a later import and its files have not arrived.
+Out of scope: service invoices (stay on the government site), credit sales, seller commission.
+
+## Waiting on someone
+
+Kalebe:
+
+- Try the site with a seller and a cashier signed in at the same time, and with the internet off.
+- On GitHub: make the repository private and change the default branch to `main`. Private repositories on a free Vercel plan
+  should keep publishing; check the first deploy after the change.
+
+Accounting (holds steps 5 and 6):
+
+- NCM and taxes (CFOP, CST, tax substitution) of the parts that have none, and a review of the imported ones.
+- Is the digital certificate A1 (file) or A3 (card or token)? When does it expire? One is said to serve both tax IDs.
+- What is the state rule for linking card and PIX payments to the receipt?
+- Does taking a part from the other store need a transfer invoice?
+- What does accounting take from Infopoint every month, and in which format? Does it depend on the SPED files?
+- Tax regime, and what changes with IBS/CBS.
+- Some receipts today seem to join several paper sales. Is that so, and what should happen? DakoHub makes one per sale.
+
+## Old systems: parts
+
+- **Never join AC and Infopoint by part code alone.** The codes agree only up to about 2880. After that the same number is often
+  a different part, which would put the wrong tax data on it. Use the match file `de-para-ac-infopoint-matriz.csv`.
+- Name, price and quantity come from AC (`ESTOQUE.DBF`). Tax data comes from Infopoint, through the match file.
+- In `ESTOQUE.DBF`, `ATIVO = 'T'` means **inactive**. The reader is in `src/lib/import`.
+- Pairs that were not certain are `doubtful`: they never go on an invoice until a person confirms the match.
+- Importing again does not overwrite parts already counted, moved or edited.
+- Both files hold store data, so they are **not in this repository**. Kalebe has them.
 
 ## Online
 
-- Vercel publishes `main`. Every pull request gets a preview, which uses the same online database.
-- Supabase holds the database, on the free plan: no backups, and it pauses after a week without use. Both must change before real use.
-- `SUPABASE_SECRET_KEY` has to be set in Vercel before the owner can create employees or reset passwords.
-- Apply a migration online **before** merging the code that needs it.
+- Vercel publishes `main`. Every pull request gets a preview, which uses the **same online database**.
+- Supabase project `dakohub` holds the database. Vercel project has the same name. Both are in Kalebe's own accounts, on free
+  plans. The Supabase free plan has no backups and pauses after a week without use. Do not touch Kalebe's other projects.
+- The three variables from `.env.example` are set in Vercel. `SUPABASE_SECRET_KEY` is set for production only,
+  so creating users does not work in previews.
+
+### Changing the online database
+
+All migrations in `supabase/migrations` up to `20261223060000` are applied online. For a new one:
+
+1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
+2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
+
+   ```sql
+   begin;
+   -- the whole migration file here
+   insert into supabase_migrations.schema_migrations (version, name) values ('<timestamp>', '<name>');
+   commit;
+   ```
+
+3. Check online: `select version from supabase_migrations.schema_migrations order by version;`
+4. Only then merge the pull request. Merging first breaks the live site.
+
+Never edit a migration that is already online. The Supabase connector's `apply_migration` timed out every time it was tried.
 
 ## Selling offline
 
 - `public/sw.js` keeps `/sem-internet` on the device; `src/lib/offline.ts` keeps the parts copy and the unsent sales in `localStorage`.
 - `record_offline_sale` uses the id made on the device, so sending twice records once.
-- The device must have been signed in online once. Signing out clears the parts copy.
+- The device must have been signed in online once. Signing out clears the parts copy, not the unsent sales.
+- Clearing the browser data loses sales that were not sent yet.
 - Do not turn on Next's own offline retry for server actions: it could repeat a sale.
+- Service workers need HTTPS or `localhost`. Test with `npm run build && npm start`, then turn the network off in the browser tools.
 
-## Decided by the owner's side
+## Confirmed decisions
 
-- The seller builds the order, the cashier only confirms the payment, and stock follows.
+- The seller builds the order, the cashier only confirms the payment, and stock follows. The order appears by itself to the cashier.
 - Seller and cashier sign in separately. One person may also have both duties.
-- Name, price and quantity come from the old AC system. Tax data comes from Infopoint, through the match file.
+- Price and quantity come from AC.
 - Technicians get 20% off. The percentages are set in Ajustes.
 - The cashier may cancel a paid sale. A reason is required.
 - No credit sales. Sales must work when the internet drops.
 - Colors and logo follow the store's own logo.
 - Nothing with a monthly cost without asking first.
+- Each piece goes all the way to the live site, so it can be tried there.
 
 ## Assumed, still to confirm
 
@@ -52,8 +134,22 @@ The main store comes first. The second store's parts are a later import.
 - Offline, only whoever has the cashier duty sells. A seller-only sign-in just looks up parts and prices.
 - An offline sale is sent when the internet returns and needs the store's cash open.
 
+## Security
+
+- Never ask for passwords, keys or the certificate in a chat. They go straight into the service that uses them.
+- The certificate stays encrypted on the server or at the fiscal provider, never in the browser or the code.
+- Record who issued, cancelled or changed something. Collect only the customer data that is needed (LGPD).
+
 ## Before real use
 
 - Two-step sign-in.
-- Database backups and a plan without the pause.
-- Accounting reviews the tax data. Parts marked `doubtful` need a person to confirm the match.
+- Backups of the database and of the invoice XML files, and plans that allow commercial use and do not pause.
+- Move the hosting to the store's own accounts.
+- Confirm that "Allow new users to sign up" is off in Supabase.
+- Accounting reviews the tax data, and a person confirms the `doubtful` matches.
+
+## How we work
+
+- Start from `main` on a new branch such as `feat/repairs`, open a pull request, and merge it once the database is ready.
+- Commits and pull requests are in English, in the Conventional Commits style, with no AI attribution.
+- Pull request text: `## Summary`, `## Structure`, `## Notes`.
