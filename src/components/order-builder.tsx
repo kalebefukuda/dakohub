@@ -24,18 +24,25 @@ export type CartLine = {
 };
 
 type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean; customerName: string; customerDocument: string };
-type Props = { store: Store; stores: Store[]; technicianDiscount: number; /** Where to go after saving a change. */ after: string; editing?: Draft & { number: number; store: number } };
+export type OrderToSend = Parameters<typeof saveOrder>[0];
+type Search = (query: string, store: number) => Promise<PartRow[] | null>;
+/** Without internet, the search uses the copy on the device and the order goes straight to payment. */
+type Offline = { search: Search; receive: (order: OrderToSend, subtotal: number, total: number) => string };
+type Props = { store: Store; offline?: Offline; stores: Store[]; technicianDiscount: number; /** Where to go after saving a change. */ after: string; editing?: Draft & { number: number; store: number } };
 
+const draftKey = (store: number) => `pedido-${store}`;
+export const forgetDraft = (store: number) => localStorage.removeItem(draftKey(store));
 const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerName: "", customerDocument: "" });
 const unitPrice = (line: CartLine) => (hasPrice(line.price) ? line.price : parseNumber(line.typedPrice));
 
-export function OrderBuilder({ store, stores, technicianDiscount, after, editing }: Props) {
+export function OrderBuilder({ store, stores, technicianDiscount, after, editing, offline }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(editing ?? null);
   const [message, setMessage] = useState("");
   const [sent, setSent] = useState<number | null>(null);
+  const [noConnection, setNoConnection] = useState(false);
   const [pending, startTransition] = useTransition();
-  const storageKey = `pedido-${store.id}`;
+  const storageKey = draftKey(store.id);
 
   // A half-built order survives a page change or a closed tab.
   useEffect(() => {
@@ -93,27 +100,31 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       source_store_id: line.source,
       unit_price: unitPrice(line),
     }));
+    const order: OrderToSend = {
+      id: draft!.id, store: store.id, items, discount,
+      customerName: draft!.customerName, customerDocument: draft!.customerDocument,
+      technician: draft!.technician,
+    };
+    setNoConnection(false);
+    if (offline) return setMessage(offline.receive(order, subtotal, total));
     setMessage("");
     startTransition(async () => {
       try {
-        const result = await saveOrder({
-          id: draft!.id, store: store.id, items, discount,
-          customerName: draft!.customerName, customerDocument: draft!.customerDocument,
-          technician: draft!.technician,
-        });
+        const result = await saveOrder(order);
         if (!result.ok) return setMessage(result.message);
         if (editing) return router.push(after);
         setSent(result.number!);
         setDraft(newDraft());
       } catch {
-        setMessage("Sem conexão. O pedido continua aqui: tente enviar de novo.");
+        setMessage("Sem conexão. O pedido continua guardado aqui. Tente de novo ou abra a venda sem internet.");
+        setNoConnection(true);
       }
     });
   }
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
-      <PartPicker store={store} stores={stores} onPick={add} />
+      <PartPicker store={store} stores={stores} search={offline?.search} onPick={add} />
 
       <section className="card p-5" aria-label="Pedido">
         <h2 className="mb-4 text-xl font-semibold">Pedido</h2>
@@ -204,18 +215,26 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
                 <span className="text-[28px] font-bold tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
               </p>
               <button className="btn btn-primary w-full" onClick={send} disabled={pending}>
-                {pending ? "Enviando…" : editing ? "Salvar pedido" : "Enviar para o caixa"}
+                {pending ? "Enviando…" : offline ? "Receber" : editing ? "Salvar pedido" : "Enviar para o caixa"}
               </button>
             </div>
           </>
         )}
         <p role="alert" className="mt-3 text-sm text-danger empty:hidden">{message}</p>
+        {noConnection && !editing && <a className="btn btn-quiet mt-3" href="/sem-internet">Vender sem internet</a>}
       </section>
     </div>
   );
 }
 
-function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; onPick: (part: PartRow) => void }) {
+const searchOnline: Search = async (query, store) => {
+  const { data, error } = await createClient().rpc("search_parts", { p_query: query, p_store: store, p_limit: 20 });
+  return error ? null : (data as unknown as PartRow[]);
+};
+
+type PickerProps = { store: Store; stores: Store[]; search?: Search; /** Without it, the list only answers prices. */ onPick?: (part: PartRow) => void };
+
+export function PartPicker({ store, stores, search = searchOnline, onPick }: PickerProps) {
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<PartRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -230,10 +249,10 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
     if (text.length < 2) return;
     let current = true;
     const timer = setTimeout(async () => {
-      const { data, error } = await createClient().rpc("search_parts", { p_query: text, p_store: store.id, p_limit: 20 });
+      const found = await search(text, store.id);
       if (!current) return;
-      setFailed(Boolean(error));
-      setRows(error ? [] : (data as unknown as PartRow[]));
+      setFailed(found === null);
+      setRows(found ?? []);
       setLoadedFor(text);
       setActive(0);
     }, 200);
@@ -241,10 +260,10 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
       current = false;
       clearTimeout(timer);
     };
-  }, [text, store.id]);
+  }, [text, store.id, search]);
 
   function pick(part: PartRow) {
-    onPick(part);
+    onPick?.(part);
     input.current?.select();
   }
 
@@ -272,7 +291,7 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
           value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
         />
       </div>
-      <p className="mt-2 hidden text-sm text-muted md:block">Use as setas para escolher e Enter para colocar no pedido.</p>
+      {onPick && <p className="mt-2 hidden text-sm text-muted md:block">Use as setas para escolher e Enter para colocar no pedido.</p>}
       {text.length >= 2 && rows && (
         rows.length === 0 ? (
           <p className="card mt-4 px-5 py-8 text-center text-muted">
@@ -296,7 +315,7 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
                     </span>
                   </span>
                   <span className={`shrink-0 tabular-nums ${hasPrice(part.price) ? "font-semibold" : "text-muted"}`}>{formatPrice(part.price)}</span>
-                  <Plus size={20} aria-hidden className="shrink-0 text-accent" />
+                  {onPick && <Plus size={20} aria-hidden className="shrink-0 text-accent" />}
                 </button>
               </li>
             ))}

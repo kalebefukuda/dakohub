@@ -12,6 +12,7 @@ Web system for two small repair-parts stores. Works on computer, tablet and phon
 - Sales: the seller builds the order, the cashier receives and stock follows
 - Daily cash opening and closing, and a cash book per store
 - Simulated receipt, with no fiscal value
+- Selling when the internet drops, sent by itself when it returns
 
 ## Run locally
 

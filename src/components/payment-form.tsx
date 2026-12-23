@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { useState, useTransition } from "react";
-import { payOrder } from "@/app/(app)/caixa/actions";
+import type { ActionState } from "@/lib/action";
 import { formatMoney, parseNumber } from "@/lib/format";
 import { methodLabels, sum, type PaymentMethod } from "@/lib/sales";
 import { Field } from "./ui";
@@ -10,7 +10,10 @@ import { Field } from "./ui";
 const methods = Object.keys(methodLabels) as PaymentMethod[];
 const toText = (value: number) => value.toFixed(2).replace(".", ",");
 
-export function PaymentForm({ order, total }: { order: string; total: number }) {
+type Payment = { method: PaymentMethod; amount: number };
+type Props = { total: number; pay: (payments: Payment[]) => Promise<ActionState> };
+
+export function PaymentForm({ total, pay }: Props) {
   const [parts, setParts] = useState<{ method: PaymentMethod; amount: string }[]>([]);
   const [received, setReceived] = useState("");
   const [message, setMessage] = useState("");
@@ -30,7 +33,7 @@ export function PaymentForm({ order, total }: { order: string; total: number }) 
   function confirm() {
     setMessage("");
     startTransition(async () => {
-      const result = await payOrder(order, total, parts.map((p) => ({ method: p.method, amount: parseNumber(p.amount) ?? 0 })));
+      const result = await pay(parts.map((p) => ({ method: p.method, amount: parseNumber(p.amount) ?? 0 })));
       if (result && !result.ok) setMessage(result.message);
     });
   }

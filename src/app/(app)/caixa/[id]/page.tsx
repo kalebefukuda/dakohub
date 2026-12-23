@@ -7,7 +7,7 @@ import { PaymentForm } from "@/components/payment-form";
 import { PageHeader } from "@/components/ui";
 import { formatDocument } from "@/lib/sales";
 import { getSession } from "@/lib/session";
-import { cancelOrder } from "../actions";
+import { cancelOrder, payOrder } from "../actions";
 
 export const metadata: Metadata = { title: "Receber" };
 
@@ -31,7 +31,7 @@ export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
       </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <OrderLines order={order} items={order.order_items} storeNames={names} />
-        <PaymentForm key={order.total} order={order.id} total={order.total} />
+        <PaymentForm key={order.total} total={order.total} pay={payOrder.bind(null, order.id, order.total)} />
       </div>
       <div className="mt-8 flex flex-wrap gap-3">
         {canSell && <Link className="btn btn-quiet" href={`/vender?pedido=${order.id}`}>Alterar pedido</Link>}
