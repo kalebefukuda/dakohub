@@ -5,6 +5,8 @@ The people using it are not technical. The interface is in simple Brazilian Port
 
 @AGENTS.md
 
+Current state, decisions and next steps: `docs/STATUS.md`.
+
 ## Behavioral guidelines
 
 1. **Think before coding.** State assumptions. If a request has more than one reading, say so instead of picking silently.
