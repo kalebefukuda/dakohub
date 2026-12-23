@@ -2,7 +2,7 @@
 
 import { Plus, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { saveOrder } from "@/app/(app)/vender/actions";
 import { formatMoney, formatPrice, formatQuantity, hasPrice, parseNumber } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
@@ -219,7 +219,11 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<PartRow[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(0);
+  /** Enter must not pick a result of the previous search. */
+  const [loadedFor, setLoadedFor] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const text = query.trim();
 
   useEffect(() => {
@@ -230,12 +234,33 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
       if (!current) return;
       setFailed(Boolean(error));
       setRows(error ? [] : (data as unknown as PartRow[]));
+      setLoadedFor(text);
+      setActive(0);
     }, 200);
     return () => {
       current = false;
       clearTimeout(timer);
     };
   }, [text, store.id]);
+
+  function pick(part: PartRow) {
+    onPick(part);
+    input.current?.select();
+  }
+
+  function move(index: number) {
+    setActive(index);
+    list.current?.children[index]?.scrollIntoView({ block: "nearest" });
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!rows?.length || loadedFor !== text) return;
+    if (event.key === "ArrowDown") move(Math.min(active + 1, rows.length - 1));
+    else if (event.key === "ArrowUp") move(Math.max(active - 1, 0));
+    else if (event.key === "Enter") pick(rows[active]);
+    else return;
+    event.preventDefault();
+  }
 
   return (
     <section aria-label="Buscar peça">
@@ -244,24 +269,22 @@ function PartPicker({ store, stores, onPick }: { store: Store; stores: Store[]; 
         <input
           ref={input} type="search" className="field min-h-[52px] pl-12" autoComplete="off" autoFocus
           aria-label="Nome ou código da peça" placeholder="Nome ou código da peça"
-          value={query} onChange={(e) => setQuery(e.target.value)}
+          value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
         />
       </div>
+      <p className="mt-2 hidden text-sm text-muted md:block">Use as setas para escolher e Enter para colocar no pedido.</p>
       {text.length >= 2 && rows && (
         rows.length === 0 ? (
           <p className="card mt-4 px-5 py-8 text-center text-muted">
             {failed ? "A busca falhou. Confira a internet." : "Nenhuma peça encontrada. Tente só uma parte do nome."}
           </p>
         ) : (
-          <ul className="card mt-4 divide-y divide-line overflow-hidden">
-            {rows.map((part) => (
+          <ul ref={list} className="card mt-4 divide-y divide-line overflow-hidden">
+            {rows.map((part, index) => (
               <li key={part.id}>
                 <button
-                  className="flex w-full items-center gap-4 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-canvas"
-                  onClick={() => {
-                    onPick(part);
-                    input.current?.select();
-                  }}
+                  className={`flex w-full items-center gap-4 px-4 py-3 text-left -outline-offset-2 transition-colors hover:bg-canvas ${index === active ? "md:bg-accent-soft" : ""}`}
+                  onClick={() => pick(part)}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium [overflow-wrap:anywhere]">{part.name}</span>
