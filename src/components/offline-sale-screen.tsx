@@ -9,7 +9,7 @@ import { parseDocument, percentOf } from "@/lib/sales";
 import { forgetDraft, OrderBuilder, PartPicker, type OrderToSend } from "./order-builder";
 import { PaymentForm } from "./payment-form";
 import { SavedSales, useSavedSales } from "./saved-sales";
-import { Empty, PageHeader } from "./ui";
+import { Empty, PageHeader, Panel } from "./ui";
 
 type Device = { access: Access; copy: Copy };
 
@@ -41,9 +41,11 @@ export function OfflineSaleScreen() {
       </div>
       {device === undefined ? <div className="card h-80 animate-pulse" aria-label="Carregando" />
         : device === null ? (
-          <Empty title="Sem internet">
-            Este aparelho ainda não tem a cópia das peças. Entre no sistema uma vez com internet para poder vender sem ela.
-          </Empty>
+          <Panel>
+            <Empty title="Sem internet">
+              Este aparelho ainda não tem a cópia das peças. Entre no sistema uma vez com internet para poder vender sem ela.
+            </Empty>
+          </Panel>
         )
         : device.access.canReceive ? <Sell {...device} />
         : <Lookup {...device} />}

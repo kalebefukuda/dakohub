@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { dropSale, readSales, salesVersion, watchSales } from "@/lib/offline";
+import { Panel } from "./ui";
 
 export const useSavedSales = () => {
   const version = useSyncExternalStore(watchSales, salesVersion, () => "");
@@ -14,9 +15,8 @@ export function SavedSales() {
   const sales = useSavedSales();
   if (sales.length === 0) return null;
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 section-title">Guardadas neste aparelho</h2>
-      <ul className="card divide-y divide-line">
+    <Panel title="Guardadas neste aparelho" className="mt-6">
+      <ul className="divide-y divide-line">
         {sales.map((sale) => (
           <li key={sale.id} className="px-4 py-4 md:px-6">
             <p className="flex justify-between gap-4 font-semibold">
@@ -36,6 +36,6 @@ export function SavedSales() {
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

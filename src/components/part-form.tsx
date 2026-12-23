@@ -21,7 +21,7 @@ const decimal = (value: number | null | undefined) => (value == null ? "" : Stri
 /** `suggested` fills a new part with what is already known, such as the name on an invoice. */
 export function PartForm({ part, groups, suggested }: { part?: PartFormValues; groups: string[]; suggested?: { name: string; barcode: string } }) {
   return (
-    <ActionForm action={savePart} submit={part ? "Salvar alterações" : "Cadastrar peça"} className="card grid gap-6 p-5 md:p-6">
+    <ActionForm action={savePart} submit={part ? "Salvar alterações" : "Cadastrar peça"} className="card grid max-w-4xl gap-6 p-5 md:p-6">
       <input type="hidden" name="id" value={part?.id ?? ""} />
       <div className="grid gap-5 md:grid-cols-6">
         <div className="md:col-span-4">

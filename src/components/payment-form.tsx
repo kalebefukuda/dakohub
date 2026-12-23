@@ -1,13 +1,14 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Banknote, CreditCard, QrCode, X } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ActionState } from "@/lib/action";
 import { formatMoney, parseNumber } from "@/lib/format";
 import { methodLabels, sum, type PaymentMethod } from "@/lib/sales";
-import { Field } from "./ui";
+import { Field, Panel, PanelBody } from "./ui";
 
 const methods = Object.keys(methodLabels) as PaymentMethod[];
+const icons: Record<PaymentMethod, typeof Banknote> = { cash: Banknote, pix: QrCode, debit: CreditCard, credit: CreditCard };
 const toText = (value: number) => value.toFixed(2).replace(".", ",");
 
 type Payment = { method: PaymentMethod; amount: number };
@@ -39,21 +40,24 @@ export function PaymentForm({ total, pay }: Props) {
   }
 
   return (
-    <section className="card p-5 md:p-6">
-      <h2 className="mb-3 section-title">Como o cliente pagou?</h2>
-      <div className="grid grid-cols-2 gap-2">
-        {methods.map((method) => (
-          <button
-            key={method}
-            aria-pressed={parts.some((p) => p.method === method)}
-            onClick={() => choose(method)}
-            className={`min-h-14 rounded-[10px] border px-3 text-[15px] font-semibold transition-colors ${
-              parts.some((p) => p.method === method) ? "border-ink bg-ink text-white" : "border-[#cbccda] hover:border-ink"
-            }`}
-          >
-            {methodLabels[method]}
-          </button>
-        ))}
+    <Panel title="Como o cliente pagou?">
+      <PanelBody>
+      <div className="grid grid-cols-2 gap-2.5">
+        {methods.map((method) => {
+          const Icon = icons[method];
+          return (
+            <button
+              key={method}
+              aria-pressed={parts.some((p) => p.method === method)}
+              onClick={() => choose(method)}
+              className={`grid min-h-[84px] content-center justify-items-center gap-1.5 rounded-xl border px-2 text-sm font-semibold transition-colors ${
+                parts.some((p) => p.method === method) ? "border-accent bg-accent-soft text-accent-strong" : "border-[#d3d4e0] hover:border-[#a9abc0]"
+              }`}
+            >
+              <Icon size={22} strokeWidth={1.7} aria-hidden /> {methodLabels[method]}
+            </button>
+          );
+        })}
       </div>
 
       {parts.length > 0 && (
@@ -93,10 +97,11 @@ export function PaymentForm({ total, pay }: Props) {
           )}
         </div>
       )}
-      <button className="btn btn-primary mt-6 w-full" disabled={pending || missing !== 0} onClick={confirm}>
+      <button className="btn btn-primary mt-6 w-full md:min-h-12 md:text-[15px]" disabled={pending || missing !== 0} onClick={confirm}>
         {pending ? "Confirmando…" : `Confirmar pagamento de ${formatMoney(total)}`}
       </button>
       <p role="alert" className="mt-3 text-sm text-danger empty:hidden">{message}</p>
-    </section>
+      </PanelBody>
+    </Panel>
   );
 }

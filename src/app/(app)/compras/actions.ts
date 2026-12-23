@@ -76,7 +76,7 @@ export async function undoPurchase(_: ActionState, data: FormData): Promise<Acti
   const { error } = await supabase.rpc("undo_purchase", { p_purchase: String(data.get("purchase")) });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Entrada desfeita. A compra voltou para conferir." };
 }
 
 export async function cancelPurchase(_: ActionState, data: FormData): Promise<ActionState> {

@@ -1,11 +1,13 @@
+import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ActionForm } from "@/components/action-form";
-import { Cell, Empty, PageHeader, Row, RowLink, Sub, Table } from "@/components/ui";
+import { CashEntries } from "@/components/cash-entries";
+import { DayPicker } from "@/components/day-picker";
+import { Empty, Facts, PageHeader, Panel, Stats } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDay } from "@/lib/purchases";
 import { categoryLabels, dayRange, isDrawerOnly, methodLabels, sum, today, type CashCategory, type PaymentMethod } from "@/lib/sales";
 import { getSession } from "@/lib/session";
-import { reverseEntry } from "../caixa/actions";
 
 export const metadata: Metadata = { title: "Livro caixa" };
 
@@ -22,90 +24,69 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
   if (error || sessionsError) throw error ?? sessionsError;
 
   const real = entries.filter((e) => !isDrawerOnly(e.category));
-  const totalOf = (key: "category" | "method", value: string) => sum(real.filter((e) => e[key] === value).map((e) => e.amount));
-  const reversed = new Set(entries.map((e) => e.reverses_id));
+  const totalOf = (list: typeof real) => sum(list.map((e) => e.amount));
   const groups: [string, [string, number][]][] = [
-    ["Por tipo", (Object.keys(categoryLabels) as CashCategory[]).filter((c) => !isDrawerOnly(c)).map((c) => [categoryLabels[c], totalOf("category", c)])],
-    ["Por forma de pagamento", (Object.keys(methodLabels) as PaymentMethod[]).map((m) => [methodLabels[m], totalOf("method", m)])],
+    ["Por tipo", (Object.keys(categoryLabels) as CashCategory[]).filter((c) => !isDrawerOnly(c)).map((c) => [categoryLabels[c], totalOf(real.filter((e) => e.category === c))])],
+    ["Por forma de pagamento", (Object.keys(methodLabels) as PaymentMethod[]).map((m) => [methodLabels[m], totalOf(real.filter((e) => e.method === m))])],
   ];
+  // An undone sale is a negative entry of the same type, so it lowers what came in.
+  const spent = totalOf(real.filter((e) => e.category === "expense"));
 
   return (
     <>
-      <PageHeader
-        title={`Livro caixa: ${store.name}`}
-        action={
-          <form className="flex items-end gap-2">
-            <input className="field w-44" type="date" name="dia" aria-label="Dia" defaultValue={day} max={today()} />
-            <button className="btn btn-quiet">Ver</button>
-          </form>
-        }
-      />
+      <PageHeader title="Livro caixa" action={<DayPicker path="/livro-caixa" day={day} last={today()} />}>
+        Tudo que entrou e saiu {day === today() ? "hoje" : `em ${formatDay(day)}`} na {store.name}.
+      </PageHeader>
       {entries.length === 0 && sessions.length === 0 ? (
-        <Empty title="Nada neste dia">As vendas e os lançamentos do caixa aparecem aqui.</Empty>
+        <Panel><Empty icon={<BookOpen size={22} strokeWidth={1.8} aria-hidden />} title="Nada neste dia">As vendas e os lançamentos do caixa aparecem aqui.</Empty></Panel>
       ) : (
         <>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {groups.map(([title, rows]) => (
-              <section key={title} className="card p-5 md:p-6">
-                <h2 className="mb-3 section-title">{title}</h2>
-                <dl className="divide-y divide-line tabular-nums">
-                  {rows.filter(([, value]) => value !== 0).map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4 py-2.5"><dt className="text-muted">{label}</dt><dd>{formatMoney(value)}</dd></div>
-                  ))}
-                  <div className="flex justify-between gap-4 pt-3 text-lg font-bold"><dt>Saldo do dia</dt><dd>{formatMoney(sum(real.map((e) => e.amount)))}</dd></div>
-                </dl>
-              </section>
-            ))}
+          <Stats
+            items={[
+              { label: "Entrou", value: formatMoney(sum([totalOf(real), -spent])) },
+              { label: "Despesas", value: formatMoney(Math.abs(spent)) },
+              { label: "Saldo do dia", value: formatMoney(totalOf(real)), tone: totalOf(real) < 0 ? "danger" : undefined },
+            ]}
+          />
+          <div className="grid gap-5">
+            {real.length > 0 && (
+              <div className="grid items-start gap-5 lg:grid-cols-2">
+                {groups.map(([title, rows]) => (
+                  <Panel key={title} title={title}>
+                    <Facts items={rows.filter(([, value]) => value !== 0).map(([label, value]) => [label, <span key={label} className="tabular-nums">{formatMoney(value)}</span>])} />
+                  </Panel>
+                ))}
+              </div>
+            )}
+            {sessions.length > 0 && (
+              <Panel title="Abertura e fechamento">
+                <ul className="divide-y divide-line">
+                  {sessions.map((s) => {
+                    const difference = s.closed_at ? sum([s.counted_amount ?? 0, -(s.expected_amount ?? 0)]) : null;
+                    return (
+                      <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3.5 md:px-5">
+                        <p>
+                          Aberto por {s.opened_by} em {formatDateTime(s.opened_at)}, com {formatMoney(s.opening_amount)} de troco.
+                          <span className="block text-muted">
+                            {s.closed_at ? `Fechado por ${s.closed_by} em ${formatDateTime(s.closed_at)}, com ${formatMoney(s.counted_amount ?? 0)}.` : "Ainda está aberto."}
+                            {s.note && ` ${s.note}`}
+                          </span>
+                        </p>
+                        {difference !== null && (
+                          <p className={`font-semibold ${difference < 0 ? "text-danger" : difference === 0 ? "text-success" : ""}`}>
+                            {difference === 0 ? "A gaveta bateu" : difference > 0 ? `Sobraram ${formatMoney(difference)}` : `Faltaram ${formatMoney(-difference)}`}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Panel>
+            )}
+            <Panel title="Lançamentos">
+              {entries.length === 0 ? <Empty title="Nenhum lançamento ainda" /> : <CashEntries entries={entries} role={profile.role} undo />}
+            </Panel>
           </div>
-
-          {sessions.map((s) => {
-            const difference = s.closed_at ? sum([s.counted_amount ?? 0, -(s.expected_amount ?? 0)]) : null;
-            return (
-              <p key={s.id} className="card mt-5 px-5 py-4">
-                Aberto por {s.opened_by} com {formatMoney(s.opening_amount)} de troco, {formatDateTime(s.opened_at)}.{" "}
-                {s.closed_at && difference !== null ? (
-                  <>
-                    Fechado por {s.closed_by} com {formatMoney(s.counted_amount ?? 0)}, {formatDateTime(s.closed_at)}.{" "}
-                    <strong className={difference < 0 ? "text-danger" : ""}>
-                      {difference === 0 ? "A gaveta bateu." : difference > 0 ? `Sobraram ${formatMoney(difference)}.` : `Faltaram ${formatMoney(-difference)}.`}
-                    </strong>
-                    {s.note && ` ${s.note}`}
-                  </>
-                ) : "Ainda está aberto."}
-              </p>
-            );
-          })}
-
-          <h2 className="mb-3 mt-10 section-title">Lançamentos</h2>
-          {entries.length === 0 ? <p className="text-muted">Nenhum lançamento ainda.</p> : (
-            <Table columns={[{ label: "Lançamento" }, { label: "Pagamento", width: "w-40", wide: true }, { label: "Quem e quando", width: "w-52", wide: true }, { label: "Valor", width: "w-32", right: true }]}>
-              {entries.map((e) => {
-                const href = e.order_id && e.orders ? `/vendas/${e.order_id}` : e.repair_id && profile.role !== "accountant" ? `/consertos/${e.repair_id}` : e.bill_id && profile.role === "owner" ? `/contas/${e.bill_id}` : null;
-                const name = e.order_id && e.orders ? `Pedido ${e.orders.number}` : categoryLabels[e.category];
-                return (
-                  <Row key={e.id} link={Boolean(href)}>
-                    <Cell>
-                      {href ? <RowLink href={href}>{name}</RowLink> : <span className="font-medium">{name}</span>}
-                      {e.description && <Sub>{e.description}</Sub>}
-                      <Sub phone>{methodLabels[e.method]} · {e.actor_name} · {formatDateTime(e.created_at)}</Sub>
-                      {profile.role === "owner" && !e.order_id && !e.repair_id && !e.bill_id && !e.reverses_id && !reversed.has(e.id) && (
-                        <details>
-                          <summary className="inline-flex min-h-11 items-center font-medium text-accent md:min-h-8">Desfazer</summary>
-                          <ActionForm action={reverseEntry} submit="Sim, desfazer">
-                            <input type="hidden" name="entry" value={e.id} />
-                            <p>Entra um lançamento contrário no caixa aberto. Os dois continuam no livro.</p>
-                          </ActionForm>
-                        </details>
-                      )}
-                    </Cell>
-                    <Cell wide muted>{methodLabels[e.method]}</Cell>
-                    <Cell wide>{e.actor_name}<Sub>{formatDateTime(e.created_at)}</Sub></Cell>
-                    <Cell right strong><span className={e.amount > 0 ? "text-success" : ""}>{e.amount > 0 ? "+" : "−"}{formatMoney(Math.abs(e.amount))}</span></Cell>
-                  </Row>
-                );
-              })}
-            </Table>
-          )}
         </>
       )}
     </>

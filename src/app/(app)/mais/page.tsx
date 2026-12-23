@@ -1,8 +1,9 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui";
-import { navItems } from "@/lib/nav";
+import { IconTile, PageHeader, Panel } from "@/components/ui";
+import { accountItem, navItems } from "@/lib/nav";
+import { ON_PHONE } from "@/lib/nav-shape";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Mais" };
@@ -12,17 +13,19 @@ export default async function MorePage() {
   return (
     <>
       <PageHeader title="Mais" />
-      <ul className="card divide-y divide-line overflow-hidden">
-        {navItems({ role: profile.role, canSell, canReceive }).slice(4).map(({ href, label, icon: Icon }) => (
-          <li key={href}>
-            <Link href={href} className="flex min-h-16 items-center gap-4 px-4 font-semibold -outline-offset-2">
-              <Icon size={20} strokeWidth={1.8} aria-hidden className="text-muted" />
-              <span className="flex-1">{label}</span>
-              <ChevronRight size={20} aria-hidden className="text-muted" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Panel>
+        <ul className="divide-y divide-line">
+          {[...navItems({ role: profile.role, canSell, canReceive }).slice(ON_PHONE), accountItem].map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-16 items-center gap-4 px-4 font-medium -outline-offset-2">
+                <IconTile><Icon size={19} strokeWidth={1.8} /></IconTile>
+                <span className="flex-1">{label}</span>
+                <ChevronRight size={18} aria-hidden className="text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Panel>
     </>
   );
 }

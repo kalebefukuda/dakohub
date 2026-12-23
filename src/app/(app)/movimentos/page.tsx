@@ -1,7 +1,8 @@
+import { ArrowLeftRight } from "lucide-react";
 import type { Metadata } from "next";
 import { Pages } from "@/components/list-controls";
 import { MovementList } from "@/components/movement-list";
-import { Empty, PageHeader } from "@/components/ui";
+import { Empty, PageHeader, Panel } from "@/components/ui";
 import { readSearch } from "@/lib/parts";
 import { getSession } from "@/lib/session";
 
@@ -23,13 +24,14 @@ export default async function MovementsPage({ searchParams }: PageProps<"/movime
 
   return (
     <>
-      <PageHeader title={`Histórico: ${store.name}`}>Tudo que mudou no estoque, com data e quem fez.</PageHeader>
+      <PageHeader title="Histórico">Tudo que mudou no estoque da {store.name}, com data e quem fez.</PageHeader>
+      <Panel footer={<Pages path="/movimentos" search={search} total={count ?? 0} size={SIZE} />}>
       {data.length ? (
         <MovementList movements={data} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
       ) : (
-        <Empty title="Nenhuma mudança ainda">As contagens, ajustes e trocas entre lojas aparecem aqui.</Empty>
+        <Empty icon={<ArrowLeftRight size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma mudança ainda">As contagens, ajustes e trocas entre lojas aparecem aqui.</Empty>
       )}
-      <Pages path="/movimentos" search={search} total={count ?? 0} size={SIZE} />
+      </Panel>
     </>
   );
 }

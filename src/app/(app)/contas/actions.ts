@@ -23,7 +23,6 @@ export async function saveBill(_: ActionState, data: FormData): Promise<ActionSt
   });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  if (!id) redirect("/contas");
   return { ok: true, message: "Conta salva." };
 }
 
@@ -39,7 +38,7 @@ export async function payBill(_: ActionState, data: FormData): Promise<ActionSta
   });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Conta paga." };
 }
 
 export async function undoPayment(_: ActionState, data: FormData): Promise<ActionState> {
@@ -47,7 +46,7 @@ export async function undoPayment(_: ActionState, data: FormData): Promise<Actio
   const { error } = await supabase.rpc("undo_bill_payment", { p_bill: String(data.get("bill")) });
   if (error) return failure(error);
   revalidatePath("/", "layout");
-  return null;
+  return { ok: true, message: "Pagamento desfeito." };
 }
 
 export async function cancelBill(_: ActionState, data: FormData): Promise<ActionState> {

@@ -1,6 +1,6 @@
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
-import { Badge, Cell, Row, RowLink, Sub, Table, type Tone } from "./ui";
+import { Badge, Cell, Panel, Row, RowLink, Sub, Table, type Tone } from "./ui";
 
 type Status = Database["public"]["Enums"]["order_status"];
 type Order = {
@@ -18,8 +18,7 @@ const labels: Record<Status, [string, Tone]> = {
 export function SentOrders({ orders }: { orders: Order[] }) {
   if (orders.length === 0) return null;
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 section-title">Pedidos enviados</h2>
+    <Panel title="Pedidos de hoje" className="mt-6">
       <Table columns={[{ label: "Pedido" }, { label: "Hora", width: "w-36", wide: true }, { label: "Situação", width: "w-44", wide: true }, { label: "Total", width: "w-28", right: true }]}>
         {orders.map((order) => {
           const [label, tone] = labels[order.status];
@@ -39,6 +38,6 @@ export function SentOrders({ orders }: { orders: Order[] }) {
           );
         })}
       </Table>
-    </section>
+    </Panel>
   );
 }

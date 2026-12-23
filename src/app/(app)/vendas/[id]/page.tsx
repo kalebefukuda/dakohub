@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { Dialog } from "@/components/dialog";
 import { PrintButton } from "@/components/print-button";
-import { Field, PageHeader } from "@/components/ui";
+import { Badge, Field, PageHeader } from "@/components/ui";
 import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
 import { formatDocument, methodLabels } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -31,23 +32,39 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
   return (
     <>
       <div className="print:hidden">
-        <PageHeader title={cancelled ? `Pedido ${order.number} cancelado` : nova ? "Pagamento confirmado" : `Venda ${order.number}`}>
+        <PageHeader
+          title={cancelled ? `Pedido ${order.number} cancelado` : nova ? "Pagamento confirmado" : `Venda do pedido ${order.number}`}
+          back={canReceive ? "/caixa" : canSell ? "/vender" : "/livro-caixa"}
+          badge={cancelled ? <Badge>Cancelada</Badge> : <Badge tone="success">Paga</Badge>}
+          action={
+            <>
+              {order.status === "paid" && canReceive && (
+                <Dialog trigger="Cancelar venda" title={`Cancelar a venda do pedido ${order.number}?`}>
+                  <ActionForm action={cancelOrder} submit="Sim, cancelar" danger>
+                    <input type="hidden" name="order" value={order.id} />
+                    <input type="hidden" name="paid" value="1" />
+                    <p>As peças voltam para o estoque da {store} e o valor sai do caixa aberto agora. Devolva o dinheiro ao cliente.</p>
+                    <Field label="Motivo"><input className="field" name="reason" autoComplete="off" required /></Field>
+                  </ActionForm>
+                </Dialog>
+              )}
+              {invoice && !cancelled && <PrintButton />}
+              {canReceive ? <Link className="btn btn-primary" href="/caixa">Voltar ao caixa</Link> : canSell && <Link className="btn btn-primary" href="/vender">Nova venda</Link>}
+            </>
+          }
+        >
           {cancelled
             ? `Por ${order.cancelled_by}${order.cancel_reason ? `: ${order.cancel_reason}` : "."}`
-            : `Pedido ${order.number}. O estoque foi baixado e o valor entrou no livro caixa.`}
+            : "O estoque foi baixado e o valor entrou no livro caixa."}
         </PageHeader>
-        <div className="mb-8 flex flex-wrap gap-3">
-          {canReceive ? <Link className="btn btn-primary" href="/caixa">Voltar ao caixa</Link> : canSell && <Link className="btn btn-primary" href="/vender">Voltar</Link>}
-          {invoice && !cancelled && <PrintButton />}
-        </div>
         {order.offline_sold_at && (
-          <p className="mb-8 max-w-xl rounded-[10px] bg-accent-soft px-4 py-3">
+          <p className="mb-5 max-w-xl rounded-[10px] bg-accent-soft px-4 py-3">
             Vendida sem internet em {formatDateTime(order.offline_sold_at)}.
             {order.review.length > 0 && <strong className="mt-1 block text-danger">Conferir: {order.review.join("; ")}.</strong>}
           </p>
         )}
         {invoice?.status === "blocked" && (
-          <div className="mb-8 max-w-xl rounded-[10px] bg-danger-soft px-4 py-3">
+          <div className="mb-5 max-w-xl rounded-[10px] bg-danger-soft px-4 py-3">
             <p className="font-medium text-danger">Se fosse o cupom de verdade, ele não sairia</p>
             <p className="mt-1">Falta o NCM certo de: {invoice.blocked_parts.join(", ")}. A venda está salva normalmente.</p>
           </div>
@@ -86,19 +103,6 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
         </article>
       )}
 
-      {order.status === "paid" && canReceive && (
-        <details className="mt-10 max-w-xl print:hidden">
-          <summary className="btn btn-quiet">Cancelar esta venda</summary>
-          <div className="card mt-3 p-5">
-            <ActionForm action={cancelOrder} submit="Cancelar venda">
-              <input type="hidden" name="order" value={order.id} />
-              <input type="hidden" name="paid" value="1" />
-              <p>As peças voltam para o estoque de {store} e o valor sai do caixa aberto agora. Devolva o dinheiro ao cliente.</p>
-              <Field label="Motivo"><input className="field" name="reason" required /></Field>
-            </ActionForm>
-          </div>
-        </details>
-      )}
     </>
   );
 }

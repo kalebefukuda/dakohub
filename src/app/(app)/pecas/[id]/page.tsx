@@ -1,9 +1,10 @@
+import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MovementList } from "@/components/movement-list";
 import { StockActions } from "@/components/stock-actions";
-import { BackLink, Badge } from "@/components/ui";
+import { Badge, Empty, Facts, PageHeader, Panel, PanelBody } from "@/components/ui";
 import { formatDateTime, formatMoney, formatPrice, formatQuantity, hasPrice } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
@@ -22,44 +23,46 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
   const lines = new Map(part.stock.map((line) => [line.store_id, line]));
   const cost = part.part_costs?.cost;
   const tax = part.part_taxes;
-  const details = [
+  const details = ([
     ["Código da loja", part.code],
     ["Código do fabricante", part.manufacturer_code],
     ["Código de barras", part.barcode],
-    ["Grupo", part.group_name],
     ["Vendida por", part.unit],
     ["Observações", part.notes],
-  ].filter(([, value]) => value);
+  ] as [string, string | null][]).filter(([, value]) => value);
+
+  const ncm = tax?.ncm
+    ? tax.status === "doubtful" ? <>{tax.ncm} <Badge tone="warning">Pode ser de outra peça</Badge></>
+      : tax.status === "unreviewed" ? <>{tax.ncm} <Badge>Falta o contador conferir</Badge></> : tax.ncm
+    : <Badge tone="danger">Falta preencher</Badge>;
 
   return (
     <>
-      <BackLink href="/pecas">Peças</BackLink>
-      <header className="mb-8 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-        <div className="min-w-0 max-w-[48ch]">
-          <h1 className="text-2xl font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{part.name}</h1>
-          {!part.active && <p className="mt-2 text-muted">Peça inativa</p>}
-        </div>
-        <div className="md:text-right">
-          <p className={`text-2xl font-bold tracking-[-0.03em] tabular-nums ${hasPrice(part.price) ? "" : "text-muted"}`}>
-            {formatPrice(part.price)}
-          </p>
+      <PageHeader
+        title={part.name} back="/pecas" badge={!part.active && <Badge>Inativa</Badge>}
+        action={owner && <Link className="btn btn-quiet" href={`/pecas/${part.id}/editar`}><Pencil size={16} aria-hidden /> Editar</Link>}
+      >
+        {part.code}{part.group_name && ` · ${part.group_name}`}
+      </PageHeader>
+
+      <section aria-label="Preço e estoque" className="mb-5 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
+        <div className="card col-span-2 p-4 md:p-5 lg:col-span-1">
+          <p className="text-sm text-muted">Preço de venda</p>
+          <p className={`mt-0.5 text-[26px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${hasPrice(part.price) ? "" : "text-muted"}`}>{formatPrice(part.price)}</p>
           {owner && cost != null && (
-            <p className="text-sm text-muted">
+            <p className="mt-1 text-sm text-muted">
               Custo {formatMoney(cost)}
               {hasPrice(part.price) && ` · margem de ${Math.round((1 - cost / part.price) * 100)}%`}
             </p>
           )}
         </div>
-      </header>
-
-      <section aria-label="Estoque" className="mb-6 grid grid-cols-2 gap-3 md:gap-5">
         {stores.map((s) => {
           const line = lines.get(s.id);
           const quantity = line?.quantity ?? 0;
           return (
-            <div key={s.id} className={`card p-4 md:p-6 ${s.id === store.id ? "border-accent" : ""}`}>
-              <p className="text-sm font-medium text-muted">{s.name}</p>
-              <p className={`mt-1 text-[26px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${quantity < 0 ? "text-danger" : ""}`}>
+            <div key={s.id} className="card p-4 md:p-5">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted">Estoque na {s.name}{s.id === store.id && stores.length > 1 && <Badge tone="accent">Você está aqui</Badge>}</p>
+              <p className={`mt-0.5 text-[26px] font-bold leading-tight tracking-[-0.03em] tabular-nums ${quantity < 0 ? "text-danger" : ""}`}>
                 {formatQuantity(quantity)} <span className="text-base font-medium tracking-normal text-muted">{part.unit}</span>
               </p>
               <p className="mt-1 text-sm text-muted">
@@ -68,7 +71,7 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
                   : line?.counted_at ? `Contado em ${formatDateTime(line.counted_at)}` : "Ainda não contado"}
               </p>
               {line && line.minimum > 0 && quantity <= line.minimum && (
-                <p className="mt-2"><Badge tone="warning">Estoque baixo, mínimo {formatQuantity(line.minimum)}</Badge></p>
+                <p className="mt-2"><Badge tone="warning">Baixo, mínimo {formatQuantity(line.minimum)}</Badge></p>
               )}
             </div>
           );
@@ -76,50 +79,28 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
       </section>
 
       {profile.role !== "accountant" && (
-        <StockActions
-          key={store.id}
-          part={part.id}
-          unit={part.unit}
-          store={store}
-          others={stores.filter((s) => s.id !== store.id)}
-          owner={owner}
-          minimum={lines.get(store.id)?.minimum ?? 0}
-        />
+        <Panel title={`Mexer no estoque da ${store.name}`} hint="Para mexer na outra loja, troque lá em cima." className="mb-5">
+          <PanelBody>
+            <StockActions
+              part={part.id}
+              unit={part.unit}
+              store={store}
+              others={stores.filter((s) => s.id !== store.id)}
+              owner={owner}
+              minimum={lines.get(store.id)?.minimum ?? 0}
+            />
+          </PanelBody>
+        </Panel>
       )}
 
-      <section className="mt-10">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="section-title">Dados da peça</h2>
-          {owner && <Link className="btn btn-quiet" href={`/pecas/${part.id}/editar`}>Editar</Link>}
-        </div>
-        <dl className="card divide-y divide-line">
-          {details.map(([label, value]) => (
-            <div key={label} className="grid gap-x-6 px-4 py-3 md:grid-cols-[200px_1fr] md:px-5">
-              <dt className="text-sm text-muted md:text-base">{label}</dt>
-              <dd className="[overflow-wrap:anywhere]">{value}</dd>
-            </div>
-          ))}
-          <div className="grid gap-x-6 px-4 py-3 md:grid-cols-[200px_1fr] md:px-5">
-            <dt className="text-sm text-muted md:text-base">NCM (para a nota)</dt>
-            <dd>
-              {tax?.ncm ?? "Falta preencher"}
-              {tax?.ncm && tax.status === "doubtful" && (
-                <span className="text-danger"> · pode ser de outra peça, falta alguém confirmar</span>
-              )}
-              {tax?.ncm && tax.status === "unreviewed" && <span className="text-muted"> · falta o contador conferir</span>}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-3 section-title">Histórico do estoque</h2>
-        {movements?.length ? (
-          <MovementList movements={movements} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
-        ) : (
-          <p className="text-muted">Nada aconteceu com esta peça ainda.</p>
-        )}
-      </section>
+      <div className="grid items-start gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
+        <Panel title="Dados da peça"><Facts items={[...details, ["NCM (para a nota)", ncm]]} /></Panel>
+        <Panel title="Histórico do estoque">
+          {movements?.length ? (
+            <MovementList movements={movements} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
+          ) : <Empty title="Nada aconteceu com esta peça ainda" />}
+        </Panel>
+      </div>
     </>
   );
 }

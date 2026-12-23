@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { formatQuantity, hasPrice } from "@/lib/format";
 import { addTaxes, readParts, type ImportRow } from "@/lib/import/old-system";
 import { createClient } from "@/lib/supabase/client";
-import { Field } from "./ui";
+import { FileDrop } from "./file-drop";
 
 const BATCH = 300;
 type Result = { created: number; updated: number; kept: number };
@@ -20,13 +20,12 @@ export function ImportParts() {
   const rows = useMemo(() => (parts && csv ? addTaxes(parts, csv) : parts), [parts, csv]);
   const running = sent !== null && !result && !problem;
 
-  async function choose(file: File | undefined, kind: "parts" | "taxes") {
+  async function choose(file: File, kind: "parts" | "taxes") {
     setProblem("");
     setResult(null);
     setSent(null);
     if (kind === "parts") setParts(null);
     else setCsv(null);
-    if (!file) return;
     try {
       if (kind === "parts") setParts(readParts(await file.arrayBuffer()));
       else {
@@ -79,13 +78,9 @@ export function ImportParts() {
 
   return (
     <div className="grid gap-6">
-      <div className="card grid gap-6 p-5 md:grid-cols-2 md:p-8">
-        <Field label="1. Peças do sistema antigo" hint="Arquivo ESTOQUE.DBF, copiado da pasta do AC.">
-          <input className="field py-2.5" type="file" accept=".dbf,.DBF" disabled={running} onChange={(e) => choose(e.target.files?.[0], "parts")} />
-        </Field>
-        <Field label="2. Dados de imposto (opcional)" hint="Arquivo de-para-ac-infopoint-matriz.csv.">
-          <input className="field py-2.5" type="file" accept=".csv" disabled={running} onChange={(e) => choose(e.target.files?.[0], "taxes")} />
-        </Field>
+      <div className="grid gap-4 md:grid-cols-2">
+        <FileDrop label="1. Peças do sistema antigo" hint="Arquivo ESTOQUE.DBF, copiado da pasta do AC." accept=".dbf,.DBF" disabled={running} onFile={(file) => choose(file, "parts")} />
+        <FileDrop label="2. Dados de imposto (opcional)" hint="Arquivo de-para-ac-infopoint-matriz.csv." accept=".csv" disabled={running} onFile={(file) => choose(file, "taxes")} />
       </div>
 
       {rows && (

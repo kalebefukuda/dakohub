@@ -1,34 +1,57 @@
 "use client";
 
-import { Store as StoreIcon } from "lucide-react";
-import { useTransition } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { chooseStore } from "@/app/(app)/actions";
 import type { Store } from "@/lib/session";
+import { useDismiss } from "@/lib/use-dismiss";
+import { toast } from "./toaster";
 
+const Mark = ({ name }: { name: string }) => (
+  <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-white">{name[0]}</span>
+);
+const pill = "flex h-10 items-center gap-2 rounded-full border border-line bg-surface pl-1.5 text-sm font-semibold";
+
+/** The store everything on the screen is about. Employees have only their own. */
 export function StoreSwitch({ stores, current, fixed }: { stores: Store[]; current: Store; fixed: boolean }) {
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  if (fixed) {
-    return (
-      <p className="flex min-h-10 items-center gap-2 rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold">
-        <StoreIcon size={18} strokeWidth={1.8} aria-hidden className="text-accent" /> {current.name}
-      </p>
-    );
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, useCallback(() => setOpen(false), []));
+
+  if (fixed) return <p className={`${pill} pr-4`}><span className="sr-only">Loja</span><Mark name={current.name} /> {current.name}</p>;
+
+  function choose(store: Store) {
+    setOpen(false);
+    if (store.id === current.id) return;
+    startTransition(async () => {
+      await chooseStore(store.id);
+      toast(`Agora você está na loja ${store.name}.`);
+    });
   }
+
   return (
-    <div role="group" aria-label="Loja" className="flex rounded-[10px] bg-[#e9eaf1] p-1">
-      {stores.map((store) => (
-        <button
-          key={store.id}
-          aria-pressed={store.id === current.id}
-          disabled={pending}
-          onClick={() => startTransition(() => chooseStore(store.id))}
-          className={`min-h-10 flex-1 rounded-lg px-3 text-sm font-semibold md:min-h-8 transition-colors ${
-            store.id === current.id ? "bg-surface text-accent-strong shadow-[0_1px_2px_rgb(23_24_43/0.12)]" : "text-muted hover:text-ink"
-          }`}
-        >
-          {store.name}
-        </button>
-      ))}
+    <div ref={box} className="relative">
+      <button
+        type="button" aria-label={`Loja ${current.name}. Trocar de loja`} aria-expanded={open} disabled={pending} onClick={() => setOpen(!open)}
+        className={`${pill} pr-3 transition-colors hover:border-[#a9abc0] disabled:opacity-60`}
+      >
+        <Mark name={current.name} /> {current.name} <ChevronDown size={16} aria-hidden className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="rise card absolute right-0 top-full z-30 mt-2 w-64 p-2 shadow-xl">
+          <p className="px-2 pb-2 pt-1 text-[13px] text-muted">Vendas, caixa e estoque mudam para a loja escolhida.</p>
+          {stores.map((store) => (
+            <button
+              key={store.id} type="button" aria-current={store.id === current.id ? "true" : undefined} onClick={() => choose(store)}
+              className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-medium ${store.id === current.id ? "bg-accent-soft text-accent-strong" : "hover:bg-subtle"}`}
+            >
+              <Mark name={store.name} /> <span className="flex-1">{store.name}</span>
+              {store.id === current.id && <Check size={16} aria-hidden />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
