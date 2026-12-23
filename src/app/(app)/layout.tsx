@@ -1,4 +1,5 @@
 import { Nav } from "@/components/nav";
+import { OfflineKeeper } from "@/components/offline-keeper";
 import { StoreSwitch } from "@/components/store-switch";
 import { accessLabel, getSession } from "@/lib/session";
 
@@ -21,7 +22,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <p className="text-muted">{accessLabel(profile)}</p>
         </div>
       </div>
-      <main className="min-w-0 px-4 pb-28 pt-7 md:px-10 md:pb-20 md:pt-10">{children}</main>
+      <main className="min-w-0 px-4 pb-28 pt-7 md:px-10 md:pb-20 md:pt-10">
+        <OfflineKeeper access={{ user: profile.full_name, store, stores, canReceive, limited: profile.role === "employee" }} />
+        {children}
+      </main>
     </div>
   );
 }

@@ -28,7 +28,9 @@ export const isDrawerOnly = (category: CashCategory) => category === "cash_suppl
 
 /** Works in cents, so R$ 0,10 + R$ 0,20 is exactly R$ 0,30. */
 export const sum = (values: number[]) => values.reduce((total, v) => total + Math.round(v * 100), 0) / 100;
-export const lineTotal = (quantity: number, price: number) => Math.round((quantity * price + Number.EPSILON) * 100) / 100;
+/** Rounds like the database, which matters when a sale is sent later. */
+export const lineTotal = (quantity: number, price: number) => 
+  Math.round((Math.round(quantity * 1000) * Math.round(price * 100)) / 1000) / 100;
 
 export const percentOf = (value: number, percent: number) => Math.round((Math.round(value * 100) * percent) / 100) / 100;
 

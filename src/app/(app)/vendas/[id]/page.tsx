@@ -40,6 +40,12 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
           {canReceive ? <Link className="btn btn-primary" href="/caixa">Voltar ao caixa</Link> : canSell && <Link className="btn btn-primary" href="/vender">Voltar</Link>}
           {invoice && !cancelled && <PrintButton />}
         </div>
+        {order.offline_sold_at && (
+          <p className="mb-8 max-w-xl rounded-xl bg-accent-soft px-4 py-3">
+            Vendida sem internet em {formatDateTime(order.offline_sold_at)}.
+            {order.review.length > 0 && <strong className="mt-1 block text-danger">Conferir: {order.review.join("; ")}.</strong>}
+          </p>
+        )}
         {invoice?.status === "blocked" && (
           <div className="mb-8 max-w-xl rounded-xl bg-danger-soft px-4 py-3">
             <p className="font-medium text-danger">Se fosse o cupom de verdade, ele não sairia</p>
@@ -74,7 +80,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
           </dl>
           <p className="mt-3 border-t border-dashed border-ink pt-3 text-center">
             {order.customer_document ? `CPF/CNPJ ${formatDocument(order.customer_document)}` : "Consumidor não identificado"}
-            <br />Pedido {order.number} · {formatDateTime(order.paid_at ?? order.created_at)}
+            <br />Pedido {order.number} · {formatDateTime(order.offline_sold_at ?? order.paid_at ?? order.created_at)}
             {cancelled && <><br /><strong>CANCELADO</strong></>}
           </p>
         </article>
