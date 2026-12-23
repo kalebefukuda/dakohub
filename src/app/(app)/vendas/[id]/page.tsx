@@ -80,7 +80,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
         </article>
       )}
 
-      {order.status === "paid" && profile.role === "owner" && (
+      {order.status === "paid" && profile.role !== "accountant" && (
         <details className="mt-10 max-w-xl print:hidden">
           <summary className="btn btn-quiet">Cancelar esta venda</summary>
           <div className="card mt-3 p-5">

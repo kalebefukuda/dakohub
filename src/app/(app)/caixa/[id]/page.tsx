@@ -26,6 +26,7 @@ export default async function PayPage({ params }: PageProps<"/caixa/[id]">) {
       <PageHeader title={`Pedido ${order.number}`}>
         {names.get(order.store_id)} · vendedor {order.seller_name}
         {order.customer_name && ` · cliente ${order.customer_name}`}
+        {order.technician && " · técnico"}
         {order.customer_document && ` · ${formatDocument(order.customer_document)}`}
       </PageHeader>
       <div className="grid items-start gap-6 lg:grid-cols-2">

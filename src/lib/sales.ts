@@ -30,6 +30,8 @@ export const isDrawerOnly = (category: CashCategory) => category === "cash_suppl
 export const sum = (values: number[]) => values.reduce((total, v) => total + Math.round(v * 100), 0) / 100;
 export const lineTotal = (quantity: number, price: number) => Math.round((quantity * price + Number.EPSILON) * 100) / 100;
 
+export const percentOf = (value: number, percent: number) => Math.round((Math.round(value * 100) * percent) / 100) / 100;
+
 const TIME_ZONE = "America/Cuiaba";
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
 

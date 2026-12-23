@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { saveOrder } from "@/app/(app)/vender/actions";
 import { formatMoney, formatPrice, formatQuantity, hasPrice, parseNumber } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
-import { lineTotal, sum } from "@/lib/sales";
+import { lineTotal, percentOf, sum } from "@/lib/sales";
 import type { Store } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
 import { Field } from "./ui";
@@ -23,13 +23,13 @@ export type CartLine = {
   source: number;
 };
 
-type Draft = { id: string; lines: CartLine[]; discount: string; customerName: string; customerDocument: string };
-type Props = { store: Store; stores: Store[]; editing?: Draft & { number: number; store: number } };
+type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean; customerName: string; customerDocument: string };
+type Props = { store: Store; stores: Store[]; technicianDiscount: number; editing?: Draft & { number: number; store: number } };
 
-const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", customerName: "", customerDocument: "" });
+const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerName: "", customerDocument: "" });
 const unitPrice = (line: CartLine) => (hasPrice(line.price) ? line.price : parseNumber(line.typedPrice));
 
-export function OrderBuilder({ store, stores, editing }: Props) {
+export function OrderBuilder({ store, stores, technicianDiscount, editing }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(editing ?? null);
   const [message, setMessage] = useState("");
@@ -81,7 +81,8 @@ export function OrderBuilder({ store, stores, editing }: Props) {
   }
 
   const subtotal = sum(draft.lines.map((line) => lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0)));
-  const discount = draft.discount.trim() ? parseNumber(draft.discount) : 0;
+  const automatic = draft.technician ? percentOf(subtotal, technicianDiscount) : 0;
+  const discount = draft.discount.trim() ? parseNumber(draft.discount) : automatic;
   const total = sum([subtotal, -(discount ?? 0)]);
 
   function send() {
@@ -98,6 +99,7 @@ export function OrderBuilder({ store, stores, editing }: Props) {
         const result = await saveOrder({
           id: draft!.id, store: store.id, items, discount,
           customerName: draft!.customerName, customerDocument: draft!.customerDocument,
+          technician: draft!.technician,
         });
         if (!result.ok) return setMessage(result.message);
         if (editing) return router.push("/caixa");
@@ -173,8 +175,18 @@ export function OrderBuilder({ store, stores, editing }: Props) {
               ))}
             </ul>
             <div className="grid gap-4">
+              <label className="flex min-h-11 items-center gap-3 font-medium">
+                <input
+                  type="checkbox" className="size-5 accent-accent" checked={draft.technician}
+                  onChange={(e) => change({ technician: e.target.checked, discount: "" })}
+                />
+                Cliente é técnico ({formatQuantity(technicianDiscount)}% de desconto)
+              </label>
               <Field label="Desconto (R$)">
-                <input className="field" inputMode="decimal" value={draft.discount} onChange={(e) => change({ discount: e.target.value })} />
+                <input
+                  className="field" inputMode="decimal" placeholder={automatic ? automatic.toFixed(2).replace(".", ",") : undefined}
+                  value={draft.discount} onChange={(e) => change({ discount: e.target.value })}
+                />
               </Field>
               <details open={Boolean(draft.customerName || draft.customerDocument) || undefined}>
                 <summary className="flex min-h-11 items-center text-sm font-medium text-accent">Nome ou CPF do cliente (opcional)</summary>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRange, formatDocument, lineTotal, parseDocument, sum } from "./sales";
+import { dayRange, formatDocument, lineTotal, parseDocument, percentOf, sum } from "./sales";
 
 describe("parseDocument", () => {
   // Public test numbers, not real people. The last is the Receita Federal example of a CNPJ with letters.
@@ -12,6 +12,7 @@ describe("parseDocument", () => {
 it("adds money without rounding errors", () => {
   expect(sum([0.1, 0.2, -0.3])).toBe(0);
   expect(lineTotal(1.5, 18.35)).toBe(27.53);
+  expect(percentOf(22.53, 20)).toBe(4.51);
 });
 
 it("starts the day at midnight in Cuiabá", () => {

@@ -14,7 +14,9 @@ create type public.invoice_status as enum ('simulated', 'blocked', 'cancelled');
 create table public.settings (
   id boolean primary key default true check (id),
   -- Percent of the order an employee may take off alone. The owner has no limit.
-  employee_discount_limit numeric(5, 2) not null default 10 check (employee_discount_limit between 0 and 100)
+  employee_discount_limit numeric(5, 2) not null default 10 check (employee_discount_limit between 0 and 100),
+  -- Percent a repair technician gets. An employee may give it on orders marked as a technician's.
+  technician_discount numeric(5, 2) not null default 20 check (technician_discount between 0 and 100)
 );
 insert into public.settings default values;
 
@@ -26,6 +28,7 @@ create table public.orders (
   status public.order_status not null default 'open',
   customer_name text,
   customer_document text check (customer_document ~ '^([0-9]{11}|[0-9A-Z]{12}[0-9]{2})$'),
+  technician boolean not null default false,
   subtotal numeric(12, 2) not null,
   discount numeric(12, 2) not null default 0 check (discount >= 0),
   total numeric(12, 2) not null check (total >= 0),
@@ -192,7 +195,7 @@ end $$;
 -- p_items: [{part_id, quantity, source_store_id, unit_price}]. The price only counts for parts without one.
 create function public.save_order(
   p_id uuid, p_store smallint, p_items jsonb, p_discount numeric default 0,
-  p_customer_name text default null, p_customer_document text default null
+  p_customer_name text default null, p_customer_document text default null, p_technician boolean default false
 ) returns bigint
 language plpgsql security definer set search_path = ''
 as $$
@@ -247,7 +250,8 @@ begin
     raise exception 'O desconto não pode ser maior que o pedido.' using errcode = '22023';
   end if;
   if private.my_role() = 'employee' then
-    select employee_discount_limit into v_limit from public.settings;
+    select case when p_technician then greatest(employee_discount_limit, technician_discount) else employee_discount_limit end
+      into v_limit from public.settings;
     if v_discount > round(v_subtotal * v_limit / 100, 2) then
       raise exception 'O desconto máximo é de %. Peça para o dono liberar.', rtrim(to_char(v_limit, 'FM990D99'), '.,') || '%'
         using errcode = '42501';
@@ -255,7 +259,7 @@ begin
   end if;
 
   update public.orders
-     set subtotal = v_subtotal, discount = v_discount, total = v_subtotal - v_discount,
+     set technician = coalesce(p_technician, false), subtotal = v_subtotal, discount = v_discount, total = v_subtotal - v_discount,
          customer_name = nullif(trim(p_customer_name), ''),
          customer_document = nullif(p_customer_document, '')
    where id = p_id
@@ -332,7 +336,7 @@ begin
   values (p_order, v_order.store_id, case when v_blocked = '{}' then 'simulated' else 'blocked' end::public.invoice_status, v_blocked);
 end $$;
 
--- An unpaid order may be dropped by anyone in the store. A paid one is undone only by the owner.
+-- Anyone in the store may cancel. A paid order needs a reason, and who did it is recorded.
 create function public.cancel_order(p_order uuid, p_reason text default null) returns void
 language plpgsql security definer set search_path = ''
 as $$
@@ -351,7 +355,6 @@ begin
   end if;
 
   if v_order.status = 'paid' then
-    perform private.require_role('owner');
     if nullif(trim(p_reason), '') is null then
       raise exception 'Escreva o motivo do cancelamento.' using errcode = '22023';
     end if;
@@ -461,24 +464,25 @@ exception when unique_violation then
   raise exception 'Este lançamento já foi desfeito.' using errcode = '23505';
 end $$;
 
-create function public.set_discount_limit(p_limit numeric) returns void
+create function public.set_discounts(p_employee_limit numeric, p_technician numeric) returns void
 language plpgsql security definer set search_path = ''
 as $$
 begin
   perform private.require_role('owner');
-  if p_limit is null or p_limit not between 0 and 100 then
+  if p_employee_limit is null or p_technician is null
+     or p_employee_limit not between 0 and 100 or p_technician not between 0 and 100 then
     raise exception 'Informe um valor entre 0 e 100.' using errcode = '22023';
   end if;
-  update public.settings set employee_discount_limit = p_limit where id;
+  update public.settings set employee_discount_limit = p_employee_limit, technician_discount = p_technician where id;
 end $$;
 
 grant execute on function
-  public.save_order(uuid, smallint, jsonb, numeric, text, text),
+  public.save_order(uuid, smallint, jsonb, numeric, text, text, boolean),
   public.pay_order(uuid, numeric, jsonb),
   public.cancel_order(uuid, text),
   public.open_cash(smallint, numeric),
   public.close_cash(smallint, numeric, text),
   public.add_cash_entry(smallint, public.cash_category, public.payment_method, numeric, text),
   public.reverse_cash_entry(bigint),
-  public.set_discount_limit(numeric)
+  public.set_discounts(numeric, numeric)
 to authenticated;

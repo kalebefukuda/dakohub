@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field, PageHeader } from "@/components/ui";
 import { requireOwner } from "@/lib/session";
-import { setDiscountLimit } from "./actions";
+import { setDiscounts } from "./actions";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -16,7 +16,7 @@ const links = [
 
 export default async function SettingsPage() {
   const { supabase } = await requireOwner();
-  const { data: settings, error } = await supabase.from("settings").select("employee_discount_limit").single();
+  const { data: settings, error } = await supabase.from("settings").select("*").single();
   if (error) throw error;
   return (
     <>
@@ -32,10 +32,13 @@ export default async function SettingsPage() {
         ))}
       </ul>
       <section className="card mt-8 p-5 md:p-6">
-        <h2 className="mb-4 text-lg font-semibold">Desconto do funcionário</h2>
-        <ActionForm action={setDiscountLimit} submit="Salvar">
+        <h2 className="mb-4 text-lg font-semibold">Descontos</h2>
+        <ActionForm action={setDiscounts} submit="Salvar">
           <Field label="Desconto máximo sem o dono (%)" hint="Use 0 para o funcionário não dar desconto. O dono não tem limite.">
             <input className="field max-w-32" name="limit" inputMode="decimal" defaultValue={String(settings.employee_discount_limit).replace(".", ",")} required />
+          </Field>
+          <Field label="Desconto para técnico (%)" hint="Entra sozinho quando o vendedor marca que o cliente é técnico.">
+            <input className="field max-w-32" name="technician" inputMode="decimal" defaultValue={String(settings.technician_discount).replace(".", ",")} required />
           </Field>
         </ActionForm>
       </section>

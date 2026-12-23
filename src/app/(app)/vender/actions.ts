@@ -12,6 +12,7 @@ export type OrderInput = {
   discount: number;
   customerName: string;
   customerDocument: string;
+  technician: boolean;
 };
 
 export async function saveOrder(input: OrderInput): Promise<{ ok: boolean; message: string; number?: number }> {
@@ -25,6 +26,7 @@ export async function saveOrder(input: OrderInput): Promise<{ ok: boolean; messa
     p_discount: input.discount,
     p_customer_name: input.customerName,
     p_customer_document: document,
+    p_technician: input.technician,
   });
   if (error) return failure(error)!;
   revalidatePath("/", "layout");

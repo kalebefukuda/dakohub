@@ -155,14 +155,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cashier_id": string | null,"cashier_name": string | null,"created_at": string,"customer_document": string | null,"customer_name": string | null,"discount": number,"id": string,"number": number,"paid_at": string | null,"seller_id": string | null,"seller_name": string,"status": Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"total": number
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cashier_id": string | null,"cashier_name": string | null,"created_at": string,"customer_document": string | null,"customer_name": string | null,"discount": number,"id": string,"number": number,"paid_at": string | null,"seller_id": string | null,"seller_name": string,"status": Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician": boolean,"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id": string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name": string,"status"?: Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"total": number
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id": string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name": string,"status"?: Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician"?: boolean,"total": number
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id"?: string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: number,"subtotal"?: number,"total"?: number
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id"?: string,"number"?: never,"paid_at"?: string | null,"seller_id"?: string | null,"seller_name"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: number,"subtotal"?: number,"technician"?: boolean,"total"?: number
                   }
                   Relationships: [
                     {
@@ -249,14 +249,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "employee_discount_limit": number,"id": boolean
+                    "employee_discount_limit": number,"id": boolean,"technician_discount": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "employee_discount_limit"?: number,"id"?: boolean
+                    "employee_discount_limit"?: number,"id"?: boolean,"technician_discount"?: number
                   }
                   Update: {
-                    "employee_discount_limit"?: number,"id"?: boolean
+                    "employee_discount_limit"?: number,"id"?: boolean,"technician_discount"?: number
                   }
                   Relationships: [
                     
@@ -370,7 +370,7 @@ isOneToOne: false
 { Args: { "p_entry": number }; Returns: undefined
                            },
 "save_order":
-{ Args: { "p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number }; Returns: number
+{ Args: { "p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number,"p_technician"?: boolean }; Returns: number
                            },
 "save_part":
 { Args: { "p_active": boolean,"p_barcode": string,"p_code": string,"p_cost": number,"p_group": string,"p_id": string,"p_manufacturer_code": string,"p_name": string,"p_notes": string,"p_price": number,"p_unit": string }; Returns: string
@@ -380,8 +380,8 @@ isOneToOne: false
               "active": boolean,"code": string,"group_name": string,"id": string,"manufacturer_code": string,"name": string,"price": number,"stock": Json,"total": number,"unit": string
             }[]
                            },
-"set_discount_limit":
-{ Args: { "p_limit": number }; Returns: undefined
+"set_discounts":
+{ Args: { "p_employee_limit": number,"p_technician": number }; Returns: undefined
                            },
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined

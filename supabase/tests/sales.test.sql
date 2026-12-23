@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(51);
 
 create function pg_temp.login(n text) returns void language sql as $$
   select set_config('request.jwt.claims',
@@ -38,6 +38,12 @@ select is(public.save_order(pg_temp.o(1), 1::smallint, (select jsonb_build_array
 select is((select count(*)::int from public.order_items where order_id = pg_temp.o(1)), 2, 'and does not repeat items');
 select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 5) $$,
   '42501', null, 'employee discount has a limit');
+select lives_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 4.50, null, null, true) $$,
+  'a technician gets 20%');
+select is((select technician from public.orders where id = pg_temp.o(3)), true, 'and the order says so');
+select throws_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 4.51, null, null, true) $$,
+  '42501', null, 'but not more than that');
+select throws_ok('select public.set_discounts(50, 50)', '42501', null, 'employee cannot change the discounts');
 select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', z, 'quantity', 1)) from t)) $$,
   '22023', null, 'a part without price needs one');
 select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, '[]') $$, '22023', null, 'empty order refused');
@@ -64,7 +70,7 @@ select is((select status::text from public.invoices where order_id = pg_temp.o(1
 select is((select array_length(blocked_parts, 1) from public.invoices where order_id = pg_temp.o(1)), 1, 'and says which part');
 select throws_ok($$ select public.save_order(pg_temp.o(1), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t)) $$,
   '22023', null, 'a paid order cannot change');
-select throws_ok($$ select public.cancel_order(pg_temp.o(1), 'x') $$, '42501', null, 'employee cannot undo a paid sale');
+select throws_ok($$ select public.cancel_order(pg_temp.o(1), ' ') $$, '22023', null, 'undoing a paid sale needs a reason');
 
 -- Other entries
 select throws_ok($$ select public.add_cash_entry(1::smallint, 'part_sale', 'cash', 5) $$, '22023', null, 'part sale only through an order');
@@ -78,19 +84,26 @@ select pg_temp.login('c');
 select is((select count(*)::int from public.orders) + (select count(*)::int from public.order_items) + (select count(*)::int from public.cash_entries)
   + (select count(*)::int from public.cash_sessions) + (select count(*)::int from public.invoices), 0, 'the other store employee sees no numbers');
 select throws_ok($$ select public.close_cash(1::smallint, 1) $$, '42501', null, 'nor closes its cash');
+select throws_ok($$ select public.cancel_order(pg_temp.o(1), 'x') $$, '42501', null, 'nor cancels its sales');
 reset role;
 
 -- Accountant reads, changes nothing
 select pg_temp.login('d');
 select isnt_empty('select * from public.cash_entries', 'accountant reads the book');
 select throws_ok($$ select public.add_cash_entry(1::smallint, 'expense', 'cash', 5, 'x') $$, '42501', null, 'accountant adds nothing');
+select throws_ok($$ select public.cancel_order(pg_temp.o(1), 'x') $$, '42501', null, 'accountant cancels nothing');
 reset role;
 
--- Owner undoes the sale
-select pg_temp.login('a');
-select lives_ok($$ select public.cancel_order(pg_temp.o(1), 'Desistiu') $$, 'owner cancels a paid sale');
+-- The cashier undoes the sale
+select pg_temp.login('b');
+select lives_ok($$ select public.cancel_order(pg_temp.o(1), 'Desistiu') $$, 'cashier cancels a paid sale');
 select is((select sum(amount) from public.cash_entries where order_id = pg_temp.o(1)), 0.00, 'money is reversed');
 select is(pg_temp.qty((select a from t), 1), 10::numeric, 'stock comes back');
+select isnt((select cancelled_by from public.orders where id = pg_temp.o(1)), null, 'who cancelled is recorded');
+reset role;
+
+select pg_temp.login('a');
+select lives_ok('select public.set_discounts(5, 25)', 'owner changes the discounts');
 select lives_ok($$ select public.reverse_cash_entry((select id from public.cash_entries where category = 'cash_withdrawal')) $$, 'owner reverses an entry');
 select lives_ok('select public.close_cash(1::smallint, 49)', 'owner closes the cash');
 select is((select expected_amount from public.cash_sessions), 50.00, 'expected amount matches the book');
