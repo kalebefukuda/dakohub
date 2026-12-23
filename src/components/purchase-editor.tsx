@@ -271,13 +271,13 @@ export function PurchaseEditor({ stores, suppliers, initial }: Props) {
           {installments.length === 0 ? (
             <p className="mt-1 text-sm text-muted">Sem parcela, nenhuma conta a pagar é criada.</p>
           ) : (
-            <ul className="mt-3 grid gap-2">
+            <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
               {installments.map((item, index) => {
                 const set = (values: Partial<typeof item>) => change({ installments: installments.map((i, at) => (at === index ? { ...i, ...values } : i)) });
                 return (
                   <li key={index} className="flex items-center gap-2">
                     <input className="field min-w-0 flex-1" type="date" aria-label={`Vencimento da parcela ${index + 1}`} value={item.dueOn} onChange={(e) => set({ dueOn: e.target.value })} />
-                    <input className="field w-24" inputMode="decimal" aria-label={`Valor da parcela ${index + 1}`} value={item.amount} onChange={(e) => set({ amount: e.target.value })} />
+                    <input className="field w-20 sm:w-24" inputMode="decimal" aria-label={`Valor da parcela ${index + 1}`} value={item.amount} onChange={(e) => set({ amount: e.target.value })} />
                     <button
                       aria-label={`Tirar parcela ${index + 1}`} className="-mr-2 grid size-11 shrink-0 place-items-center text-muted hover:text-danger"
                       onClick={() => setPlan(installments.filter((_, at) => at !== index).map((i) => i.dueOn))}
