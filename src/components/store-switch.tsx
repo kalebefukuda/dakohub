@@ -15,7 +15,7 @@ export function StoreSwitch({ stores, current, fixed }: { stores: Store[]; curre
     );
   }
   return (
-    <div role="group" aria-label="Loja" className="flex rounded-xl bg-[#e8ecea] p-1">
+    <div role="group" aria-label="Loja" className="flex rounded-xl bg-[#e9e9f2] p-1">
       {stores.map((store) => (
         <button
           key={store.id}

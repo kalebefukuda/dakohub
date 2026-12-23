@@ -45,7 +45,7 @@ export function PaymentForm({ order, total }: { order: string; total: number }) 
             aria-pressed={parts.some((p) => p.method === method)}
             onClick={() => choose(method)}
             className={`min-h-14 rounded-xl border px-3 text-[15px] font-semibold transition-colors ${
-              parts.some((p) => p.method === method) ? "border-ink bg-ink text-white" : "border-[#cbd3d0] hover:border-ink"
+              parts.some((p) => p.method === method) ? "border-ink bg-ink text-white" : "border-[#cbccda] hover:border-ink"
             }`}
           >
             {methodLabels[method]}
