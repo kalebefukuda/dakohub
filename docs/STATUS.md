@@ -27,6 +27,7 @@ The main store comes first. The second store's parts are a later import.
 ## Decided by the owner's side
 
 - The seller builds the order, the cashier only confirms the payment, and stock follows.
+- Seller and cashier sign in separately. One person may also have both duties.
 - Name, price and quantity come from the old AC system. Tax data comes from Infopoint, through the match file.
 - Technicians get 20% off. The percentages are set in Ajustes.
 - The cashier may cancel a paid sale. A reason is required.

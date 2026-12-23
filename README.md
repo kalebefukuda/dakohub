@@ -4,7 +4,7 @@ Web system for two small repair-parts stores. Works on computer, tablet and phon
 
 ## Ready so far
 
-- Sign-in with three kinds of access: owner, employee and accountant
+- Sign-in with separate access for owner, seller, cashier (or both) and accountant
 - Parts register with search by name, store code or manufacturer code
 - Separate stock per store, transfers between stores and full history
 - Gradual stock count from the phone
@@ -25,7 +25,7 @@ npm run db:reset            # creates the tables and made-up data
 npm run dev
 ```
 
-Sign in at http://localhost:3000 with `dono@exemplo.test`, `matriz@exemplo.test`, `filial@exemplo.test` or
+Sign in at http://localhost:3000 with `dono@`, `vendedor@`, `caixa@`, `matriz@` (sells and receives), `filial@` or
 `contador@exemplo.test`. The password is `dakohub-local`. These users exist only on your computer.
 
 ## Checks
