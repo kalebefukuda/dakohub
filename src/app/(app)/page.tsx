@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Badge, PageHeader } from "@/components/ui";
 import { formatMoney, formatQuantity } from "@/lib/format";
+import { addDays, formatDay, WARNING_DAYS } from "@/lib/purchases";
 import { dayRange, sum, today, type CashCategory } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 
@@ -9,12 +10,21 @@ export default async function OverviewPage() {
   const { supabase, profile, canSell } = await getSession();
   if (profile.role === "employee") redirect(canSell ? "/vender" : "/caixa");
   const { from, to } = dayRange(today());
-  const [{ data, error }, { data: entries, error: entriesError }, { data: open, error: openError }] = await Promise.all([
+  const [{ data, error }, { data: entries, error: entriesError }, { data: open, error: openError }, { data: bills, error: billsError }] = await Promise.all([
     supabase.rpc("store_summary"),
     supabase.from("cash_entries").select("store_id, category, amount").gte("created_at", from).lt("created_at", to),
     supabase.from("cash_sessions").select("store_id").is("closed_at", null),
+    // Only the owner can read bills. For the accountant this comes back empty.
+    supabase.from("bills").select("store_id, due_on, amount").is("paid_on", null).is("cancelled_at", null).lte("due_on", addDays(today(), WARNING_DAYS)),
   ]);
-  if (error || entriesError || openError) throw error ?? entriesError ?? openError;
+  if (error || entriesError || openError || billsError) throw error ?? entriesError ?? openError ?? billsError;
+  const late = bills.filter((b) => b.due_on < today());
+  const soon = bills.filter((b) => b.due_on >= today());
+  const owed = (list: typeof bills) =>
+    data.map((s) => [s.store_name, list.filter((b) => b.store_id === s.store_id)] as const)
+      .filter(([, mine]) => mine.length)
+      .map(([name, mine]) => `${name}, ${mine.length} ${mine.length === 1 ? "conta" : "contas"} (${formatMoney(sum(mine.map((b) => b.amount)))})`)
+      .join(" e ");
   const services: CashCategory[] = ["service_appliance", "service_refrigeration", "service_workshop", "service_external"];
   const money = (store: number, categories: CashCategory[]) =>
     formatMoney(sum(entries.filter((e) => e.store_id === store && categories.includes(e.category)).map((e) => e.amount)));
@@ -41,6 +51,15 @@ export default async function OverviewPage() {
       <PageHeader title="As duas lojas hoje">
         {formatQuantity(data[0].active_parts)} peças ativas no cadastro, o mesmo para as duas lojas.
       </PageHeader>
+      {bills.length > 0 && (
+        <div className={`mb-5 flex flex-wrap items-center justify-between gap-x-6 rounded-[10px] px-4 py-2 ${late.length ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning"}`}>
+          <div>
+            {late.length > 0 && <p><strong className="font-semibold">Contas vencidas:</strong> {owed(late)}.</p>}
+            {soon.length > 0 && <p><strong className="font-semibold">Vencem até {formatDay(addDays(today(), WARNING_DAYS))}:</strong> {owed(soon)}.</p>}
+          </div>
+          <Link className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" href="/contas">Ver contas a pagar</Link>
+        </div>
+      )}
       <div className="grid gap-5 lg:grid-cols-2">
         {data.map((s) => (
           <section key={s.store_id} className="card p-5 md:p-6">

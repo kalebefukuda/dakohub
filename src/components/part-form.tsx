@@ -18,13 +18,14 @@ export type PartFormValues = {
 
 const decimal = (value: number | null | undefined) => (value == null ? "" : String(value).replace(".", ","));
 
-export function PartForm({ part, groups }: { part?: PartFormValues; groups: string[] }) {
+/** `suggested` fills a new part with what is already known, such as the name on an invoice. */
+export function PartForm({ part, groups, suggested }: { part?: PartFormValues; groups: string[]; suggested?: { name: string; barcode: string } }) {
   return (
     <ActionForm action={savePart} submit={part ? "Salvar alterações" : "Cadastrar peça"} className="card grid gap-6 p-5 md:p-6">
       <input type="hidden" name="id" value={part?.id ?? ""} />
       <div className="grid gap-5 md:grid-cols-6">
         <div className="md:col-span-4">
-          <Field label="Nome da peça"><input className="field" name="name" defaultValue={part?.name} required /></Field>
+          <Field label="Nome da peça"><input className="field" name="name" defaultValue={part?.name ?? suggested?.name} required /></Field>
         </div>
         <div className="md:col-span-2">
           <Field label="Código da loja"><input className="field" name="code" defaultValue={part?.code} required /></Field>
@@ -36,7 +37,7 @@ export function PartForm({ part, groups }: { part?: PartFormValues; groups: stri
         </div>
         <div className="md:col-span-3">
           <Field label="Código de barras">
-            <input className="field" name="barcode" inputMode="numeric" defaultValue={part?.barcode ?? ""} />
+            <input className="field" name="barcode" inputMode="numeric" defaultValue={part?.barcode ?? suggested?.barcode} />
           </Field>
         </div>
         <div className="md:col-span-4">

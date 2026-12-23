@@ -80,7 +80,7 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
           {entries.length === 0 ? <p className="text-muted">Nenhum lançamento ainda.</p> : (
             <Table columns={[{ label: "Lançamento" }, { label: "Pagamento", width: "w-40", wide: true }, { label: "Quem e quando", width: "w-52", wide: true }, { label: "Valor", width: "w-32", right: true }]}>
               {entries.map((e) => {
-                const href = e.order_id && e.orders ? `/vendas/${e.order_id}` : e.repair_id && profile.role !== "accountant" ? `/consertos/${e.repair_id}` : null;
+                const href = e.order_id && e.orders ? `/vendas/${e.order_id}` : e.repair_id && profile.role !== "accountant" ? `/consertos/${e.repair_id}` : e.bill_id && profile.role === "owner" ? `/contas/${e.bill_id}` : null;
                 const name = e.order_id && e.orders ? `Pedido ${e.orders.number}` : categoryLabels[e.category];
                 return (
                   <Row key={e.id} link={Boolean(href)}>
@@ -88,7 +88,7 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
                       {href ? <RowLink href={href}>{name}</RowLink> : <span className="font-medium">{name}</span>}
                       {e.description && <Sub>{e.description}</Sub>}
                       <Sub phone>{methodLabels[e.method]} · {e.actor_name} · {formatDateTime(e.created_at)}</Sub>
-                      {profile.role === "owner" && !e.order_id && !e.repair_id && !e.reverses_id && !reversed.has(e.id) && (
+                      {profile.role === "owner" && !e.order_id && !e.repair_id && !e.bill_id && !e.reverses_id && !reversed.has(e.id) && (
                         <details>
                           <summary className="inline-flex min-h-11 items-center font-medium text-accent md:min-h-8">Desfazer</summary>
                           <ActionForm action={reverseEntry} submit="Sim, desfazer">
