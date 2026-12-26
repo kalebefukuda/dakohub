@@ -205,7 +205,7 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
             )}
           </div>
           {/* On a phone the next step comes before the details. */}
-          {next && <div className="order-first lg:sticky lg:top-6 lg:order-none">{next}</div>}
+          {next && <div className="order-first lg:sticky lg:top-20 lg:order-none">{next}</div>}
         </div>
       </div>
 

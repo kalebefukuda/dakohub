@@ -31,7 +31,7 @@ const items: NavItem[] = [
   { href: "/ajustes", label: "Ajustes", icon: Settings, roles: ["owner"] },
 ];
 
-/** On a computer it is at the foot of the menu, with the person's name. */
+/** On a computer it is at the foot of the menu. */
 export const accountItem: NavItem = { href: "/conta", label: "Minha conta", icon: UserRound, roles: ["owner", "employee", "accountant"] };
 
 export const navItems = (access: NavAccess) =>
@@ -50,6 +50,9 @@ export function navTree(access: NavAccess): (NavItem | NavGroup)[] {
 
 export const isCurrent = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
-/** The screens beside this one, when it is the first screen of an item in a group. */
-export const besides = (path: string, access: NavAccess) =>
-  navTree(access).flatMap((entry) => ("items" in entry && entry.items.some((item) => item.href === path) ? entry.items : []));
+/** What the top bar shows: every screen of the group the person is in, or only the one they are on. */
+export function screens(path: string, access: NavAccess): Pick<NavItem, "href" | "label">[] {
+  if (isCurrent(path, "/vendas")) return [{ href: path, label: "Venda" }];
+  const groups = [...navTree(access), accountItem].map((entry) => ("items" in entry ? entry.items : [entry]));
+  return groups.find((items) => items.some((item) => isCurrent(path, item.href))) ?? [];
+}

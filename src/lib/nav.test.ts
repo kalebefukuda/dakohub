@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { besides, navItems, navTree } from "./nav";
+import { navItems, navTree, screens } from "./nav";
 
 const owner = { role: "owner", canSell: true, canReceive: true } as const;
 const seller = { role: "employee", canSell: true, canReceive: false } as const;
@@ -18,11 +18,14 @@ test("a phone shows the most used first", () => {
   expect(navItems(owner).slice(0, 4).map((i) => i.label)).toEqual(["Início", "Vender", "Caixa", "Peças"]);
 });
 
-test("the screens of a group show up beside each other", () => {
-  const beside = (path: string, access: Parameters<typeof besides>[1]) => besides(path, access).map((i) => i.label);
-  expect(beside("/pecas", owner)).toEqual(["Peças", "Contagem", "Histórico"]);
-  expect(beside("/livro-caixa", owner)).toEqual(["Contas a pagar", "Livro caixa"]);
-  expect(beside("/livro-caixa", cashier)).toEqual([]);
-  expect(beside("/pecas/abc", owner)).toEqual([]);
-  expect(beside("/vender", owner)).toEqual([]);
+test("the top bar shows the screens of the group, or only the current one", () => {
+  const shown = (path: string, access: Parameters<typeof screens>[1]) => screens(path, access).map((i) => i.label);
+  expect(shown("/pecas", owner)).toEqual(["Peças", "Contagem", "Histórico"]);
+  expect(shown("/pecas/abc/editar", owner)).toEqual(["Peças", "Contagem", "Histórico"]);
+  expect(shown("/livro-caixa", owner)).toEqual(["Contas a pagar", "Livro caixa"]);
+  expect(shown("/livro-caixa", cashier)).toEqual(["Livro caixa"]);
+  expect(shown("/", owner)).toEqual(["Início"]);
+  expect(shown("/vender", seller)).toEqual(["Vender"]);
+  expect(shown("/vendas/abc", cashier)).toEqual(["Venda"]);
+  expect(shown("/conta", seller)).toEqual(["Minha conta"]);
 });

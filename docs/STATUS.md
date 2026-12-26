@@ -25,9 +25,10 @@ Receipts are simulated and have no fiscal value. The store does not use the syst
 
 Gray page with white blocks, and one accent (the brand blue). Tokens are in `src/app/globals.css`; the pieces are in `src/components/ui.tsx`.
 
-- Space on the screen comes first. On a computer there is only a narrow side menu (`src/lib/nav.ts`): icon with a small name, the store at the
-  top and a dot on Caixa for whether it is open. No bar at the top, which exists only on a phone. The chosen store applies to every screen.
-- An item with more than one screen (Estoque, Financeiro) opens the first, and `Besides` shows the others over the page.
+- Space on the screen comes first. On a computer the side menu (`src/lib/nav.ts`) is always narrow: icon with a small name, and over it only the logo.
+- The top bar says where the person is (`Screens`), the cash state and the store, and has room for what comes later. Both stores are in sight and
+  one click changes it (`StoreSwitch`); the choice applies to every screen. Kalebe turned down the store in the side menu, under the logo.
+- An item with more than one screen (Estoque, Financeiro) opens the first, and the others are beside it in the top bar.
 - Every screen is a `PageHeader` with its main button, then `Panel` blocks. `Table` and `Empty` go inside a `Panel`; search and filters go in its `ListTop`.
 - A short form, a payment or anything that cancels opens in a `Dialog`. Only long forms get their own page.
 - Work with an order to it (purchase, repair) shows `Steps`, and always one clear next button.

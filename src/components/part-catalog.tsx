@@ -126,8 +126,8 @@ export function PartCatalog({ store, stores, first, groups, chosen, onPick }: Pr
 
   return (
     <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:bg-canvas lg:px-5 lg:pb-5">
-      <div ref={top} className="scroll-mt-14 md:scroll-mt-0" />
-      <div role="search" aria-label="Escolher peças" className="sticky top-14 z-[5] md:top-0 flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-0">
+      <div ref={top} className="scroll-mt-14" />
+      <div role="search" aria-label="Escolher peças" className="sticky top-14 z-[5] flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-0">
         <div className="relative min-w-52 flex-1 max-sm:basis-full">
           <Search size={18} strokeWidth={1.9} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
           <input
@@ -219,7 +219,7 @@ function PartLine({ part, here, quantity, active, onPick, onPhoto }: ItemProps) 
         <div className="min-w-0 flex-1 items-center gap-2.5 @3xl/list:flex">
           {/* The whole row adds the part. */}
           <button
-            type="button" title={part.name} onClick={() => onPick(part)} aria-label={`Colocar ${part.name} no pedido${quantity ? `, já tem ${quantity}` : ""}`}
+            type="button" onClick={() => onPick(part)} aria-label={`Colocar ${part.name} no pedido${quantity ? `, já tem ${quantity}` : ""}`}
             className="block w-full text-left text-sm font-medium leading-[1.3] [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent @3xl/list:line-clamp-2 @3xl/list:w-auto @3xl/list:text-[13.5px] @3xl/list:leading-[1.25]"
           >
             {part.name}

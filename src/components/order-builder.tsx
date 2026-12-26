@@ -141,7 +141,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       aria-label="Pedido"
       className={`${showOrder ? "" : "max-lg:hidden"} ${counter
         ? "flex flex-col bg-surface lg:min-h-0 lg:w-[360px] lg:shrink-0 lg:border-l lg:border-line"
-        : "card overflow-hidden lg:sticky lg:top-6"}`}
+        : "card overflow-hidden lg:sticky lg:top-20"}`}
     >
       <div className="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-5">
         <h2 className="section-title whitespace-nowrap">{editing ? `Pedido ${editing.number}` : "Pedido"}{items > 0 && <span className="ml-2 text-sm font-normal text-muted">{items === 1 ? "1 peça" : `${items} peças`}</span>}</h2>

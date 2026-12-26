@@ -5,35 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/entrar/actions";
-import { besides, isCurrent, navItems, navTree, type NavAccess, type NavItem } from "@/lib/nav";
+import { isCurrent, navItems, navTree, screens, type NavAccess } from "@/lib/nav";
 import { ON_PHONE } from "@/lib/nav-shape";
 
-type Props = {
-  access: NavAccess; avatar: ReactNode; name: string; store: ReactNode;
-  /** Whether the store's cash is open. Left out for who does not receive. */
-  cashOpen?: boolean;
-};
-
-/** The menu on a computer: always narrow, so the screen belongs to the work. A group opens its first screen, and the others are in `Besides`. */
-export function SideNav({ access, avatar, name, store, cashOpen }: Props) {
+/** The menu on a computer: always narrow, so the screen belongs to the work. A group opens its first screen, and the others are in `Screens`. */
+export function SideNav({ access, avatar, name }: { access: NavAccess; avatar: ReactNode; name: string }) {
   const path = usePathname();
   const entries = navTree(access).map((entry) => ("items" in entry ? { ...entry, href: entry.items[0].href } : { ...entry, items: [entry] }));
 
   const link = ({ href, label, icon: Icon, items }: (typeof entries)[number]) => {
     const current = items.some((item) => isCurrent(path, item.href));
-    const cash = href === "/caixa" && cashOpen !== undefined ? (cashOpen ? "Caixa aberto" : "Caixa fechado") : undefined;
     return (
       <Link
-        key={href} href={href} title={cash} aria-current={current ? "page" : undefined}
+        key={href} href={href} aria-current={current ? "page" : undefined}
         className={`flex h-[50px] min-h-[42px] w-[60px] flex-col items-center justify-center gap-1 rounded-[10px] text-[11px] font-medium leading-none tracking-[-0.01em] transition-colors ${
           current ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink"
         }`}
       >
-        <span className="relative">
-          <Icon size={19} strokeWidth={1.8} aria-hidden />
-          {cash && <span aria-hidden className={`absolute -right-1.5 -top-1 size-2.5 rounded-full border-2 border-surface ${cashOpen ? "bg-[#1f9d61]" : "bg-[#b9bbca]"}`} />}
-        </span>
-        {label}{cash && <span className="sr-only">{cashOpen ? "aberto" : "fechado"}</span>}
+        <Icon size={19} strokeWidth={1.8} aria-hidden /> {label}
       </Link>
     );
   };
@@ -41,12 +30,12 @@ export function SideNav({ access, avatar, name, store, cashOpen }: Props) {
 
   return (
     <aside className="sticky top-0 z-20 hidden h-dvh w-[68px] shrink-0 flex-col items-center border-r border-line bg-surface md:flex print:hidden">
-      <Link href="/" aria-label="DakoHub, início" className="grid h-12 w-full shrink-0 place-items-center">
+      {/* As tall as the top bar, so one line crosses the whole screen. */}
+      <Link href="/" aria-label="DakoHub, início" className="grid h-14 w-full shrink-0 place-items-center border-b border-line -outline-offset-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
         <img src="/logo-simbolo.svg" alt="" width={45} height={18} />
       </Link>
-      {store}
-      <nav aria-label="Principal" className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto border-t border-line py-2 [scrollbar-width:none]">
+      <nav aria-label="Principal" className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto py-2 [scrollbar-width:none]">
         {entries.filter((entry) => !atFoot(entry)).map(link)}
       </nav>
       <div className="flex w-full shrink-0 flex-col items-center gap-1 pb-2 pt-1">
@@ -60,21 +49,23 @@ export function SideNav({ access, avatar, name, store, cashOpen }: Props) {
   );
 }
 
-/** The screens of the same group, over the page. On a phone they are in the bar at the bottom and in "Mais". */
-export function Besides({ access }: { access: NavAccess }) {
+/** Left side of the top bar. On a phone the same screens are in the bar at the bottom and in "Mais". */
+export function Screens({ access }: { access: NavAccess }) {
   const path = usePathname();
-  const items: NavItem[] = besides(path, access);
-  if (items.length === 0) return null;
+  const items = screens(path, access);
   return (
-    <nav aria-label="Telas do grupo" className="mb-4 hidden w-fit overflow-hidden rounded-[10px] border border-line bg-surface md:flex print:hidden">
-      {items.map(({ href, label }) => (
-        <Link
-          key={href} href={href} aria-current={href === path ? "page" : undefined}
-          className={`flex h-9 items-center border-l border-line px-3.5 text-sm font-medium -outline-offset-2 transition-colors first:border-l-0 ${href === path ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink"}`}
-        >
-          {label}
-        </Link>
-      ))}
+    <nav aria-label="Telas" className="-ml-3 hidden self-stretch md:flex print:hidden">
+      {items.map(({ href, label }) => {
+        const current = isCurrent(path, href);
+        return (
+          <Link
+            key={href} href={href} aria-current={current ? "page" : undefined}
+            className={`-mb-px flex items-center border-b-2 px-3 text-sm -outline-offset-2 transition-colors ${current ? "font-semibold" : "font-medium text-muted hover:text-ink"} ${current && items.length > 1 ? "border-accent" : "border-transparent"}`}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
