@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ComponentProps } from "react";
 import { ActionForm } from "@/components/action-form";
@@ -7,7 +6,7 @@ import { Dialog } from "@/components/dialog";
 import { OrderBuilder, type CartLine } from "@/components/order-builder";
 import { QueueWatcher } from "@/components/queue-watcher";
 import { SentOrders } from "@/components/sent-orders";
-import { findParts, startSearch, VIEW_COOKIE } from "@/lib/catalog";
+import { findParts, startSearch } from "@/lib/catalog";
 import { loadGroups } from "@/lib/groups";
 import { dayRange, formatDocument, percentOf, today } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -57,7 +56,7 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
     };
   }
   const current = stores.find((s) => s.id === editing?.store) ?? store;
-  const [{ data: sent, error: sentError }, first, groups, saved] = await Promise.all([
+  const [{ data: sent, error: sentError }, first, groups] = await Promise.all([
     supabase
       .from("orders")
       .select("id, number, status, total, customer_name, created_at, order_items(name)")
@@ -67,7 +66,6 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
       .limit(30),
     findParts(supabase, current.id, startSearch),
     loadGroups(supabase),
-    cookies(),
   ]);
   if (sentError) throw sentError;
   if (!first) throw new Error("The parts did not load.");
@@ -80,7 +78,7 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
         key={editing?.id ?? `new-${current.id}`} store={current} stores={stores} after={canReceive ? "/caixa" : "/vender"}
         technicianDiscount={settings.technician_discount} editing={editing}
         counter={{
-          catalog: { first, groups, startsAs: saved.get(VIEW_COOKIE)?.value === "photos" ? "photos" : "list" },
+          catalog: { first, groups },
           action: editing ? (
             <Dialog trigger="Cancelar pedido" title={`Cancelar o pedido ${editing.number}?`} className="btn btn-quiet btn-small">
               <ActionForm action={cancelOrder} submit="Sim, cancelar" danger>

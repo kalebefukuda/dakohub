@@ -629,7 +629,7 @@ isOneToOne: false
 { Args: { "p_diagnosis": string,"p_items": Json,"p_labor": number,"p_repair": string,"p_technician"?: number }; Returns: undefined
                            },
 "search_parts":
-{ Args: { "p_filter"?: string,"p_group"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_sort"?: string,"p_store"?: number }; Returns: {
+{ Args: { "p_filter"?: string,"p_groups"?: (string)[],"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_sort"?: string,"p_store"?: number }; Returns: {
               "active": boolean,"code": string,"group_name": string,"id": string,"manufacturer_code": string,"name": string,"notes": string,"photo": string,"price": number,"stock": Json,"total": number,"unit": string
             }[]
                            },

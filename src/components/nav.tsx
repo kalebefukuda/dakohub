@@ -11,6 +11,8 @@ import { useDismiss } from "@/lib/use-dismiss";
 
 const line = "flex h-11 w-full items-center justify-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors full:justify-start";
 const tone = (current: boolean) => (current ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink");
+/** Selling needs the space, so there the menu starts closed whatever was chosen for the other screens. */
+const FOCUSED = "/vender";
 /** With the menu closed only the icon shows, but the name is still read out loud. */
 const word = "sr-only full:not-sr-only full:flex-1 full:truncate full:text-left";
 
@@ -18,14 +20,18 @@ type Props = { access: NavAccess; startsOpen: boolean; avatar: ReactNode; name: 
 
 export function SideNav({ access, startsOpen, avatar, name, job }: Props) {
   const path = usePathname();
-  const [open, setOpen] = useState(startsOpen);
+  const [chosen, setChosen] = useState(startsOpen);
+  const [openInFocus, setOpenInFocus] = useState(false);
+  const focused = path === FOCUSED;
+  const open = focused ? openInFocus : chosen;
   const [group, setGroup] = useState<string | null>(null);
   const box = useRef<HTMLElement>(null);
   useDismiss(box, group !== null, useCallback(() => setGroup(null), []));
 
   function toggle() {
-    setOpen(!open);
     setGroup(null);
+    if (focused) return setOpenInFocus(!open);
+    setChosen(!open);
     document.cookie = `${MENU_COOKIE}=${open ? "fechado" : "aberto"}; path=/; max-age=31536000; samesite=lax`;
   }
 

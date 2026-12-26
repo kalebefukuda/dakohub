@@ -1,3 +1,4 @@
+import { normalize } from "./format";
 import type { PartRow } from "./parts";
 import type { PaymentMethod } from "./sales";
 import type { Store } from "./session";
@@ -49,7 +50,6 @@ export async function refreshCopy() {
   localStorage.setItem(COPY, JSON.stringify({ savedAt: new Date().toISOString(), ...(data as Omit<Copy, "savedAt">) }));
 }
 
-const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const compact = (text: string) => text.replace(/[^a-z0-9]/g, "");
 const withoutZeros = (text: string) => text.replace(/^0+/, "");
 

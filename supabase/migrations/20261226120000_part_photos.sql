@@ -1,4 +1,4 @@
--- A photo for each part, and a parts search that also filters by group and sorts.
+-- A photo for each part, and a parts search that also filters by group, by the stock of the other store, and sorts.
 
 -- Names the two files in the bucket: <photo>.jpg and <photo>.small.jpg.
 -- A new photo gets a new name, so a browser never shows the old one.
@@ -38,7 +38,7 @@ end $$;
 drop function public.search_parts(text, text, smallint, int, int);
 create function public.search_parts(
   p_query text default '', p_filter text default 'active', p_store smallint default 1,
-  p_limit int default 50, p_offset int default 0, p_group text default null, p_sort text default 'name'
+  p_limit int default 50, p_offset int default 0, p_groups text[] default null, p_sort text default 'name'
 ) returns table (
   id uuid, code text, name text, manufacturer_code text, group_name text, unit text,
   price numeric, active boolean, stock jsonb, total bigint, photo uuid, notes text
@@ -68,10 +68,13 @@ as $$
               where not (p.search_text like '%' || word || '%'
                          or (length(compact) >= 5 and p.search_text like '%' || compact || '%'))
            )
-       and (p_group is null or p.group_name = p_group)
+       and (p_groups is null or p.group_name = any (p_groups))
        and case p_filter
              when 'inactive' then not p.active
              when 'in_stock' then p.active and s.quantity > 0
+             when 'elsewhere' then p.active and exists (
+               select 1 from public.stock o where o.part_id = p.id and o.store_id <> p_store and o.quantity > 0)
+             when 'anywhere' then p.active and exists (select 1 from public.stock o where o.part_id = p.id and o.quantity > 0)
              when 'low' then p.active and s.minimum > 0 and s.quantity <= s.minimum
              when 'negative' then p.active and s.quantity < 0
              when 'uncounted' then p.active and s.counted_at is null
@@ -97,5 +100,5 @@ as $$
    limit least(p_limit, 100) offset p_offset
 $$;
 
-revoke execute on function public.set_part_photo(uuid, uuid), public.search_parts(text, text, smallint, int, int, text, text) from public, anon;
-grant execute on function public.set_part_photo(uuid, uuid), public.search_parts(text, text, smallint, int, int, text, text) to authenticated;
+revoke execute on function public.set_part_photo(uuid, uuid), public.search_parts(text, text, smallint, int, int, text[], text) from public, anon;
+grant execute on function public.set_part_photo(uuid, uuid), public.search_parts(text, text, smallint, int, int, text[], text) to authenticated;

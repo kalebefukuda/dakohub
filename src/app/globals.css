@@ -45,7 +45,7 @@
     letter-spacing: -0.022em;
     text-wrap: balance;
   }
-  button, summary, [role="button"] {
+  button, summary, select, [role="button"], [type="checkbox"], [type="radio"] {
     cursor: pointer;
   }
   :focus-visible {

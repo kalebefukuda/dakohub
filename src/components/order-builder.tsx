@@ -34,7 +34,7 @@ type Offline = { search: Search; receive: (order: OrderToSend, subtotal: number,
 type Props = {
   store: Store; stores: Store[]; technicianDiscount: number; offline?: Offline;
   /** The sales screen: every part in sight, over the whole screen. Without it, only a search. */
-  counter?: { catalog: Pick<ComponentProps<typeof PartCatalog>, "first" | "groups" | "startsAs">; /** Beside the title of the order. */ action?: ReactNode };
+  counter?: { catalog: Pick<ComponentProps<typeof PartCatalog>, "first" | "groups">; /** Beside the title of the order. */ action?: ReactNode };
   /** Where to go after saving a change. */
   after: string; editing?: Draft & { number: number; store: number };
 };
@@ -140,7 +140,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     <section
       aria-label="Pedido"
       className={`${showOrder ? "" : "max-lg:hidden"} ${counter
-        ? "flex flex-col bg-surface lg:min-h-0 lg:w-[360px] lg:shrink-0 lg:border-l lg:border-line xl:w-[392px]"
+        ? "flex flex-col bg-surface lg:min-h-0 lg:w-[340px] lg:shrink-0 lg:border-l lg:border-line xl:w-[372px]"
         : "card overflow-hidden lg:sticky lg:top-[88px]"}`}
     >
       <div className="flex min-h-[60px] shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-5">

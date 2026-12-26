@@ -13,6 +13,9 @@ export const formatPrice = (value: number | null) => (hasPrice(value) ? money.fo
 export const formatQuantity = (value: number) => quantity.format(value);
 export const formatDateTime = (value: string) => dateTime.format(new Date(value));
 
+/** Without accents or capitals, to compare what people type. */
+export const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 /** Reads what people type: "1.234,56", "12,5" or "12.5". Returns null when it is not a number. */
 export function parseNumber(input: unknown): number | null {
   const text = String(input ?? "").replace(/R\$|\s/g, "");
