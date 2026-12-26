@@ -140,11 +140,11 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     <section
       aria-label="Pedido"
       className={`${showOrder ? "" : "max-lg:hidden"} ${counter
-        ? "flex flex-col bg-surface lg:min-h-0 lg:w-[340px] lg:shrink-0 lg:border-l lg:border-line xl:w-[372px]"
-        : "card overflow-hidden lg:sticky lg:top-[88px]"}`}
+        ? "flex flex-col bg-surface lg:min-h-0 lg:w-[360px] lg:shrink-0 lg:border-l lg:border-line"
+        : "card overflow-hidden lg:sticky lg:top-6"}`}
     >
-      <div className="flex min-h-[60px] shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-5">
-        <h2 className="section-title">{editing ? `Pedido ${editing.number}` : "Pedido"}{items > 0 && <span className="ml-2 text-sm font-normal text-muted">{items === 1 ? "1 peça" : `${items} peças`}</span>}</h2>
+      <div className="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-5">
+        <h2 className="section-title whitespace-nowrap">{editing ? `Pedido ${editing.number}` : "Pedido"}{items > 0 && <span className="ml-2 text-sm font-normal text-muted">{items === 1 ? "1 peça" : `${items} peças`}</span>}</h2>
         {counter?.action}
       </div>
       {!draft || items === 0 ? (
@@ -195,17 +195,17 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
           </ul>
           <div className="grid shrink-0 gap-1 border-t border-line px-4 py-3 md:px-5">
             <div className="flex items-center justify-between gap-3">
-              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium">
                 <input
                   type="checkbox" className="size-5 accent-accent" checked={draft.technician}
                   onChange={(e) => change({ technician: e.target.checked, discount: "" })}
                 />
                 Técnico ({formatQuantity(technicianDiscount)}%)
               </label>
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex items-center gap-2 whitespace-nowrap text-sm font-medium">
                 Desconto R$
                 <input
-                  className="field w-24 text-right" inputMode="decimal" placeholder={automatic ? automatic.toFixed(2).replace(".", ",") : "0,00"}
+                  className="field w-20 text-right" inputMode="decimal" placeholder={automatic ? automatic.toFixed(2).replace(".", ",") : "0,00"}
                   value={draft.discount} onChange={(e) => change({ discount: e.target.value })}
                 />
               </label>

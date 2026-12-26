@@ -13,7 +13,7 @@ export default function Loading() {
           ))}
         </div>
       </div>
-      <div className="hidden w-[340px] border-l border-line bg-surface lg:block xl:w-[372px]" />
+      <div className="hidden w-[360px] border-l border-line bg-surface lg:block" />
     </div>
   );
 }

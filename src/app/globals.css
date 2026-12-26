@@ -23,13 +23,6 @@
   --radius-card: 14px;
 }
 
-/* The side menu with its words showing. Smaller screens, and whoever closed it, see only the icons. */
-@custom-variant full {
-  @media (width >= 64rem) {
-    &:where([data-menu="open"] *) { @slot; }
-  }
-}
-
 @layer base {
   html {
     background: var(--color-canvas);
@@ -172,7 +165,7 @@ main:has(> [data-counter]) {
   @media (width >= 64rem) {
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 4rem);
+    height: 100dvh;
   }
   > [role="status"] { margin: 12px 16px; }
 }

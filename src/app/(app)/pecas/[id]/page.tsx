@@ -80,7 +80,7 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
       </section>
 
       {profile.role !== "accountant" && (
-        <Panel title={`Mexer no estoque da ${store.name}`} hint="Para mexer na outra loja, troque lá em cima." className="mb-5">
+        <Panel title={`Mexer no estoque da ${store.name}`} hint="Para mexer na outra loja, troque de loja primeiro." className="mb-5">
           <PanelBody>
             <StockActions
               part={part.id}

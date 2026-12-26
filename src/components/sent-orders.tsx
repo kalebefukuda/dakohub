@@ -23,7 +23,7 @@ export function SentOrders({ orders }: { orders: Order[] }) {
   return (
     <Dialog
       wide title="Pedidos de hoje" hint="Toque em um pedido que ainda não foi pago para alterar." icon={<ReceiptText size={19} aria-hidden />} className="btn btn-quiet btn-small"
-      trigger={<>Pedidos de hoje <span className={`rounded-full px-2 text-xs leading-5 tabular-nums ${waiting ? "bg-warning-soft text-warning" : "bg-[#eeeff4]"}`}>{waiting ? `${waiting} esperando` : orders.length}</span></>}
+      trigger={<>Pedidos de hoje <span className={`rounded-full px-2 text-xs leading-5 tabular-nums ${waiting ? "bg-warning-soft text-warning" : "bg-[#eeeff4]"}`}>{waiting || orders.length}{waiting > 0 && <span className="sr-only"> esperando pagamento</span>}</span></>}
     >
       <Panel>
       <Table columns={[{ label: "Pedido" }, { label: "Situação", width: "w-44", wide: true }, { label: "Total", width: "w-28", right: true }]}>

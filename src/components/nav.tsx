@@ -1,121 +1,79 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight, Ellipsis, LogOut } from "lucide-react";
+import { Ellipsis, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { signOut } from "@/app/entrar/actions";
-import { isCurrent, navItems, navTree, trail, type NavAccess, type NavItem } from "@/lib/nav";
-import { MENU_COOKIE, ON_PHONE } from "@/lib/nav-shape";
-import { useDismiss } from "@/lib/use-dismiss";
+import { besides, isCurrent, navItems, navTree, type NavAccess, type NavItem } from "@/lib/nav";
+import { ON_PHONE } from "@/lib/nav-shape";
 
-const line = "flex h-11 w-full items-center justify-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors full:justify-start";
-const tone = (current: boolean) => (current ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink");
-/** Selling needs the space, so there the menu starts closed whatever was chosen for the other screens. */
-const FOCUSED = "/vender";
-/** With the menu closed only the icon shows, but the name is still read out loud. */
-const word = "sr-only full:not-sr-only full:flex-1 full:truncate full:text-left";
+type Props = {
+  access: NavAccess; avatar: ReactNode; name: string; store: ReactNode;
+  /** Whether the store's cash is open. Left out for who does not receive. */
+  cashOpen?: boolean;
+};
 
-type Props = { access: NavAccess; startsOpen: boolean; avatar: ReactNode; name: string; job: string };
-
-export function SideNav({ access, startsOpen, avatar, name, job }: Props) {
+/** The menu on a computer: always narrow, so the screen belongs to the work. A group opens its first screen, and the others are in `Besides`. */
+export function SideNav({ access, avatar, name, store, cashOpen }: Props) {
   const path = usePathname();
-  const [chosen, setChosen] = useState(startsOpen);
-  const [openInFocus, setOpenInFocus] = useState(false);
-  const focused = path === FOCUSED;
-  const open = focused ? openInFocus : chosen;
-  const [group, setGroup] = useState<string | null>(null);
-  const box = useRef<HTMLElement>(null);
-  useDismiss(box, group !== null, useCallback(() => setGroup(null), []));
+  const entries = navTree(access).map((entry) => ("items" in entry ? { ...entry, href: entry.items[0].href } : { ...entry, items: [entry] }));
 
-  function toggle() {
-    setGroup(null);
-    if (focused) return setOpenInFocus(!open);
-    setChosen(!open);
-    document.cookie = `${MENU_COOKIE}=${open ? "fechado" : "aberto"}; path=/; max-age=31536000; samesite=lax`;
-  }
-
-  const link = ({ href, label, icon: Icon }: NavItem) => {
-    const current = isCurrent(path, href);
+  const link = ({ href, label, icon: Icon, items }: (typeof entries)[number]) => {
+    const current = items.some((item) => isCurrent(path, item.href));
+    const cash = href === "/caixa" && cashOpen !== undefined ? (cashOpen ? "Caixa aberto" : "Caixa fechado") : undefined;
     return (
-      <Link key={href} href={href} title={label} aria-current={current ? "page" : undefined} className={`${line} ${tone(current)}`} onClick={() => setGroup(null)}>
-        <Icon size={19} strokeWidth={1.8} aria-hidden className="shrink-0" /> <span className={word}>{label}</span>
+      <Link
+        key={href} href={href} title={cash} aria-current={current ? "page" : undefined}
+        className={`flex h-[50px] min-h-[42px] w-[60px] flex-col items-center justify-center gap-1 rounded-[10px] text-[11px] font-medium leading-none tracking-[-0.01em] transition-colors ${
+          current ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink"
+        }`}
+      >
+        <span className="relative">
+          <Icon size={19} strokeWidth={1.8} aria-hidden />
+          {cash && <span aria-hidden className={`absolute -right-1.5 -top-1 size-2.5 rounded-full border-2 border-surface ${cashOpen ? "bg-[#1f9d61]" : "bg-[#b9bbca]"}`} />}
+        </span>
+        {label}{cash && <span className="sr-only">{cashOpen ? "aberto" : "fechado"}</span>}
       </Link>
     );
   };
+  const atFoot = ({ href }: { href: string }) => href === "/ajustes";
 
   return (
-    <aside ref={box} data-menu={open ? "open" : "closed"} className="sticky top-0 z-20 hidden h-dvh w-[72px] shrink-0 border-r border-line bg-surface transition-[width] duration-200 data-[menu=open]:lg:w-[248px] md:block print:hidden">
-      <button
-        type="button" onClick={toggle} aria-label={open ? "Fechar o menu" : "Abrir o menu"}
-        className="absolute -right-3.5 top-[72px] z-10 hidden size-7 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink lg:grid"
-      >
-        <ChevronLeft size={16} aria-hidden className={`transition-transform ${open ? "" : "rotate-180"}`} />
-      </button>
-      {/* Its items change with the state above, so the whole column lives under one marker. */}
-      <div className="flex h-full flex-col">
-        <Link href="/" className="flex h-16 shrink-0 items-center justify-center gap-2.5 px-3 full:justify-start full:px-5">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
-          <img src="/logo-simbolo.svg" alt="" width={50} height={20} />
-          <span className="sr-only text-lg font-bold tracking-[-0.03em] full:not-sr-only">DakoHub</span>
-        </Link>
-        <nav aria-label="Principal" className="grid flex-1 content-start gap-1 px-3 pt-3">
-          {navTree(access).map((entry) => {
-            if (!("items" in entry)) return link(entry);
-            const { label, icon: Icon, items } = entry;
-            const current = items.some((i) => isCurrent(path, i.href));
-            const shown = group === label;
-            return (
-              <div key={label} className="relative">
-                <button type="button" title={label} aria-expanded={shown || (open && current)} className={`${line} ${current ? "bg-accent-soft text-accent-strong full:bg-transparent full:text-ink" : tone(false)}`} onClick={() => setGroup(shown ? null : label)}>
-                  <Icon size={19} strokeWidth={1.8} aria-hidden className="shrink-0" /> <span className={word}>{label}</span>
-                  <ChevronDown size={16} aria-hidden className={`hidden shrink-0 transition-transform full:block ${shown || current ? "rotate-180" : ""}`} />
-                </button>
-                {/* Under the group when the menu is open. Beside it, over the page, when it is closed. */}
-                <div
-                  className={`absolute left-full top-0 z-30 ml-3 w-52 gap-0.5 rounded-card border border-line bg-surface p-2 shadow-xl full:static full:ml-[21px] full:mt-1 full:w-auto full:rounded-none full:border-0 full:border-l full:p-0 full:pl-3 full:shadow-none ${shown ? "grid" : current ? "hidden full:grid" : "hidden"}`}
-                >
-                  {items.map((item) => (
-                    <Link
-                      key={item.href} href={item.href} aria-current={isCurrent(path, item.href) ? "page" : undefined} onClick={() => setGroup(null)}
-                      className={`flex h-10 items-center rounded-lg px-3 text-sm font-medium transition-colors ${tone(isCurrent(path, item.href))}`}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
-        <div className="grid gap-1 border-t border-line p-3 full:flex full:items-center">
-          <Link href="/conta" title="Minha conta" className="flex min-w-0 items-center justify-center gap-3 rounded-[10px] p-1 transition-colors hover:bg-subtle full:flex-1 full:justify-start">
-            {avatar}
-            <span className="sr-only min-w-0 text-sm full:not-sr-only full:flex-1">
-              <span className="block truncate font-medium">{name}</span>
-              <span className="block truncate text-[13px] text-muted">{job}</span>
-            </span>
-          </Link>
-          <form action={signOut} className="grid place-items-center">
-            <button title="Sair" aria-label="Sair do sistema" className="grid size-10 place-items-center rounded-[10px] text-muted transition-colors hover:bg-danger-soft hover:text-danger"><LogOut size={18} strokeWidth={1.8} aria-hidden /></button>
-          </form>
-        </div>
+    <aside className="sticky top-0 z-20 hidden h-dvh w-[68px] shrink-0 flex-col items-center border-r border-line bg-surface md:flex print:hidden">
+      <Link href="/" aria-label="DakoHub, início" className="grid h-12 w-full shrink-0 place-items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
+        <img src="/logo-simbolo.svg" alt="" width={45} height={18} />
+      </Link>
+      {store}
+      <nav aria-label="Principal" className="flex min-h-0 w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto border-t border-line py-2 [scrollbar-width:none]">
+        {entries.filter((entry) => !atFoot(entry)).map(link)}
+      </nav>
+      <div className="flex w-full shrink-0 flex-col items-center gap-1 pb-2 pt-1">
+        {entries.filter(atFoot).map(link)}
+        <Link href="/conta" title={name} aria-label="Minha conta" className="rounded-full p-0.5 transition-shadow hover:ring-2 hover:ring-line">{avatar}</Link>
+        <form action={signOut}>
+          <button title="Sair" aria-label="Sair do sistema" className="grid size-9 place-items-center rounded-[10px] text-muted transition-colors hover:bg-danger-soft hover:text-danger"><LogOut size={17} strokeWidth={1.8} aria-hidden /></button>
+        </form>
       </div>
     </aside>
   );
 }
 
-export function Trail({ access }: { access: NavAccess }) {
-  const steps = trail(usePathname(), access);
+/** The screens of the same group, over the page. On a phone they are in the bar at the bottom and in "Mais". */
+export function Besides({ access }: { access: NavAccess }) {
+  const path = usePathname();
+  const items: NavItem[] = besides(path, access);
+  if (items.length === 0) return null;
   return (
-    <nav aria-label="Onde você está" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
-      {steps.map(({ label, href }, index) => (
-        <span key={label} className="flex min-w-0 items-center gap-1.5">
-          {index > 0 && <ChevronRight size={14} aria-hidden className="shrink-0 text-muted" />}
-          {index === steps.length - 1 ? <span aria-current="page" className="truncate font-semibold">{label}</span>
-            : href ? <Link href={href} className="truncate text-muted hover:text-ink">{label}</Link>
-            : <span className="truncate text-muted">{label}</span>}
-        </span>
+    <nav aria-label="Telas do grupo" className="mb-4 hidden w-fit overflow-hidden rounded-[10px] border border-line bg-surface md:flex print:hidden">
+      {items.map(({ href, label }) => (
+        <Link
+          key={href} href={href} aria-current={href === path ? "page" : undefined}
+          className={`flex h-9 items-center border-l border-line px-3.5 text-sm font-medium -outline-offset-2 transition-colors first:border-l-0 ${href === path ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-subtle hover:text-ink"}`}
+        >
+          {label}
+        </Link>
       ))}
     </nav>
   );

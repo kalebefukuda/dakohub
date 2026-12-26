@@ -25,14 +25,16 @@ Receipts are simulated and have no fiscal value. The store does not use the syst
 
 Gray page with white blocks, and one accent (the brand blue). Tokens are in `src/app/globals.css`; the pieces are in `src/components/ui.tsx`.
 
-- The menu (`src/lib/nav.ts`) says what to do; the top bar says where: the path, the cash state and the store. The chosen store applies to every screen.
+- Space on the screen comes first. On a computer there is only a narrow side menu (`src/lib/nav.ts`): icon with a small name, the store at the
+  top and a dot on Caixa for whether it is open. No bar at the top, which exists only on a phone. The chosen store applies to every screen.
+- An item with more than one screen (Estoque, Financeiro) opens the first, and `Besides` shows the others over the page.
 - Every screen is a `PageHeader` with its main button, then `Panel` blocks. `Table` and `Empty` go inside a `Panel`; search and filters go in its `ListTop`.
 - A short form, a payment or anything that cancels opens in a `Dialog`. Only long forms get their own page.
 - Work with an order to it (purchase, repair) shows `Steps`, and always one clear next button.
 - A choice with few options is `Choices`, not a list to open. A finished action says so with `toast`; `ActionForm` already does it.
 - The owner's home lists what is waiting for a person, each line with a link. What is at zero does not show up.
 - Selling (`/vender`) is the exception: it goes from edge to edge (`data-counter`), opens full of parts, and only the lists scroll.
-  The side menu starts closed there, whatever was chosen for the other screens. On a phone the list and the order take turns.
+  On a phone the list and the order take turns.
 - Filters over that list are `FilterMenu`: one button each, which shows what is chosen, as in LíderHub. Kalebe turned down
   a column of groups, loose checkboxes and a view of cards with photos. Both stores' stock stays in sight.
 - On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
