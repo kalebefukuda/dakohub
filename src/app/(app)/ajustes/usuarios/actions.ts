@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { failure, type ActionState } from "@/lib/action";
 import { requireOwner, type Duty, type Role } from "@/lib/session";
+import { minPassword, sharedAccess, sharedEmail } from "@/lib/shared-access";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const roles: Role[] = ["owner", "accountant"];
@@ -73,4 +74,27 @@ export async function updateUser(_: ActionState, data: FormData): Promise<Action
   }
   revalidatePath("/ajustes/usuarios");
   return { ok: true, message: "Alterações salvas." };
+}
+
+/** Creates the shared sign-in the first time and changes its password afterwards. Whoever is using it has to sign in again within an hour. */
+export async function setSharedPassword(_: ActionState, data: FormData): Promise<ActionState> {
+  await requireOwner();
+  const shared = sharedAccess.find((access) => access.key === data.get("access"));
+  const password = String(data.get("password"));
+  if (!shared) return { ok: false, message: "Escolha uma entrada da lista." };
+  if (password.length < minPassword(shared)) return { ok: false, message: `A senha precisa ter pelo menos ${minPassword(shared)} letras ou números.` };
+
+  const admin = createAdminClient();
+  let { error } = await admin.auth.admin.updateUserById(shared.user, { password });
+  if (error?.code === "user_not_found") {
+    ({ error } = await admin.auth.admin.createUser({ id: shared.user, email: sharedEmail(shared), password, email_confirm: true }));
+  }
+  if (error) return failure(error);
+  const { error: profileError } = await admin.from("profiles").upsert(
+    { user_id: shared.user, full_name: shared.name, role: shared.role, duty: shared.duty, store_id: shared.store },
+    { ignoreDuplicates: true },
+  );
+  if (profileError) return failure(profileError);
+  revalidatePath("/ajustes/usuarios");
+  return { ok: true, message: `Senha de ${shared.name} salva.` };
 }

@@ -28,7 +28,7 @@ npm run db:reset            # creates the tables and made-up data
 npm run dev
 ```
 
-Sign in at http://localhost:3000 with `dono@`, `vendedor@`, `caixa@`, `matriz@` (sells and receives), `filial@` or
+Sign in at http://localhost:3000 as Administrador, or as Vendedor or Caixa of Matriz. By e-mail there are also `dono@`, `vendedor@`, `caixa@`, `matriz@` (sells and receives), `filial@` or
 `contador@exemplo.test`. The password is `dakohub-local`. These users exist only on your computer.
 
 ## Checks

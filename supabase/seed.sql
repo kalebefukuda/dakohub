@@ -11,7 +11,11 @@ from (values
   ('00000000-0000-0000-0000-00000000000c', 'filial@exemplo.test'),
   ('00000000-0000-0000-0000-00000000000d', 'contador@exemplo.test'),
   ('00000000-0000-0000-0000-00000000000e', 'vendedor@exemplo.test'),
-  ('00000000-0000-0000-0000-00000000000f', 'caixa@exemplo.test')
+  ('00000000-0000-0000-0000-00000000000f', 'caixa@exemplo.test'),
+  -- The shared sign-ins of src/lib/shared-access.ts
+  ('5a1e0000-0000-4000-8000-000000000001', 'administrador@dakohub.invalid'),
+  ('5a1e0000-0000-4000-8000-000000000002', 'vendedor-1@dakohub.invalid'),
+  ('5a1e0000-0000-4000-8000-000000000003', 'caixa-1@dakohub.invalid')
 ) as u (id, email);
 
 insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -24,7 +28,10 @@ insert into public.profiles (user_id, full_name, role, store_id) values
   ('00000000-0000-0000-0000-00000000000d', 'Contador Exemplo', 'accountant', null);
 insert into public.profiles (user_id, full_name, role, store_id, duty) values
   ('00000000-0000-0000-0000-00000000000e', 'Vendedor Matriz', 'employee', 1, 'seller'),
-  ('00000000-0000-0000-0000-00000000000f', 'Caixa Matriz', 'employee', 1, 'cashier');
+  ('00000000-0000-0000-0000-00000000000f', 'Caixa Matriz', 'employee', 1, 'cashier'),
+  ('5a1e0000-0000-4000-8000-000000000001', 'Administrador', 'owner', null, 'both'),
+  ('5a1e0000-0000-4000-8000-000000000002', 'Vendedor Matriz', 'employee', 1, 'seller'),
+  ('5a1e0000-0000-4000-8000-000000000003', 'Caixa Matriz', 'employee', 1, 'cashier');
 
 insert into public.parts (code, name, group_name, manufacturer_code, unit, price, notes) values
   ('00101', 'COPO LIQUIDIFICADOR EXEMPLO 2L CRISTAL', 'LIQUIDIFICADOR', 'EX-200.10', 'UN', 48.00, 'Modelos EX200 e EX210'),

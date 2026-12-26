@@ -79,7 +79,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
         <Field label="O que precisa ser feito">
           <textarea className="field min-h-24 py-3" value={quote.diagnosis} onChange={(e) => change({ diagnosis: e.target.value })} />
         </Field>
-        <Field label="Técnico" hint={technicians.length ? undefined : "O dono coloca os nomes em Ajustes."}>
+        <Field label="Técnico" hint={technicians.length ? undefined : "O administrador coloca os nomes em Ajustes."}>
           <select className="field" value={quote.technician} onChange={(e) => change({ technician: e.target.value })}>
             <option value="">Não informado</option>
             {technicians.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

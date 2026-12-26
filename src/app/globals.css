@@ -150,6 +150,12 @@
   from { opacity: 0; transform: translateY(8px); }
 }
 
+/* A light running along a thread on the sign-in screen. */
+@keyframes thread {
+  from { stroke-dashoffset: 8; }
+  60%, to { stroke-dashoffset: -101; }
+}
+
 @utility rise {
   animation: rise 180ms ease-out;
 }

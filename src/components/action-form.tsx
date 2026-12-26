@@ -8,6 +8,8 @@ import { toast } from "./toaster";
 type Props = {
   action: (previous: ActionState, data: FormData) => Promise<ActionState>;
   submit: string;
+  /** On the button while it works. */
+  waiting?: string;
   children?: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
@@ -20,7 +22,7 @@ type Props = {
 };
 
 /** Form that keeps what was typed when something goes wrong, and always says what happened. In a dialog, it closes when it works. */
-export function ActionForm({ action, submit, children, className = "grid gap-5", resetOnSuccess, quiet, danger, block }: Props) {
+export function ActionForm({ action, submit, waiting = "Salvando…", children, className = "grid gap-5", resetOnSuccess, quiet, danger, block }: Props) {
   const close = useCloseDialog();
   const [state, dispatch] = useActionState(async (previous: ActionState, data: FormData) => {
     const result = await action(previous, data);
@@ -39,7 +41,7 @@ export function ActionForm({ action, submit, children, className = "grid gap-5",
 
   const button = (
     <button type="submit" className={`btn ${danger ? "btn-danger" : quiet ? "btn-quiet" : "btn-primary"} ${block ? "w-full" : ""}`} disabled={pending}>
-      {pending ? "Salvando…" : submit}
+      {pending ? waiting : submit}
     </button>
   );
   return (

@@ -39,7 +39,7 @@ export default async function SettingsPage() {
         <Panel title="Descontos">
           <PanelBody>
             <ActionForm action={setDiscounts} submit="Salvar descontos">
-              <Field label="Desconto máximo sem o dono (%)" hint="Use 0 para o funcionário não dar desconto. O dono não tem limite.">
+              <Field label="Desconto máximo do funcionário (%)" hint="Use 0 para o funcionário não dar desconto. O administrador não tem limite.">
                 <input className="field max-w-32" name="limit" inputMode="decimal" defaultValue={String(settings.employee_discount_limit).replace(".", ",")} required />
               </Field>
               <Field label="Desconto para técnico (%)" hint="Entra sozinho quando o vendedor marca que o cliente é técnico.">

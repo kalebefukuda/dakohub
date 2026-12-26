@@ -62,7 +62,7 @@ export function PartForm({ part, groups, suggested }: { part?: PartFormValues; g
           </Field>
         </div>
         <div className="md:col-span-3">
-          <Field label="Custo (R$)" hint="Só o dono vê.">
+          <Field label="Custo (R$)" hint="Só o administrador vê.">
             <input className="field" name="cost" inputMode="decimal" defaultValue={decimal(part?.cost)} />
           </Field>
         </div>

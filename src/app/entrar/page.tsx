@@ -1,35 +1,32 @@
 import type { Metadata } from "next";
-import { ActionForm } from "@/components/action-form";
+import { cookies } from "next/headers";
 import { ForgetCopy } from "@/components/forget-copy";
-import { Field } from "@/components/ui";
-import { signIn } from "./actions";
+import { LoginForm } from "@/components/login-form";
+import { LoginShowcase } from "@/components/login-showcase";
+import { Notice } from "@/components/ui";
+import { LOGIN_COOKIE, readLogin } from "@/lib/shared-access";
 
 export const metadata: Metadata = { title: "Entrar" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/entrar">) {
   const { motivo } = await searchParams;
+  const last = readLogin((await cookies()).get(LOGIN_COOKIE)?.value);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col justify-center px-4 py-12">
+    <div className="flex min-h-dvh md:p-4">
       <ForgetCopy />
-      <div className="card p-6 md:p-9">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
-      <img src="/logo.svg" alt="Dakopeças, o técnico da família" width={155} height={90} />
-      <h1 className="mb-6 mt-7 text-2xl font-semibold tracking-[-0.03em] leading-tight">Entrar no sistema</h1>
-      {motivo === "sem-acesso" && (
-        <p className="mb-6 rounded-[10px] bg-danger-soft px-4 py-3 text-danger">
-          Seu usuário está sem acesso. Peça para o dono liberar.
-        </p>
-      )}
-      <ActionForm action={signIn} submit="Entrar" block>
-        <Field label="E-mail">
-          <input className="field" name="email" type="email" autoComplete="username" required autoFocus />
-        </Field>
-        <Field label="Senha">
-          <input className="field" name="password" type="password" autoComplete="current-password" required />
-        </Field>
-      </ActionForm>
+      <div className="grid flex-1 bg-surface md:rounded-[28px] md:border md:border-line md:p-3 lg:grid-cols-2">
+        <div className="flex flex-col px-5 py-7 sm:px-10">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a vector needs no optimizing */}
+          <img src="/logo.svg" alt="Dakopeças, o técnico da família" width={131} height={76} />
+          <main className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-6">
+            <h1 className="mb-7 text-[28px] font-semibold leading-tight tracking-[-0.035em]">Entrar no sistema</h1>
+            {motivo === "sem-acesso" && <div className="mb-6"><Notice tone="danger">Este acesso está desligado. Peça para o administrador liberar.</Notice></div>}
+            <LoginForm last={last} />
+          </main>
+          <p className="mx-auto w-full max-w-[420px] text-sm text-muted">Esqueceu a senha? O administrador cria outra em Ajustes, Usuários.</p>
+        </div>
+        <LoginShowcase />
       </div>
-      <p className="mt-5 text-center text-sm text-muted">Esqueceu a senha? O dono da loja pode criar uma nova para você.</p>
-    </main>
+    </div>
   );
 }

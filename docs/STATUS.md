@@ -114,6 +114,15 @@ All migrations in `supabase/migrations` up to `20261223200000` are applied onlin
 
 Never edit a migration that is already online. The Supabase connector's `apply_migration` timed out every time it was tried.
 
+## Signing in
+
+- The sign-in screen asks for the job (Vendedor, Caixa or Administrador) and, for the first two, the store. Each has one password, shared by
+  whoever does that job. They are ordinary Supabase users with fixed ids and a made-up address: `src/lib/shared-access.ts`.
+- The administrator creates and changes those passwords in Ajustes → Usuários. Until then that sign-in does not open.
+  A changed password puts out whoever is using it within an hour.
+- Signing in with one's own e-mail still works, and is the only way in on a new database. The accountant uses it.
+- With a shared password the history says "Vendedor Matriz", not the person's name. For names, create a user per person.
+
 ## Selling offline
 
 - `public/sw.js` keeps `/sem-internet` on the device; `src/lib/offline.ts` keeps the parts copy and the unsent sales in `localStorage`.
@@ -157,7 +166,7 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 ## Confirmed decisions
 
 - The seller builds the order, the cashier only confirms the payment, and stock follows. The order appears by itself to the cashier.
-- Seller and cashier sign in separately. One person may also have both duties.
+- Seller, cashier and administrator sign in by choosing the job, each with one shared password. One person may also have both duties.
 - Price and quantity come from AC.
 - Technicians get 20% off. The percentages are set in Ajustes.
 - The cashier may cancel a paid sale. A reason is required.

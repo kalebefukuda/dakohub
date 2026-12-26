@@ -9,7 +9,7 @@ const options: [Access, string, string][] = [
   ["seller", "Vendedor", "Busca peças e monta os pedidos"],
   ["cashier", "Caixa", "Recebe os pedidos e cuida do livro caixa"],
   ["both", "Vendedor e caixa", "Faz os dois"],
-  ["owner", "Dono", "Vê e muda tudo nas duas lojas"],
+  ["owner", "Administrador", "Vê e muda tudo nas duas lojas"],
   ["accountant", "Contador", "Só consulta"],
 ];
 

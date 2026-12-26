@@ -35,10 +35,12 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 type ChoicesProps<T extends string> = {
   label: string; name: string; options: { value: T; label: string; hint?: string; icon?: ReactNode }[];
   value?: T; defaultValue?: T; onChange?: (value: T) => void; columns?: string;
+  /** The icon over the words, for three in a narrow space. */
+  stacked?: boolean;
 };
 
 /** A few options, all in sight, instead of a list that has to be opened. */
-export function Choices<T extends string>({ label, name, options, value, defaultValue, onChange, columns = "grid-cols-2" }: ChoicesProps<T>) {
+export function Choices<T extends string>({ label, name, options, value, defaultValue, onChange, columns = "grid-cols-2", stacked }: ChoicesProps<T>) {
   return (
     <fieldset>
       <legend className="mb-1.5 text-sm font-medium">{label}</legend>
@@ -46,7 +48,7 @@ export function Choices<T extends string>({ label, name, options, value, default
         {options.map((option) => (
           <label
             key={option.value}
-            className="relative flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[10px] border border-[#d3d4e0] px-3 py-2 text-sm font-medium transition-colors hover:border-[#a9abc0] has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            className={`relative flex cursor-pointer rounded-[10px] border border-[#d3d4e0] px-3 font-medium transition-colors hover:border-[#a9abc0] has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${stacked ? "min-h-20 flex-col items-center justify-center gap-1.5 py-3 text-center text-[13px] sm:text-sm" : "min-h-12 items-center gap-2.5 py-2 text-sm"}`}
           >
             <input
               type="radio" className="absolute inset-0 opacity-0" name={name} value={option.value}

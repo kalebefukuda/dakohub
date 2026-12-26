@@ -14,7 +14,7 @@ export const STORE_COOKIE = "loja";
 
 const dutyLabels: Record<Duty, string> = { both: "Vendedor e caixa", seller: "Vendedor", cashier: "Caixa" };
 export const accessLabel = ({ role, duty }: Access) =>
-  role === "owner" ? "Dono" : role === "accountant" ? "Contador" : dutyLabels[duty];
+  role === "owner" ? "Administrador" : role === "accountant" ? "Contador" : dutyLabels[duty];
 
 /** The database checks this again. Here it only decides what to show. */
 const allowed = ({ role, duty }: Access, needed: Duty) =>
