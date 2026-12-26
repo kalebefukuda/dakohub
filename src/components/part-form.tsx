@@ -1,5 +1,6 @@
 import { savePart } from "@/app/(app)/pecas/actions";
 import { ActionForm } from "./action-form";
+import { PhotoField } from "./part-photo";
 import { Field } from "./ui";
 
 export type PartFormValues = {
@@ -70,6 +71,12 @@ export function PartForm({ part, groups, suggested }: { part?: PartFormValues; g
             <textarea className="field min-h-24 py-3" name="notes" defaultValue={part?.notes ?? ""} />
           </Field>
         </div>
+        {!part && (
+          <div className="grid content-start gap-1.5 md:col-span-3">
+            <span className="text-sm font-medium">Foto</span>
+            <PhotoField photo={null} name="peça nova" />
+          </div>
+        )}
         {part && (
           <label className="flex min-h-11 items-center gap-3 md:col-span-6">
             <input type="checkbox" name="active" defaultChecked={part.active} className="size-5 accent-accent" />

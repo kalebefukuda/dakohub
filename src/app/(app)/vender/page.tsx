@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ComponentProps } from "react";
-import { X } from "lucide-react";
 import { ActionForm } from "@/components/action-form";
 import { Dialog } from "@/components/dialog";
 import { OrderBuilder, type CartLine } from "@/components/order-builder";
 import { QueueWatcher } from "@/components/queue-watcher";
 import { SentOrders } from "@/components/sent-orders";
-import { PageHeader } from "@/components/ui";
-import { recentParts } from "@/lib/parts";
+import { findParts, startSearch, VIEW_COOKIE } from "@/lib/catalog";
+import { loadGroups } from "@/lib/groups";
 import { dayRange, formatDocument, percentOf, today } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { cancelOrder } from "../caixa/actions";
@@ -16,8 +16,7 @@ import { cancelOrder } from "../caixa/actions";
 export const metadata: Metadata = { title: "Vender" };
 
 export default async function SellPage({ searchParams }: PageProps<"/vender">) {
-  const session = await getSession();
-  const { supabase, profile, stores, store, canSell, canReceive } = session;
+  const { supabase, profile, stores, store, canSell, canReceive } = await getSession();
   if (!canSell) redirect(profile.role === "accountant" ? "/pecas" : "/caixa");
   const { pedido } = await searchParams;
 
@@ -57,7 +56,8 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
       customerDocument: order.customer_document ? formatDocument(order.customer_document) : "",
     };
   }
-  const [{ data: sent, error: sentError }, recent] = await Promise.all([
+  const current = stores.find((s) => s.id === editing?.store) ?? store;
+  const [{ data: sent, error: sentError }, first, groups, saved] = await Promise.all([
     supabase
       .from("orders")
       .select("id, number, status, total, customer_name, created_at, order_items(name)")
@@ -65,34 +65,33 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
       .or(`status.eq.open,created_at.gte.${dayRange(today()).from}`)
       .order("created_at", { ascending: false })
       .limit(30),
-    recentParts(session),
+    findParts(supabase, current.id, startSearch),
+    loadGroups(supabase),
+    cookies(),
   ]);
   if (sentError) throw sentError;
+  if (!first) throw new Error("The parts did not load.");
   const waiting = sent.filter((o) => o.status === "open").reverse();
-  const current = stores.find((s) => s.id === editing?.store) ?? store;
 
   return (
     <>
-      <PageHeader
-        title={editing ? `Alterar pedido ${editing.number}` : "Nova venda"} back={editing && (canReceive ? "/caixa" : "/vender")}
-        action={editing && (
-          <Dialog trigger="Cancelar pedido" title={`Cancelar o pedido ${editing.number}?`} icon={<X size={19} aria-hidden />}>
-            <ActionForm action={cancelOrder} submit="Sim, cancelar" danger>
-              <input type="hidden" name="order" value={editing.id} />
-              <p>O estoque não muda, porque o pedido ainda não foi pago.</p>
-            </ActionForm>
-          </Dialog>
-        )}
-      >
-        Escolha as peças e mande para o caixa. O caixa recebe o pagamento.
-      </PageHeader>
-      <OrderBuilder key={editing?.id ?? `new-${current.id}`} store={current} stores={stores} recent={recent} after={canReceive ? "/caixa" : "/vender"} technicianDiscount={settings.technician_discount} editing={editing} />
-      {!editing && (
-        <>
-          <QueueWatcher store={store.id} version={waiting.map((o) => `${o.id}:${o.total}`).join()} />
-          <SentOrders orders={sent} />
-        </>
-      )}
+      <h1 className="sr-only">{editing ? `Alterar pedido ${editing.number}` : "Nova venda"}</h1>
+      <OrderBuilder
+        key={editing?.id ?? `new-${current.id}`} store={current} stores={stores} after={canReceive ? "/caixa" : "/vender"}
+        technicianDiscount={settings.technician_discount} editing={editing}
+        counter={{
+          catalog: { first, groups, startsAs: saved.get(VIEW_COOKIE)?.value === "photos" ? "photos" : "list" },
+          action: editing ? (
+            <Dialog trigger="Cancelar pedido" title={`Cancelar o pedido ${editing.number}?`} className="btn btn-quiet btn-small">
+              <ActionForm action={cancelOrder} submit="Sim, cancelar" danger>
+                <input type="hidden" name="order" value={editing.id} />
+                <p>O estoque não muda, porque o pedido ainda não foi pago.</p>
+              </ActionForm>
+            </Dialog>
+          ) : <SentOrders orders={sent} />,
+        }}
+      />
+      {!editing && <QueueWatcher store={store.id} version={waiting.map((o) => `${o.id}:${o.total}`).join()} />}
     </>
   );
 }

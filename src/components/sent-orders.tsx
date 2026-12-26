@@ -1,5 +1,7 @@
+import { ReceiptText } from "lucide-react";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
+import { Dialog } from "./dialog";
 import { Badge, Cell, Panel, Row, RowLink, Sub, Table, type Tone } from "./ui";
 
 type Status = Database["public"]["Enums"]["order_status"];
@@ -17,9 +19,14 @@ const labels: Record<Status, [string, Tone]> = {
 /** What the seller sent today, so nobody has to ask the cashier. */
 export function SentOrders({ orders }: { orders: Order[] }) {
   if (orders.length === 0) return null;
+  const waiting = orders.filter((order) => order.status === "open").length;
   return (
-    <Panel title="Pedidos de hoje" className="mt-6">
-      <Table columns={[{ label: "Pedido" }, { label: "Hora", width: "w-36", wide: true }, { label: "Situação", width: "w-44", wide: true }, { label: "Total", width: "w-28", right: true }]}>
+    <Dialog
+      wide title="Pedidos de hoje" hint="Toque em um pedido que ainda não foi pago para alterar." icon={<ReceiptText size={19} aria-hidden />} className="btn btn-quiet btn-small"
+      trigger={<>Pedidos de hoje <span className={`rounded-full px-2 text-xs leading-5 tabular-nums ${waiting ? "bg-warning-soft text-warning" : "bg-[#eeeff4]"}`}>{waiting ? `${waiting} esperando` : orders.length}</span></>}
+    >
+      <Panel>
+      <Table columns={[{ label: "Pedido" }, { label: "Situação", width: "w-44", wide: true }, { label: "Total", width: "w-28", right: true }]}>
         {orders.map((order) => {
           const [label, tone] = labels[order.status];
           return (
@@ -28,16 +35,17 @@ export function SentOrders({ orders }: { orders: Order[] }) {
                 <RowLink href={order.status === "open" ? `/vender?pedido=${order.id}` : `/vendas/${order.id}`}>
                   Pedido {order.number}{order.customer_name && ` · ${order.customer_name}`}
                 </RowLink>
-                <Sub>{order.order_items.map((i) => i.name).join(", ")}</Sub>
+                <Sub>{formatDateTime(order.created_at)}</Sub>
+                <Sub><span className="line-clamp-2">{order.order_items.map((i) => i.name).join(", ")}</span></Sub>
                 <Sub phone><Badge tone={tone}>{label}</Badge></Sub>
               </Cell>
-              <Cell wide muted>{formatDateTime(order.created_at)}</Cell>
               <Cell wide><Badge tone={tone}>{label}</Badge></Cell>
               <Cell right strong>{formatMoney(order.total)}</Cell>
             </Row>
           );
         })}
       </Table>
-    </Panel>
+      </Panel>
+    </Dialog>
   );
 }

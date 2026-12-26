@@ -97,6 +97,18 @@ export async function savePart(_: ActionState, data: FormData): Promise<ActionSt
     p_active: id ? data.get("active") === "on" : true,
   });
   if (error) return failure(error);
+  // The part is already saved. Without the photo it still works, and the photo can be sent again on its screen.
+  if (!id && text("photo")) await setPartPhoto(saved, text("photo"));
   revalidatePath("/", "layout");
   redirect(`/pecas/${saved}`);
+}
+
+/** Null when it worked. */
+export async function setPartPhoto(part: string, photo: string | null): Promise<ActionState> {
+  const { supabase } = await getSession();
+  // The generated types do not accept null, but the function does.
+  const { error } = await supabase.rpc("set_part_photo", { p_part: part, p_photo: photo as string });
+  if (error) return failure(error);
+  revalidatePath("/", "layout");
+  return null;
 }

@@ -1,14 +1,16 @@
 "use client";
 
-import { Minus, PackageSearch, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { ChevronLeft, Minus, PackageSearch, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { saveOrder } from "@/app/(app)/vender/actions";
 import { formatMoney, formatPrice, formatQuantity, hasPrice, parseNumber } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
 import { lineTotal, percentOf, sum } from "@/lib/sales";
 import type { Store } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
+import { PartCatalog } from "./part-catalog";
 import { toast } from "./toaster";
 import { Empty, Field, Panel } from "./ui";
 
@@ -29,19 +31,29 @@ export type OrderToSend = Parameters<typeof saveOrder>[0];
 type Search = (query: string, store: number) => Promise<PartRow[] | null>;
 /** Without internet, the search uses the copy on the device and the order goes straight to payment. */
 type Offline = { search: Search; receive: (order: OrderToSend, subtotal: number, total: number) => string };
-type Props = { store: Store; /** Shown before anyone searches. */ recent?: PartRow[]; offline?: Offline; stores: Store[]; technicianDiscount: number; /** Where to go after saving a change. */ after: string; editing?: Draft & { number: number; store: number } };
+type Props = {
+  store: Store; stores: Store[]; technicianDiscount: number; offline?: Offline;
+  /** The sales screen: every part in sight, over the whole screen. Without it, only a search. */
+  counter?: { catalog: Pick<ComponentProps<typeof PartCatalog>, "first" | "groups" | "startsAs">; /** Beside the title of the order. */ action?: ReactNode };
+  /** Where to go after saving a change. */
+  after: string; editing?: Draft & { number: number; store: number };
+};
 
 const draftKey = (store: number) => `pedido-${store}`;
 export const forgetDraft = (store: number) => localStorage.removeItem(draftKey(store));
 const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerName: "", customerDocument: "" });
 const unitPrice = (line: CartLine) => (hasPrice(line.price) ? line.price : parseNumber(line.typedPrice));
 
-export function OrderBuilder({ store, stores, technicianDiscount, after, editing, offline, recent }: Props) {
+export function OrderBuilder({ store, stores, technicianDiscount, after, editing, offline, counter }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(editing ?? null);
   const [message, setMessage] = useState("");
   const [noConnection, setNoConnection] = useState(false);
   const [pending, startTransition] = useTransition();
+  /** On a phone only one of the two fits. */
+  const [showOrder, setShowOrder] = useState(Boolean(editing));
+  const [sent, setSent] = useState(0);
+  const last = useRef<HTMLLIElement>(null);
   const storageKey = draftKey(store.id);
 
   // A half-built order survives a page change or a closed tab.
@@ -60,15 +72,14 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     else localStorage.removeItem(storageKey);
   }, [draft, editing, storageKey]);
 
-  if (!draft) return <div className="card h-80 animate-pulse" aria-label="Carregando" />;
-
-  const change = (values: Partial<Draft>) => setDraft({ ...draft, ...values });
+  const change = (values: Partial<Draft>) => setDraft({ ...draft!, ...values });
   const changeLine = (part: string, values: Partial<CartLine>) =>
-    change({ lines: draft.lines.map((line) => (line.part === part ? { ...line, ...values } : line)) });
+    change({ lines: draft!.lines.map((line) => (line.part === part ? { ...line, ...values } : line)) });
 
   function add(part: PartRow) {
+    if (!draft) return;
     setMessage("");
-    const existing = draft!.lines.find((line) => line.part === part.id);
+    const existing = draft.lines.find((line) => line.part === part.id);
     if (existing) {
       changeLine(part.id, { quantity: formatQuantity((parseNumber(existing.quantity) ?? 0) + 1) });
       return;
@@ -77,18 +88,19 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     const elsewhere = stores.find((s) => s.id !== store.id && (part.stock[s.id]?.quantity ?? 0) > 0);
     change({
       lines: [
-        ...draft!.lines,
+        ...draft.lines,
         {
           part: part.id, code: part.code, name: part.name, unit: part.unit, price: part.price,
           typedPrice: "", quantity: "1", source: here <= 0 && elsewhere ? elsewhere.id : store.id,
         },
       ],
     });
+    requestAnimationFrame(() => last.current?.scrollIntoView({ block: "nearest" }));
   }
 
-  const subtotal = sum(draft.lines.map((line) => lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0)));
-  const automatic = draft.technician ? percentOf(subtotal, technicianDiscount) : 0;
-  const discount = draft.discount.trim() ? parseNumber(draft.discount) : automatic;
+  const subtotal = sum((draft?.lines ?? []).map((line) => lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0)));
+  const automatic = draft?.technician ? percentOf(subtotal, technicianDiscount) : 0;
+  const discount = draft?.discount.trim() ? parseNumber(draft.discount) : automatic;
   const total = sum([subtotal, -(discount ?? 0)]);
 
   function send() {
@@ -114,6 +126,8 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
         if (editing) return router.push(after);
         toast(`Pedido ${result.number} enviado para o caixa.`);
         setDraft(newDraft());
+        setSent(sent + 1);
+        setShowOrder(false);
       } catch {
         setMessage("Sem conexão. O pedido continua guardado aqui. Tente de novo ou abra a venda sem internet.");
         setNoConnection(true);
@@ -121,110 +135,128 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     });
   }
 
-  return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
-      {/* A new order starts with an empty search. */}
-      <PartPicker key={draft.id} store={store} stores={stores} search={offline?.search} recent={recent} onPick={add} />
-
-      {/* On a phone the order is under the list, so this says it is there. */}
-      {draft.lines.length > 0 && (
-        <a href="#pedido" className="btn btn-quiet sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-[5] justify-between shadow-lg lg:hidden">
-          <span>Ver pedido ({draft.lines.length})</span><span className="tabular-nums">{formatMoney(total)}</span>
-        </a>
-      )}
-
-      <section id="pedido" className="card scroll-mt-20 overflow-hidden lg:sticky lg:top-[88px]" aria-label="Pedido">
-        <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 md:px-5">
-          <h2 className="section-title">Pedido</h2>
-          {draft.lines.length > 0 && <span className="text-sm text-muted">{draft.lines.length === 1 ? "1 peça" : `${draft.lines.length} peças`}</span>}
-        </div>
-        {draft.lines.length === 0 ? (
-          <Empty icon={<ShoppingCart size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma peça ainda">Toque em uma peça da lista para colocar aqui.</Empty>
-        ) : (
-          <>
-            <ul className="divide-y divide-line lg:max-h-[calc(100dvh-520px)] lg:min-h-32 lg:overflow-y-auto">
-              {draft.lines.map((line) => (
-                <li key={line.part} className="px-4 py-3.5 md:px-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">
-                      {line.name} <span className="block text-[13px] font-normal text-muted">{line.code}{hasPrice(line.price) && ` · ${formatMoney(line.price)} por ${line.unit}`}</span>
-                    </p>
-                    <button
-                      aria-label={`Tirar ${line.name}`}
-                      className="-mr-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
-                      onClick={() => change({ lines: draft.lines.filter((l) => l.part !== line.part) })}
+  const items = draft?.lines.length ?? 0;
+  const order = (
+    <section
+      aria-label="Pedido"
+      className={`${showOrder ? "" : "max-lg:hidden"} ${counter
+        ? "flex flex-col bg-surface lg:min-h-0 lg:w-[360px] lg:shrink-0 lg:border-l lg:border-line xl:w-[392px]"
+        : "card overflow-hidden lg:sticky lg:top-[88px]"}`}
+    >
+      <div className="flex min-h-[60px] shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 md:px-5">
+        <h2 className="section-title">{editing ? `Pedido ${editing.number}` : "Pedido"}{items > 0 && <span className="ml-2 text-sm font-normal text-muted">{items === 1 ? "1 peça" : `${items} peças`}</span>}</h2>
+        {counter?.action}
+      </div>
+      {!draft || items === 0 ? (
+        <Empty icon={<ShoppingCart size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma peça ainda">Toque em uma peça da lista para colocar aqui.</Empty>
+      ) : (
+        <>
+          <ul className={`divide-y divide-line lg:overflow-y-auto ${counter ? "lg:min-h-0 lg:flex-1" : "lg:max-h-[calc(100dvh-520px)] lg:min-h-32"}`}>
+            {draft.lines.map((line) => (
+              <li key={line.part} className="px-4 py-3 md:px-5">
+                <div className="flex items-start justify-between gap-4">
+                  <p className="min-w-0 text-sm font-medium leading-snug [overflow-wrap:anywhere]">
+                    {line.name} <span className="block text-[13px] font-normal text-muted">{line.code}{hasPrice(line.price) && ` · ${formatMoney(line.price)} por ${line.unit}`}</span>
+                  </p>
+                  <p className="font-semibold tabular-nums">{formatMoney(lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0))}</p>
+                </div>
+                {!hasPrice(line.price) && (
+                  <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+                    Preço (R$)
+                    <input
+                      className="field w-28 text-ink" inputMode="decimal" value={line.typedPrice}
+                      onChange={(e) => changeLine(line.part, { typedPrice: e.target.value })}
+                    />
+                  </label>
+                )}
+                <div className="mt-2 flex items-center gap-2 sm:gap-3">
+                  <Quantity name={line.name} unit={line.unit} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
+                  <label className="flex items-center gap-1 whitespace-nowrap text-[13px] text-muted">
+                    <span className="sr-only">Loja de onde a peça</span> sai de
+                    <select
+                      className="h-9 rounded-lg bg-transparent font-medium text-ink hover:bg-subtle" value={line.source}
+                      onChange={(e) => changeLine(line.part, { source: Number(e.target.value) })}
                     >
-                      <Trash2 size={17} strokeWidth={1.8} aria-hidden />
-                    </button>
-                  </div>
-                  {!hasPrice(line.price) && (
-                    <label className="mt-2 flex items-center gap-2 text-sm text-muted">
-                      Preço (R$)
-                      <input
-                        className="field w-28 text-ink" inputMode="decimal" value={line.typedPrice}
-                        onChange={(e) => changeLine(line.part, { typedPrice: e.target.value })}
-                      />
-                    </label>
-                  )}
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-3">
-                    <Quantity name={line.name} unit={line.unit} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
-                    <label className="flex items-center gap-1 whitespace-nowrap text-[13px] text-muted">
-                      <span className="sr-only">Loja de onde a peça</span> sai de
-                      <select
-                        className="h-9 rounded-lg bg-transparent font-medium text-ink hover:bg-subtle" value={line.source}
-                        onChange={(e) => changeLine(line.part, { source: Number(e.target.value) })}
-                      >
-                        {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                      </select>
-                    </label>
-                    <p className="ml-auto font-semibold tabular-nums">
-                      {formatMoney(lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0))}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="grid gap-3 border-t border-line px-4 py-4 md:px-5">
-              <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm font-medium">
+                      {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </label>
+                  <button
+                    type="button" aria-label={`Tirar ${line.name}`}
+                    className="-mr-2 ml-auto grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger"
+                    onClick={() => change({ lines: draft.lines.filter((l) => l.part !== line.part) })}
+                  >
+                    <Trash2 size={17} strokeWidth={1.8} aria-hidden />
+                  </button>
+                </div>
+              </li>
+            ))}
+            {/* The last part added is always in sight. */}
+            <li ref={last} aria-hidden className="!border-0" />
+          </ul>
+          <div className="grid shrink-0 gap-1 border-t border-line px-4 py-3 md:px-5">
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium">
                 <input
                   type="checkbox" className="size-5 accent-accent" checked={draft.technician}
                   onChange={(e) => change({ technician: e.target.checked, discount: "" })}
                 />
-                Cliente é técnico ({formatQuantity(technicianDiscount)}% de desconto)
+                Técnico ({formatQuantity(technicianDiscount)}%)
               </label>
-              <label className="flex items-center justify-between gap-4 text-sm font-medium">
-                Desconto (R$)
+              <label className="flex items-center gap-2 text-sm font-medium">
+                Desconto R$
                 <input
-                  className="field w-32 text-right" inputMode="decimal" placeholder={automatic ? automatic.toFixed(2).replace(".", ",") : "0,00"}
+                  className="field w-24 text-right" inputMode="decimal" placeholder={automatic ? automatic.toFixed(2).replace(".", ",") : "0,00"}
                   value={draft.discount} onChange={(e) => change({ discount: e.target.value })}
                 />
               </label>
-              <details open={Boolean(draft.customerName || draft.customerDocument) || undefined}>
-                <summary className="flex min-h-10 items-center text-sm font-medium text-accent">Colocar nome ou CPF do cliente</summary>
-                <div className="mt-2 grid gap-4">
-                  <Field label="Nome">
-                    <input className="field" autoComplete="off" value={draft.customerName} onChange={(e) => change({ customerName: e.target.value })} />
-                  </Field>
-                  <Field label="CPF ou CNPJ no cupom">
-                    <input className="field" autoComplete="off" value={draft.customerDocument} onChange={(e) => change({ customerDocument: e.target.value })} />
-                  </Field>
-                </div>
-              </details>
             </div>
-            <div className="border-t border-line bg-subtle px-4 py-4 md:px-5">
-              <p className="mb-3 flex items-baseline justify-between">
-                <span className="text-muted">Total</span>
-                <span className="text-[28px] font-bold leading-none tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
-              </p>
-              <button className="btn btn-primary w-full md:min-h-12 md:text-[15px]" onClick={send} disabled={pending}>
-                {pending ? "Enviando…" : offline ? "Receber" : editing ? "Salvar pedido" : "Enviar para o caixa"}
-              </button>
-            </div>
-          </>
+            <details open={Boolean(draft.customerName || draft.customerDocument) || undefined}>
+              <summary className="flex min-h-10 items-center text-sm font-medium text-accent">Colocar nome ou CPF do cliente</summary>
+              <div className="mb-1 mt-1 grid grid-cols-2 gap-3">
+                <Field label="Nome">
+                  <input className="field" autoComplete="off" value={draft.customerName} onChange={(e) => change({ customerName: e.target.value })} />
+                </Field>
+                <Field label="CPF ou CNPJ">
+                  <input className="field" autoComplete="off" value={draft.customerDocument} onChange={(e) => change({ customerDocument: e.target.value })} />
+                </Field>
+              </div>
+            </details>
+          </div>
+          <div className="shrink-0 border-t border-line bg-subtle px-4 py-4 md:px-5">
+            <p className="mb-3 flex items-baseline justify-between">
+              <span className="text-muted">Total</span>
+              <span className="text-[28px] font-bold leading-none tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
+            </p>
+            <button className="btn btn-primary w-full md:min-h-12 md:text-[15px]" onClick={send} disabled={pending}>
+              {pending ? "Enviando…" : offline ? "Receber" : editing ? "Salvar pedido" : "Enviar para o caixa"}
+            </button>
+          </div>
+        </>
+      )}
+      {editing && <Link className="grid min-h-11 shrink-0 place-items-center border-t border-line text-sm font-medium text-muted hover:text-ink" href={after}>Voltar sem salvar</Link>}
+      {message && <p role="alert" className="border-t border-line px-4 py-3 text-sm font-medium text-danger md:px-5">{message}</p>}
+      {noConnection && !editing && <a className="btn btn-quiet m-4 mt-0" href="/sem-internet">Vender sem internet</a>}
+    </section>
+  );
+
+  return (
+    <div data-counter={counter ? "" : undefined} className={counter ? "flex min-w-0 flex-col lg:min-h-0 lg:flex-1 lg:flex-row" : "grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]"}>
+      {showOrder && <button type="button" className={`btn btn-quiet lg:hidden ${counter ? "m-4" : ""}`} onClick={() => setShowOrder(false)}><ChevronLeft size={18} aria-hidden /> Escolher mais peças</button>}
+      <div className={`${showOrder ? "max-lg:hidden" : ""} min-w-0 ${counter ? "flex flex-1 flex-col lg:min-h-0" : ""}`}>
+        {/* A new order starts with an empty search. */}
+        {counter
+          ? <PartCatalog key={sent} store={store} stores={stores} chosen={new Map(draft?.lines.map((l) => [l.part, l.quantity]))} onPick={add} {...counter.catalog} />
+          : <PartPicker key={sent} store={store} stores={stores} search={offline?.search} onPick={add} />}
+        {/* On a phone the order takes the place of the list. */}
+        {items > 0 && (
+          <div className={`sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-[5] lg:hidden md:bottom-0 ${counter ? "border-t border-line bg-surface p-3" : "mt-4"}`}>
+            <button type="button" className="btn btn-primary w-full justify-between" onClick={() => { setShowOrder(true); window.scrollTo(0, 0); }}>
+              <span>Ver pedido ({items})</span><span className="tabular-nums">{formatMoney(total)}</span>
+            </button>
+          </div>
         )}
-        {message && <p role="alert" className="border-t border-line px-4 py-3 text-sm font-medium text-danger md:px-5">{message}</p>}
-        {noConnection && !editing && <a className="btn btn-quiet m-4 mt-0" href="/sem-internet">Vender sem internet</a>}
-      </section>
+      </div>
+      {order}
     </div>
   );
 }
@@ -258,10 +290,10 @@ const searchOnline: Search = async (query, store) => {
 };
 
 type PickerProps = {
-  store: Store; stores: Store[]; search?: Search; /** Shown before anyone searches. */ recent?: PartRow[]; /** Without it, the list only answers prices. */ onPick?: (part: PartRow) => void;
+  store: Store; stores: Store[]; search?: Search; /** Without it, the list only answers prices. */ onPick?: (part: PartRow) => void;
 };
 
-export function PartPicker({ store, stores, search = searchOnline, recent = [], onPick }: PickerProps) {
+export function PartPicker({ store, stores, search = searchOnline, onPick }: PickerProps) {
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<PartRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -309,7 +341,7 @@ export function PartPicker({ store, stores, search = searchOnline, recent = [], 
   }
 
   const searching = text.length >= 2;
-  const shown = searching ? rows : recent;
+  const shown = searching ? rows : [];
 
   return (
     <Panel
@@ -326,7 +358,6 @@ export function PartPicker({ store, stores, search = searchOnline, recent = [], 
         </div>
       }
     >
-      {!searching && recent.length > 0 && <p className="border-b border-line bg-subtle px-4 py-2.5 text-[13px] font-medium text-muted md:px-5">Vendidas há pouco</p>}
       {!shown ? <p className="px-5 py-10 text-center text-muted">Buscando…</p> : shown.length === 0 ? (
         <Empty
           icon={<PackageSearch size={22} strokeWidth={1.8} aria-hidden />}

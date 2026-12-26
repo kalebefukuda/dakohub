@@ -4,7 +4,7 @@ For whoever picks the work up next, person or AI. It assumes you know nothing ab
 Update it in the same PR that changes the facts below.
 Rules for writing code are in [CLAUDE.md](../CLAUDE.md); how to run it is in the [README](../README.md).
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-26.
 
 ## What this is
 
@@ -31,6 +31,8 @@ Gray page with white blocks, and one accent (the brand blue). Tokens are in `src
 - Work with an order to it (purchase, repair) shows `Steps`, and always one clear next button.
 - A choice with few options is `Choices`, not a list to open. A finished action says so with `toast`; `ActionForm` already does it.
 - The owner's home lists what is waiting for a person, each line with a link. What is at zero does not show up.
+- Selling (`/vender`) is the exception: it goes from edge to edge (`data-counter`), opens full of parts, and only the lists scroll.
+  On a phone the list and the order take turns.
 - On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
 
 ## Plan
@@ -95,7 +97,7 @@ Accounting (holds steps 5 and 6):
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223200000` are applied online. For a new one:
+All migrations in `supabase/migrations` up to `20261223200000` are applied online; `20261226120000` is not yet. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
@@ -131,6 +133,13 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - Any employee of the store handles repairs; only the cashier duty receives. The accountant does not see them, because of the phones.
 - Parts come only from the repair's own store: transfer first if the other store has it. Repairs need internet.
 - The slips have no fiscal value. Step 5 has to decide how the parts used in a repair get their receipt.
+
+## Part photos
+
+- `parts.photo` names two files in the public bucket `part-photos`: `<photo>.jpg` (1000 px) and `<photo>.small.jpg` (320 px, for lists).
+  The device makes both before sending, so the free plan (1 GB) is enough. A new photo gets a new name.
+- Whoever has the address can open a photo, so nobody should photograph people or papers.
+- Offline there are no photos.
 
 ## Purchases and bills
 
@@ -169,6 +178,9 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - Only the owner enters purchases and pays bills. The cost of a part is the last one paid.
 - Bills due within 7 days show as a warning on the owner's first screen.
 - An offline sale is sent when the internet returns and needs the store's cash open.
+
+- Any employee may add, change or erase the photo of a part. The accountant only sees it.
+- The sales screen starts with what sold most in the last 90 days in that store, then what is in stock.
 
 ## Asked, no answer yet
 

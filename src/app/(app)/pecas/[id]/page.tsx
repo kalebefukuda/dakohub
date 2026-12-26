@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MovementList } from "@/components/movement-list";
+import { PartPhoto, PhotoField } from "@/components/part-photo";
 import { StockActions } from "@/components/stock-actions";
 import { Badge, Empty, Facts, PageHeader, Panel, PanelBody } from "@/components/ui";
 import { formatDateTime, formatMoney, formatPrice, formatQuantity, hasPrice } from "@/lib/format";
@@ -94,7 +95,12 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
       )}
 
       <div className="grid items-start gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <Panel title="Dados da peça"><Facts items={[...details, ["NCM (para a nota)", ncm]]} /></Panel>
+        <div className="grid gap-5">
+          {profile.role !== "accountant" ? (
+            <Panel title="Foto"><PanelBody className="max-w-md"><PhotoField photo={part.photo} name={part.name} part={part.id} /></PanelBody></Panel>
+          ) : part.photo && <Panel title="Foto"><PanelBody className="max-w-md"><PartPhoto photo={part.photo} name={part.name} /></PanelBody></Panel>}
+          <Panel title="Dados da peça"><Facts items={[...details, ["NCM (para a nota)", ncm]]} /></Panel>
+        </div>
         <Panel title="Histórico do estoque">
           {movements?.length ? (
             <MovementList movements={movements} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />

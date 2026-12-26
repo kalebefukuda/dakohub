@@ -70,7 +70,7 @@ export function searchCopy(parts: RawPart[], query: string, limit = 20): PartRow
     .sort(([a], [b]) => a - b)
     .slice(0, limit)
     .map(([, [id, code, name, manufacturer_code, unit, price, , stock]]) => ({
-      id, code, name, manufacturer_code, unit, price, group_name: null, active: true, total: found.length,
+      id, code, name, manufacturer_code, unit, price, group_name: null, active: true, photo: null, notes: null, total: found.length,
       stock: Object.fromEntries(Object.entries(stock).map(([store, quantity]) => [store, { quantity, minimum: 0, counted_at: null }])),
     }));
 }

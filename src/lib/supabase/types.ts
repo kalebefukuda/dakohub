@@ -259,14 +259,14 @@ isOneToOne: true
                   ]
                 },"parts": {
                   Row: {
-                    "active": boolean,"barcode": string | null,"code": string,"created_at": string,"edited_at": string | null,"group_name": string | null,"id": string,"manufacturer_code": string | null,"name": string,"notes": string | null,"price": number | null,"search_text": string,"unit": string
+                    "active": boolean,"barcode": string | null,"code": string,"created_at": string,"edited_at": string | null,"group_name": string | null,"id": string,"manufacturer_code": string | null,"name": string,"notes": string | null,"photo": string | null,"price": number | null,"search_text": string,"unit": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"barcode"?: string | null,"code": string,"created_at"?: string,"edited_at"?: string | null,"group_name"?: string | null,"id"?: string,"manufacturer_code"?: string | null,"name": string,"notes"?: string | null,"price"?: number | null,"search_text"?: never,"unit"?: string
+                    "active"?: boolean,"barcode"?: string | null,"code": string,"created_at"?: string,"edited_at"?: string | null,"group_name"?: string | null,"id"?: string,"manufacturer_code"?: string | null,"name": string,"notes"?: string | null,"photo"?: string | null,"price"?: number | null,"search_text"?: never,"unit"?: string
                   }
                   Update: {
-                    "active"?: boolean,"barcode"?: string | null,"code"?: string,"created_at"?: string,"edited_at"?: string | null,"group_name"?: string | null,"id"?: string,"manufacturer_code"?: string | null,"name"?: string,"notes"?: string | null,"price"?: number | null,"search_text"?: never,"unit"?: string
+                    "active"?: boolean,"barcode"?: string | null,"code"?: string,"created_at"?: string,"edited_at"?: string | null,"group_name"?: string | null,"id"?: string,"manufacturer_code"?: string | null,"name"?: string,"notes"?: string | null,"photo"?: string | null,"price"?: number | null,"search_text"?: never,"unit"?: string
                   }
                   Relationships: [
                     
@@ -629,8 +629,8 @@ isOneToOne: false
 { Args: { "p_diagnosis": string,"p_items": Json,"p_labor": number,"p_repair": string,"p_technician"?: number }; Returns: undefined
                            },
 "search_parts":
-{ Args: { "p_filter"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_store"?: number }; Returns: {
-              "active": boolean,"code": string,"group_name": string,"id": string,"manufacturer_code": string,"name": string,"price": number,"stock": Json,"total": number,"unit": string
+{ Args: { "p_filter"?: string,"p_group"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_sort"?: string,"p_store"?: number }; Returns: {
+              "active": boolean,"code": string,"group_name": string,"id": string,"manufacturer_code": string,"name": string,"notes": string,"photo": string,"price": number,"stock": Json,"total": number,"unit": string
             }[]
                            },
 "set_discounts":
@@ -641,6 +641,9 @@ isOneToOne: false
                            },
 "set_minimum":
 { Args: { "p_minimum": number,"p_part": string,"p_store": number }; Returns: undefined
+                           },
+"set_part_photo":
+{ Args: { "p_part": string,"p_photo": string }; Returns: undefined
                            },
 "set_repair_warranty":
 { Args: { "p_days"?: number }; Returns: undefined

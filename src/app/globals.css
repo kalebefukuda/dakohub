@@ -72,6 +72,16 @@
   font-size: 16px;
   transition: border-color 160ms ease-out;
   &:hover:not(:disabled) { border-color: #a9abc0; }
+  &:focus-visible { outline-offset: -1px; }
+  /* Its own arrow, because each system draws a different one. */
+  &:is(select) {
+    appearance: none;
+    padding-right: 34px;
+    text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c5e73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 11px center;
+    background-repeat: no-repeat;
+  }
   @media (width >= 48rem) { min-height: 40px; font-size: 14px; }
   &::placeholder { color: #73758a; }
   &:disabled { background: var(--color-subtle); color: var(--color-muted); }
@@ -146,6 +156,19 @@
 
 dialog::backdrop {
   background: rgb(23 24 43 / 0.45);
+}
+
+/* The sales screen goes from edge to edge, and on a computer its lists scroll inside it. */
+main:has(> [data-counter]) {
+  max-width: none;
+  padding: 0 0 calc(60px + env(safe-area-inset-bottom));
+  @media (width >= 48rem) { padding: 0; }
+  @media (width >= 64rem) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 4rem);
+  }
+  > [role="status"] { margin: 12px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
