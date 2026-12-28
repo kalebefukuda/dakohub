@@ -72,12 +72,12 @@ Kalebe:
 - On GitHub: make the repository private and change the default branch to `main`. Private repositories on a free Vercel plan
   should keep publishing; check the first deploy after the change.
 
-Accounting (holds steps 5 and 6):
+Accounting (holds steps 5 and 6). On 2026-12-28 Kalebe had sent the ones on card and PIX, certificate, regime and IBS/CBS, transfer and Infopoint exports:
 
 - NCM and taxes (CFOP, CST, tax substitution) of the parts that have none, and a review of the imported ones.
   The NCM part can be done in the Impostos screen or its spreadsheet.
 - Is the digital certificate A1 (file) or A3 (card or token)? When does it expire? One is said to serve both tax IDs.
-- Is the main activity code (CNAE) of both stores 4757-1/00? If so, the state rule on card and PIX below applies. How is it met today?
+- Is the main activity code (CNAE) of both stores 4757-1/00? If so, the state rule on card and PIX below applies. The card machines are separate from Infopoint today.
 - Does taking a part from the other store need a transfer invoice?
 - What does accounting take from Infopoint every month, and in which format? Does it depend on the SPED files?
 - Confirm the tax regime. The data from Infopoint uses codes 102 and 500, which only exist in Simples Nacional. What changes with IBS/CBS?
@@ -117,7 +117,7 @@ Looked up on 2026-12-28. Confirm with accounting before relying on it.
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223200000` are applied online; `20261223230000` and `20261226120000` are not yet. For a new one:
+All migrations in `supabase/migrations` up to `20261226120000` are applied online. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
