@@ -11,7 +11,7 @@ test("the menu folds the groups and hides what the person cannot use", () => {
   expect(labels(owner)).toEqual(["Início", "Vender", "Caixa", "Estoque", "Consertos", "Compras", "Financeiro", "Ajustes"]);
   expect(labels(seller)).toEqual(["Vender", "Estoque", "Consertos"]);
   expect(labels(cashier)).toEqual(["Caixa", "Estoque", "Consertos", "Livro caixa"]);
-  expect(labels(accountant)).toEqual(["Início", "Estoque", "Livro caixa"]);
+  expect(labels(accountant)).toEqual(["Início", "Estoque", "Financeiro"]);
 });
 
 test("a phone shows the most used first", () => {
@@ -22,7 +22,7 @@ test("the top bar shows the screens of the group, or only the current one", () =
   const shown = (path: string, access: Parameters<typeof screens>[1]) => screens(path, access).map((i) => i.label);
   expect(shown("/pecas", owner)).toEqual(["Peças", "Contagem", "Histórico"]);
   expect(shown("/pecas/abc/editar", owner)).toEqual(["Peças", "Contagem", "Histórico"]);
-  expect(shown("/livro-caixa", owner)).toEqual(["Contas a pagar", "Livro caixa"]);
+  expect(shown("/livro-caixa", owner)).toEqual(["Contas a pagar", "Livro caixa", "Impostos"]);
   expect(shown("/livro-caixa", cashier)).toEqual(["Livro caixa"]);
   expect(shown("/", owner)).toEqual(["Início"]);
   expect(shown("/vender", seller)).toEqual(["Vender"]);

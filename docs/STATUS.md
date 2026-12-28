@@ -4,7 +4,7 @@ For whoever picks the work up next, person or AI. It assumes you know nothing ab
 Update it in the same PR that changes the facts below.
 Rules for writing code are in [CLAUDE.md](../CLAUDE.md); how to run it is in the [README](../README.md).
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-28.
 
 ## What this is
 
@@ -18,7 +18,7 @@ Kalebe runs the project for the owner, who is family. Talk to Kalebe in simple B
 ## Live now
 
 https://dakohub.vercel.app runs steps 1 to 4 below, except the automatic arrival of invoices: parts, stock, count, import, orders, cashier, cash book,
-separate seller and cashier sign-ins, selling offline, repairs, purchases and accounts payable. The main store's parts are imported.
+separate seller and cashier sign-ins, selling offline, repairs, purchases, accounts payable and the tax review. The main store's parts are imported.
 Receipts are simulated and have no fiscal value. The store does not use the system for real yet.
 
 ## Look
@@ -75,12 +75,27 @@ Kalebe:
 Accounting (holds steps 5 and 6):
 
 - NCM and taxes (CFOP, CST, tax substitution) of the parts that have none, and a review of the imported ones.
+  The NCM part can be done in the Impostos screen or its spreadsheet.
 - Is the digital certificate A1 (file) or A3 (card or token)? When does it expire? One is said to serve both tax IDs.
-- What is the state rule for linking card and PIX payments to the receipt?
+- Is the main activity code (CNAE) of both stores 4757-1/00? If so, the state rule on card and PIX below applies. How is it met today?
 - Does taking a part from the other store need a transfer invoice?
 - What does accounting take from Infopoint every month, and in which format? Does it depend on the SPED files?
-- Tax regime, and what changes with IBS/CBS.
+- Confirm the tax regime. The data from Infopoint uses codes 102 and 500, which only exist in Simples Nacional. What changes with IBS/CBS?
 - Some receipts today seem to join several paper sales. Is that so, and what should happen? DakoHub makes one per sale.
+
+## Real invoices: what is known
+
+Looked up on 2026-12-28. Confirm with accounting before relying on it.
+
+- The shortest way to the right tax data is the XML of receipts Infopoint already issues: they show the regime, CFOP, ICMS, PIS/COFINS and payment
+  fields in use today. Ask for one recent month of both stores. They hold store data, so they never enter this repository.
+- Card and PIX: Portaria SEFAZ-MT 262/2023 requires the payment to be linked to the NFC-e by the issuing program, and Annex III
+  (Portaria 43/2025) lists CNAE 4757-1/00 since 2025-05-01. So steps 5 and 6 go live together; only cash could come first.
+- IBS/CBS: secondary sources say Simples Nacional has to fill it from 2027-03-01 (Ato Conjunto RFB/CGIBS 27/2026). Not read in the official text.
+- Each store needs its state registration, the NFC-e credential and its security code (CSC), and an A1 certificate. Infopoint already issues, so they
+  should exist. DakoHub should use its own series, so the numbers never clash with Infopoint while both are in use.
+- Focus NFe, as a price reference: R$ 119.90 a month for up to 3 tax IDs with 100 documents each, R$ 0.11 per extra one, 30 days free. Only accepts A1.
+  Nothing was signed up for. A receipt can be cancelled within 30 minutes.
 
 ## Old systems: parts
 
@@ -102,7 +117,7 @@ Accounting (holds steps 5 and 6):
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261223200000` are applied online; `20261226120000` is not yet. For a new one:
+All migrations in `supabase/migrations` up to `20261223200000` are applied online; `20261223230000` and `20261226120000` are not yet. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
@@ -167,6 +182,15 @@ Never edit a migration that is already online. The Supabase connector's `apply_m
 - A bill paid from the drawer is an expense in the cash book. One paid by the bank is not in the cash book.
 - When invoices start arriving by themselves, they only have to call `save_purchase` and wait as drafts.
 - Not done: a screen to rename suppliers, bills that repeat every month.
+
+## Tax review
+
+- The Impostos screen is for the owner and the accountant. It sets or confirms the NCM of many parts at once, never suggests one.
+- What the accountant saves is `reviewed`. What the owner saves is `unreviewed`, unless the owner says accounting confirmed it.
+- The spreadsheet has every active part still waiting. What comes back filled in counts as confirmed by accounting.
+  A line only enters if both code and name match, because Excel drops the zeros of the code.
+- A new import never overwrites an NCM a person saved here.
+- `reviewed` is about the NCM only. ICMS, CFOP and CST still need accounting before step 5.
 
 ## Confirmed decisions
 
