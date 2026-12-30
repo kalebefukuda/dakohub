@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowDownUp, Boxes, Factory, Hash, Package, PackageSearch, Plus, Search, Shapes, Store as StoreIcon, Tag, X, type LucideIcon } from "lucide-react";
+import { ArrowDownUp, Boxes, Factory, PackageSearch, Plus, Search, Shapes, Store as StoreIcon, Tag, X, type LucideIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CATALOG_PAGE, findParts, sorts, startSearch, type CatalogRows, type CatalogSearch } from "@/lib/catalog";
-import { formatMoney, formatPrice, formatQuantity, hasPrice } from "@/lib/format";
+import { formatMoney, formatPrice, formatQuantity, hasPrice, partName } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
 import type { Store } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
 import { Dialog, useCloseDialog } from "./dialog";
 import { FilterMenu } from "./filter-menu";
 import { PartPhoto, PhotoField } from "./part-photo";
-import { Empty } from "./ui";
+import { Code, Empty, StockCount } from "./ui";
 
 type Props = {
   store: Store; stores: Store[]; first: CatalogRows; groups: string[];
@@ -20,15 +20,13 @@ type Props = {
 };
 type Shown = CatalogRows & { key: string; failed?: boolean; /** The last page asked for did not come. */ stuck?: boolean };
 
-/** The old system wrote the groups in capitals. */
-const groupLabel = (group: string) => group[0] + group.slice(1).toLowerCase();
 const tone = (quantity: number) => (quantity > 0 ? "" : quantity < 0 ? "text-danger" : "text-[#8b8da1]");
 /** A table when there is room. In a small space, only the part and the button. */
 const columns =
-  "grid grid-cols-[minmax(0,1fr)_60px] @3xl/list:grid-cols-[98px_minmax(0,1fr)_88px_88px_112px_52px] @min-[60rem]/list:grid-cols-[98px_minmax(0,1fr)_132px_92px_92px_116px_52px] @7xl/list:grid-cols-[98px_minmax(0,1fr)_210px_170px_104px_104px_128px_52px]";
+  "grid grid-cols-[minmax(0,1fr)_60px] @3xl/list:grid-cols-[minmax(0,1fr)_84px_84px_104px_44px] @min-[56rem]/list:grid-cols-[minmax(0,1fr)_128px_88px_88px_112px_44px] @7xl/list:grid-cols-[minmax(0,1fr)_230px_170px_104px_104px_128px_48px]";
 const cell = "min-w-0 items-center border-line px-3 @3xl/list:border-l";
 /** From which width each column shows up. */
-const wide = "hidden @3xl/list:flex", wider = "hidden @min-[60rem]/list:flex", widest = "hidden @7xl/list:flex";
+const wide = "hidden @3xl/list:flex", wider = "hidden @min-[56rem]/list:flex", widest = "hidden @7xl/list:flex";
 
 /** Every part of the store, ready to be tapped into the order. */
 export function PartCatalog({ store, stores, first, groups, chosen, onPick }: Props) {
@@ -125,33 +123,33 @@ export function PartCatalog({ store, stores, first, groups, chosen, onPick }: Pr
   const filtered = search.groups.length > 0 || search.stock !== "";
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:bg-canvas lg:px-5 lg:pb-5">
+    <div className="flex min-w-0 flex-1 flex-col lg:min-h-0 lg:px-5 lg:pb-4">
       <div ref={top} className="scroll-mt-14" />
-      <div role="search" aria-label="Escolher peças" className="sticky top-14 z-[5] flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3 lg:static lg:border-0 lg:bg-transparent lg:px-0">
-        <div className="relative min-w-52 flex-1 max-sm:basis-full">
-          <Search size={18} strokeWidth={1.9} aria-hidden className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            ref={input} type="search" autoComplete="off" className="field pl-10 pr-28 lg:max-xl:pr-10 [&::-webkit-search-cancel-button]:appearance-none"
-            aria-label="Nome ou código da peça" placeholder="Nome ou código"
-            value={search.query} onChange={(e) => change({ query: e.target.value })} onKeyDown={onKeyDown}
-          />
-          <span className="absolute inset-y-0 right-1.5 flex items-center gap-1 text-[13px] text-muted">
-            <span role="status" className={`tabular-nums lg:max-xl:hidden ${loading ? "opacity-0" : ""}`}>{formatQuantity(total)} {total === 1 ? "peça" : "peças"}</span>
-            {search.query
-              ? <button type="button" aria-label="Limpar a busca" className="grid size-9 place-items-center rounded-lg hover:text-ink md:size-7" onClick={() => { change({ query: "" }); input.current?.focus(); }}><X size={15} aria-hidden /></button>
-              : <span className="w-1.5" />}
-          </span>
-        </div>
-        <div className="flex min-w-0 gap-2 max-sm:w-full">
-          {groups.length > 0 && (
-            <FilterMenu label="Grupo" icon={Shapes} multiple options={groups.map((group) => ({ value: group, label: groupLabel(group) }))} chosen={search.groups} onChange={(next) => change({ groups: next })} />
-          )}
-          <FilterMenu label="Estoque" icon={Boxes} options={stockFilters} chosen={search.stock ? [search.stock] : []} onChange={([stock = ""]) => change({ stock: stock as CatalogSearch["stock"] })} />
-          <FilterMenu
-            label="Ordem" icon={ArrowDownUp} short normal={startSearch.sort} options={Object.entries(sorts).map(([value, label]) => ({ value, label }))}
-            chosen={[search.sort]} onChange={([sort]) => change({ sort: sort as CatalogSearch["sort"] })}
-          />
-          {filtered && <button type="button" className="px-2 text-sm font-medium text-muted hover:text-ink max-sm:hidden" onClick={() => change({ groups: [], stock: "" })}>Limpar</button>}
+      <div className="sticky top-14 z-[5] flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-surface px-4 py-3 lg:static lg:border-0 lg:px-0 lg:py-4">
+        <h2 className="flex items-baseline gap-2.5 text-xl font-semibold tracking-[-0.03em] max-md:sr-only lg:max-xl:sr-only">
+          Peças <span role="status" className={`text-[13px] font-normal tabular-nums tracking-normal text-muted ${loading ? "opacity-0" : ""}`}>{formatQuantity(total)}<span className="sr-only"> {total === 1 ? "peça" : "peças"}</span></span>
+        </h2>
+        <div role="search" aria-label="Escolher peças" className="flex min-w-0 flex-1 items-center justify-end gap-2 max-sm:flex-wrap">
+          <div className="relative min-w-40 flex-1 max-sm:basis-full xl:max-w-[340px]">
+            <Search size={16} strokeWidth={1.9} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              ref={input} type="search" autoComplete="off" className="field control pl-9 pr-9 [&::-webkit-search-cancel-button]:appearance-none"
+              aria-label="Nome ou código da peça" placeholder="Nome ou código da peça"
+              value={search.query} onChange={(e) => change({ query: e.target.value })} onKeyDown={onKeyDown}
+            />
+            {search.query && <button type="button" aria-label="Limpar a busca" className="absolute inset-y-0 right-0.5 grid w-9 place-items-center text-muted hover:text-ink" onClick={() => { change({ query: "" }); input.current?.focus(); }}><X size={15} aria-hidden /></button>}
+          </div>
+          <div className="flex min-w-0 gap-2 max-sm:w-full">
+            {groups.length > 0 && (
+              <FilterMenu label="Grupo" icon={Shapes} multiple options={groups.map((group) => ({ value: group, label: partName(group) }))} chosen={search.groups} onChange={(next) => change({ groups: next })} />
+            )}
+            <FilterMenu label="Estoque" icon={Boxes} options={stockFilters} chosen={search.stock ? [search.stock] : []} onChange={([stock = ""]) => change({ stock: stock as CatalogSearch["stock"] })} />
+            <FilterMenu
+              label="Ordem" icon={ArrowDownUp} short normal={startSearch.sort} options={Object.entries(sorts).map(([value, label]) => ({ value, label }))}
+              chosen={[search.sort]} onChange={([sort]) => change({ sort: sort as CatalogSearch["sort"] })}
+            />
+            {filtered && <button type="button" className="px-1.5 text-[13px] font-medium text-muted hover:text-ink max-sm:hidden" onClick={() => change({ groups: [], stock: "" })}>Limpar</button>}
+          </div>
         </div>
       </div>
 
@@ -163,13 +161,12 @@ export function PartCatalog({ store, stores, first, groups, chosen, onPick }: Pr
         ) : (
           // The mark for the end has to follow the list, not the box that scrolls.
           <div className="relative">
-            <div aria-hidden className="sticky top-0 z-[3] hidden border-b border-line bg-subtle text-[13px] font-medium max-lg:!hidden @3xl/list:block">
-              <div className={`${columns} h-10`}>
-                <Head icon={Hash} show={wide} first>Código</Head>
-                <Head icon={Package} show="flex">Peça</Head>
+            <div aria-hidden className="top-0 z-[3] hidden border-b border-line bg-subtle text-xs font-semibold lg:sticky @3xl/list:block">
+              <div className={`${columns} h-9`}>
+                <Head show="flex">Código / Peça</Head>
                 <Head icon={Shapes} show={widest}>Grupo</Head>
                 <Head icon={Factory} show={wider}>Fabricante</Head>
-                {here.slice(0, 2).map((s) => <Head key={s.id} icon={StoreIcon} show={wide} right>{s.name}</Head>)}
+                {here.slice(0, 2).map((s) => <Head key={s.id} icon={StoreIcon} show={wide}>{s.name}</Head>)}
                 <Head icon={Tag} show={wide} right>Preço</Head>
                 <span className={`${cell} ${wide}`} />
               </div>
@@ -194,10 +191,10 @@ export function PartCatalog({ store, stores, first, groups, chosen, onPick }: Pr
   );
 }
 
-function Head({ icon: Icon, show, right, first, children }: { icon: LucideIcon; show: string; right?: boolean; first?: boolean; children: ReactNode }) {
+function Head({ icon: Icon, show, right, children }: { icon?: LucideIcon; show: string; right?: boolean; children: ReactNode }) {
   return (
-    <span className={`${cell} ${show} gap-1.5 ${right ? "justify-end" : ""} ${first ? "!border-l-0 !pl-4" : ""}`}>
-      <Icon size={14} strokeWidth={1.9} className="shrink-0 text-muted" /> <span className="truncate">{children}</span>
+    <span className={`${cell} ${show} gap-1.5 first:!border-l-0 first:pl-4 ${right ? "justify-end" : ""}`}>
+      {Icon && <Icon size={14} strokeWidth={1.9} className="shrink-0 text-muted" />} <span className="truncate">{children}</span>
     </span>
   );
 }
@@ -208,23 +205,23 @@ type ItemProps = {
 };
 
 function PartLine({ part, here, quantity, active, onPick, onPhoto }: ItemProps) {
+  const name = partName(part.name);
   const stock = here.slice(0, 2).map((s) => ({ ...s, quantity: part.stock[s.id]?.quantity ?? 0 }));
   return (
-    <li className={`${columns} group relative min-h-14 scroll-mt-10 transition-colors @3xl/list:h-11 @3xl/list:min-h-0 ${active ? "bg-accent-soft/80" : quantity ? "bg-accent-soft/40 hover:bg-accent-soft/70" : "hover:bg-subtle"}`}>
-      <span className={`${cell} ${wide} !border-l-0 !pl-4`}><span className="rounded-md bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-medium text-accent">{part.code}</span></span>
-      <div className={`${cell} flex gap-3 py-1.5 max-lg:pl-4 @3xl/list:py-0`}>
-        <Preview part={part} here={here} onPick={onPick} onPhoto={onPhoto} className="relative z-[1] size-11 shrink-0 overflow-hidden rounded-lg border border-line transition-colors hover:border-accent @3xl/list:size-8 @3xl/list:rounded-md">
-          <PartPhoto photo={part.photo} name={part.name} small />
+    <li className={`${columns} group relative min-h-14 scroll-mt-9 transition-colors @3xl/list:h-10 @3xl/list:min-h-0 ${active ? "bg-accent-soft" : quantity ? "bg-accent-soft/45 hover:bg-accent-soft/80" : "hover:bg-subtle"}`}>
+      <div className={`${cell} flex gap-3 !border-l-0 py-1.5 pl-4 @3xl/list:gap-2.5 @3xl/list:py-0`}>
+        <span className={wide}><Code>{part.code}</Code></span>
+        <Preview part={part} here={here} onPick={onPick} onPhoto={onPhoto} className="relative z-[1] size-11 shrink-0 overflow-hidden rounded-[10px] ring-1 ring-line transition-shadow hover:ring-2 hover:ring-accent @3xl/list:size-7 @3xl/list:rounded-[7px]">
+          <PartPhoto photo={part.photo} name={part.name} group={part.group_name} small />
         </Preview>
-        <div className="min-w-0 flex-1 items-center gap-2.5 @3xl/list:flex">
+        <div className="min-w-0 flex-1">
           {/* The whole row adds the part. */}
           <button
-            type="button" onClick={() => onPick(part)} aria-label={`Colocar ${part.name} no pedido${quantity ? `, já tem ${quantity}` : ""}`}
-            className="block w-full text-left text-sm font-medium leading-[1.3] [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent @3xl/list:line-clamp-2 @3xl/list:w-auto @3xl/list:text-[13.5px] @3xl/list:leading-[1.25]"
+            type="button" onClick={() => onPick(part)} aria-label={`Colocar ${name} no pedido${quantity ? `, já tem ${quantity}` : ""}`}
+            className="block w-full text-left text-sm font-medium leading-[1.3] [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent @3xl/list:line-clamp-2 @3xl/list:text-[13px] @3xl/list:leading-[1.25]"
           >
-            {part.name}
+            {name}
           </button>
-          {part.manufacturer_code && <span className="hidden shrink-0 text-xs text-muted @min-[54rem]/list:inline @min-[60rem]/list:hidden">{part.manufacturer_code}</span>}
           <p className="flex flex-wrap gap-x-3 text-[13px] text-muted @3xl/list:hidden">
             <span className={hasPrice(part.price) ? "font-semibold text-ink" : ""}>{formatPrice(part.price)}</span>
             <span>{part.code}</span>
@@ -233,18 +230,14 @@ function PartLine({ part, here, quantity, active, onPick, onPhoto }: ItemProps) 
           </p>
         </div>
       </div>
-      <span className={`${cell} ${widest} text-[13px] text-muted`}><span className="truncate">{part.group_name ? groupLabel(part.group_name) : "—"}</span></span>
-      <span className={`${cell} ${wider} text-[13px] text-muted`}><span className="truncate">{part.manufacturer_code ?? "—"}</span></span>
-      {stock.map((s) => (
-        <span key={s.id} className={`${cell} ${wide} justify-end gap-2 text-sm tabular-nums ${s.quantity > 0 ? "font-semibold" : ""} ${tone(s.quantity)}`}>
-          <span aria-hidden className={`size-1.5 rounded-full ${s.quantity > 0 ? "bg-[#1f9d61]" : s.quantity < 0 ? "bg-danger" : "bg-[#d3d4e0]"}`} /> {formatQuantity(s.quantity)}
-        </span>
-      ))}
-      <span className={`${cell} ${wide} justify-end whitespace-nowrap text-sm tabular-nums ${hasPrice(part.price) ? "font-semibold" : "text-muted"}`}>{formatPrice(part.price)}</span>
+      <span className={`${cell} ${widest} text-[13px]`}><span className="truncate">{part.group_name ? partName(part.group_name) : "—"}</span></span>
+      <span className={`${cell} ${wider} text-[13px]`}><span className="truncate">{part.manufacturer_code ?? "—"}</span></span>
+      {stock.map((s) => <span key={s.id} className={`${cell} ${wide} text-[13px]`}><StockCount quantity={s.quantity} /></span>)}
+      <span className={`${cell} ${wide} justify-end whitespace-nowrap text-[13px] tabular-nums ${hasPrice(part.price) ? "font-medium" : "text-muted"}`}>{formatPrice(part.price)}</span>
       {/* How many are on the order, or the sign to add. */}
       <span aria-hidden className="grid items-center justify-items-center border-line @3xl/list:border-l">
-        <span className={`grid h-9 min-w-9 place-items-center rounded-lg px-1.5 text-sm font-bold tabular-nums transition-colors @3xl/list:h-7 @3xl/list:min-w-7 @3xl/list:rounded-md @3xl/list:text-[13px] ${quantity ? "bg-accent text-white" : "text-accent group-hover:bg-accent group-hover:text-white max-lg:bg-accent-soft"}`}>
-          {quantity || <Plus size={17} />}
+        <span className={`grid h-9 min-w-9 place-items-center rounded-lg px-1.5 text-sm font-semibold tabular-nums transition-colors @3xl/list:h-6 @3xl/list:min-w-6 @3xl/list:rounded-md @3xl/list:text-xs ${quantity ? "bg-accent text-white" : "text-[#8b8da1] group-hover:bg-accent group-hover:text-white max-lg:bg-accent-soft max-lg:text-accent"}`}>
+          {quantity || <Plus size={16} />}
         </span>
       </span>
     </li>
@@ -258,8 +251,8 @@ function Preview({ className, children, ...props }: PreviewProps & { className: 
   const { part } = props;
   return (
     <Dialog
-      trigger={children} label={`Ver ${part.name}`} className={className} title={part.name} wide
-      hint={[part.code, part.manufacturer_code, part.group_name && groupLabel(part.group_name)].filter(Boolean).join(" · ")}
+      trigger={children} label={`Ver ${partName(part.name)}`} className={className} title={partName(part.name)} wide
+      hint={[part.code, part.manufacturer_code, part.group_name && partName(part.group_name)].filter(Boolean).join(" · ")}
     >
       <PreviewBody {...props} />
     </Dialog>

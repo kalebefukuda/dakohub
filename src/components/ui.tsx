@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatQuantity } from "@/lib/format";
 
 /** `back` is the list this screen came from. */
 export function PageHeader({ title, back, children, action, badge }: { title: string; back?: string; children?: ReactNode; action?: ReactNode; badge?: ReactNode }) {
@@ -8,7 +9,7 @@ export function PageHeader({ title, back, children, action, badge }: { title: st
     <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 md:mb-6">
       <div className="flex min-w-0 items-start gap-2">
         {back && (
-          <Link href={back} aria-label="Voltar" className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink">
+          <Link href={back} aria-label="Voltar" className="-ml-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink">
             <ChevronLeft size={22} aria-hidden />
           </Link>
         )}
@@ -124,6 +125,17 @@ export function Badge({ tone = "neutral", children }: { tone?: Tone; children: R
       {children}
     </span>
   );
+}
+
+/** The number of a record, always first in its row. */
+export const Code = ({ children }: { children: ReactNode }) => (
+  <span className="shrink-0 rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-medium leading-4 text-accent">{children}</span>
+);
+
+/** How many there are in a store. The dot tells it from afar. */
+export function StockCount({ quantity }: { quantity: number }) {
+  const [dot, text] = quantity > 0 ? ["bg-[#1f9d61]", ""] : quantity < 0 ? ["bg-danger", "text-danger"] : ["bg-[#d3d4e0]", "text-[#73758a]"];
+  return <span className={`inline-flex items-center gap-2 tabular-nums ${text}`}><span aria-hidden className={`size-1.5 rounded-full ${dot}`} /> {formatQuantity(quantity)}</span>;
 }
 
 export const IconTile = ({ tone = "accent", children }: { tone?: Tone; children: ReactNode }) => (

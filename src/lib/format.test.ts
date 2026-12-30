@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPrice, parseNumber } from "./format";
+import { formatPrice, parseNumber, partName } from "./format";
 
 describe("parseNumber", () => {
   it.each([
@@ -11,4 +11,16 @@ describe("parseNumber", () => {
 it("shows placeholder prices from the old system as missing", () => {
   expect(formatPrice(0.01)).toBe("Sem preço");
   expect(formatPrice(null)).toBe("Sem preço");
+});
+
+describe("partName", () => {
+  it.each([
+    ["TERMOSTATO GELADEIRA", "Termostato Geladeira"],
+    ["BOMBA DE ÁGUA P/ LAVADORA 220V", "Bomba de Água p/ Lavadora 220V"],
+    ["PLACA LG 4,5L NPT", "Placa LG 4,5L NPT"],
+    ["PÉ E ARO (GE/DAKO)", "Pé e Aro (GE/Dako)"],
+    ["COMPRESSOR 1/4 HP MODELO D", "Compressor 1/4 HP Modelo D"],
+    ["COM TRAVA", "Com Trava"],
+    ["Peça já escrita assim", "Peça já escrita assim"],
+  ])("shows %j as %j", (name, shown) => expect(partName(name)).toBe(shown));
 });

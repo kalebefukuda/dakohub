@@ -1,16 +1,32 @@
 "use client";
 
-import { Camera, Package, Trash2 } from "lucide-react";
+import { Blender, Camera, CookingPot, Fan, Flame, Heater, Package, Refrigerator, Trash2, WashingMachine, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { setPartPhoto } from "@/app/(app)/pecas/actions";
+import { normalize, partName } from "@/lib/format";
 import { dropPhoto, photoUrl, sendPhoto } from "@/lib/photos";
 import { toast } from "./toaster";
 
-/** The part's photo, or a quiet mark when there is none. The box around it sets the size. */
-export function PartPhoto({ photo, name, small }: { photo: string | null; name: string; small?: boolean }) {
-  if (!photo) return <span aria-hidden className="grid size-full place-items-center bg-subtle text-[#a9abc0]"><Package className="h-2/5 max-h-10 w-2/5 max-w-10" strokeWidth={1.5} /></span>;
+/** The appliance a part is for, told by its name or its group. The first that matches wins. */
+const appliances: [RegExp, LucideIcon, string][] = [
+  [/lavad|lavar|tanq|centrif/, WashingMachine, "bg-[#e2f2f0] text-[#1b6f68]"],
+  [/gelad|refrig|freezer|bebedouro|degelo|compressor/, Refrigerator, "bg-[#e4eefb] text-[#2a5f9e]"],
+  [/forno|microond/, Heater, "bg-[#fbe8e6] text-[#a3453a]"],
+  [/fogao|fogoes|queimador|boca/, Flame, "bg-[#fdeede] text-[#a85a14]"],
+  [/panela/, CookingPot, "bg-[#fbf2d6] text-[#856108]"],
+  [/liquid/, Blender, "bg-[#f0e9fb] text-[#6a45a8]"],
+  [/ventil|helice/, Fan, "bg-[#e9f3e2] text-[#46752b]"],
+];
+const findAppliance = (text: string | null | undefined) => appliances.find(([words]) => words.test(normalize(text ?? "")));
+
+/** The part's photo, or a sign of the appliance it is for. The box around it sets the size. */
+export function PartPhoto({ photo, name, group, small }: { photo?: string | null; name: string; group?: string | null; small?: boolean }) {
+  if (!photo) {
+    const [, Icon, color] = findAppliance(name) ?? findAppliance(group) ?? [null, Package, "bg-[#eeeff4] text-muted"];
+    return <span aria-hidden className={`grid size-full place-items-center ${color}`}><Icon className="size-[55%] max-h-10 max-w-10" strokeWidth={1.8} /></span>;
+  }
   // eslint-disable-next-line @next/next/no-img-element -- already sent in the right size
-  return <img src={photoUrl(photo, small)} alt={small ? "" : `Foto de ${name}`} loading="lazy" decoding="async" className={`size-full bg-white ${small ? "object-cover" : "object-contain"}`} />;
+  return <img src={photoUrl(photo, small)} alt={small ? "" : `Foto de ${partName(name)}`} loading="lazy" decoding="async" className={`size-full bg-white ${small ? "object-cover" : "object-contain"}`} />;
 }
 
 type Props = {

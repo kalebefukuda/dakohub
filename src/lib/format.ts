@@ -16,6 +16,21 @@ export const formatDateTime = (value: string) => dateTime.format(new Date(value)
 /** Without accents or capitals, to compare what people type. */
 export const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+/** Short words that are not brands or codes, already without accents. */
+const words = new Set("aba aco aro aut biv cav con cx dir esq ext fio gas inf inj int ita kit lav liq mad maq med min mod new pao par pas pc pe peq plq po pop por pot rep sub sup taq te top".split(" "));
+const joining = new Set("com da das de do dos e em na no para por sem".split(" "));
+
+/** The old system wrote the names in capitals. Only for the eyes: codes, brands and sizes stay as they are, and so does the register. */
+export function partName(name: string) {
+  if (/\p{Ll}/u.test(name)) return name;
+  return name.replace(/[\p{L}\d]+/gu, (word, at: number) => {
+    const plain = normalize(word);
+    if (at > 0 && (joining.has(plain) || (/^[pcs]$/.test(plain) && name[at + 1] === "/"))) return word.toLowerCase();
+    if (/\d/.test(word) || !/[aeiou]/.test(plain) || (word.length <= 3 && !words.has(plain) && !joining.has(plain))) return word;
+    return word[0] + word.slice(1).toLowerCase();
+  });
+}
+
 /** Reads what people type: "1.234,56", "12,5" or "12.5". Returns null when it is not a number. */
 export function parseNumber(input: unknown): number | null {
   const text = String(input ?? "").replace(/R\$|\s/g, "");

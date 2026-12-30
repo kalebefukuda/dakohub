@@ -26,7 +26,7 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
   if (typeof pedido === "string") {
     const { data: order } = await supabase
       .from("orders")
-      .select("*, order_items(*, parts(price))")
+      .select("*, order_items(*, parts(price, photo, group_name))")
       .eq("id", pedido)
       .maybeSingle();
     if (order?.status !== "open") redirect("/vender");
@@ -41,6 +41,8 @@ export default async function SellPage({ searchParams }: PageProps<"/vender">) {
         typedPrice: String(item.unit_price).replace(".", ","),
         quantity: String(item.quantity).replace(".", ","),
         source: item.source_store_id,
+        photo: item.parts.photo,
+        group: item.parts.group_name,
       }));
     const automatic = order.technician && order.discount === percentOf(order.subtotal, settings.technician_discount);
     editing = {

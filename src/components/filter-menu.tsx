@@ -46,13 +46,13 @@ export function FilterMenu({ label, icon: Icon, options, chosen, onChange, multi
     <div ref={box} className={`min-w-0 sm:relative ${short ? "shrink-0" : "max-sm:flex-1"}`} onKeyDown={(event) => { if (event.key === "Escape") button.current?.focus(); }}>
       <button
         ref={button} type="button" title={label} aria-label={text === label ? label : `${label}: ${text}`} aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}
-        className={`flex h-11 w-full items-center gap-2 rounded-[10px] border px-3 text-sm font-medium transition-colors md:h-10 ${
+        className={`control flex w-full items-center gap-1.5 rounded-[10px] border px-2.5 text-sm font-medium transition-colors ${
           active ? "border-accent/35 bg-accent-soft text-accent-strong hover:border-accent" : `bg-surface hover:border-[#a9abc0] ${open ? "border-[#a9abc0]" : "border-[#d3d4e0]"}`
         }`}
       >
-        <Icon size={16} strokeWidth={1.9} aria-hidden className={`shrink-0 ${active ? "" : "text-muted"}`} />
+        <Icon size={15} strokeWidth={1.9} aria-hidden className={`shrink-0 ${active ? "" : "text-muted"}`} />
         <span className={`max-w-44 truncate max-sm:flex-1 max-sm:text-left ${short ? "max-sm:hidden lg:max-xl:hidden" : ""}`}>{text}</span>
-        <ChevronDown size={15} aria-hidden className={`shrink-0 transition-transform ${active ? "max-sm:hidden" : short ? "text-muted max-sm:hidden" : "text-muted"} ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={14} aria-hidden className={`shrink-0 transition-transform ${active ? "max-sm:hidden" : short ? "text-muted max-sm:hidden" : "text-muted"} ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <div className="rise card absolute inset-x-4 top-full z-30 mt-1.5 overflow-hidden shadow-xl sm:left-auto sm:right-0 sm:w-64">

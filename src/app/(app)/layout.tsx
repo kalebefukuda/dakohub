@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     : { data: null };
   const avatar = <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-strong">{initials(profile.full_name)}</span>;
   return (
-    <div className="md:flex print:block">
+    <div className="min-h-dvh bg-surface md:flex print:block">
       <SideNav access={access} avatar={avatar} name={`${profile.full_name} · ${accessLabel(profile)}`} />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 md:px-5 print:hidden">

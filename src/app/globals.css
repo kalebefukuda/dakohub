@@ -63,9 +63,10 @@
   border: 1px solid #d3d4e0;
   border-radius: 10px;
   font-size: 16px;
-  transition: border-color 160ms ease-out;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
   &:hover:not(:disabled) { border-color: #a9abc0; }
-  &:focus-visible { outline-offset: -1px; }
+  /* A soft ring, because the search of most screens is always in focus. */
+  &:focus-visible { outline: none; border-color: var(--color-accent) !important; box-shadow: 0 0 0 3px rgb(46 48 146 / 0.14); }
   /* Its own arrow, because each system draws a different one. */
   &:is(select) {
     appearance: none;
@@ -94,6 +95,18 @@
   @media (width >= 48rem) { min-height: 40px; padding: 0 14px; font-size: 14px; }
   transition: background-color 160ms ease-out, border-color 160ms ease-out;
   &:disabled { opacity: 0.55; cursor: default; }
+}
+
+/* Search and filters over a list. */
+@utility control {
+  min-height: 44px;
+  @media (width >= 48rem) { min-height: 34px; font-size: 13px; border-radius: 9px; }
+}
+
+/* The blue of the sign-in screen, for what matters most on a page. */
+@utility brand-panel {
+  color: white;
+  background: radial-gradient(90% 120% at 100% 0%, #5a5dd0 0%, transparent 70%) var(--color-accent);
 }
 
 /* One size for every block title inside a page. */
