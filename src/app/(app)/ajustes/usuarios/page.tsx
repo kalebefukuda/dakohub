@@ -2,7 +2,7 @@ import { KeyRound, UserPlus, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/action-form";
 import { Dialog } from "@/components/dialog";
-import { Badge, Cell, Field, PageHeader, Panel, Row, Sub, Table } from "@/components/ui";
+import { Badge, Cell, Field, Initials, Lead, PageHeader, Panel, Row, Sub, Table } from "@/components/ui";
 import { UserFields } from "@/components/user-fields";
 import { accessLabel, requireOwner } from "@/lib/session";
 import { isShared, minPassword, sharedAccess } from "@/lib/shared-access";
@@ -69,11 +69,13 @@ export default async function UsersPage() {
             return (
               <Row key={user.user_id}>
                 <Cell>
-                  <span className="font-medium">{user.full_name}{user.user_id === me.user_id && " (você)"}</span> {!user.active && <Badge tone="danger">Sem acesso</Badge>}
-                  <Sub phone>{accessLabel(user)} · {store}</Sub>
+                  <Lead picture={<Initials name={user.full_name} />}>
+                    <span className="font-medium">{user.full_name}{user.user_id === me.user_id && " (você)"}</span> {!user.active && <Badge tone="danger">Sem acesso</Badge>}
+                    <Sub phone>{accessLabel(user)} · {store}</Sub>
+                  </Lead>
                 </Cell>
                 <Cell wide>{accessLabel(user)}</Cell>
-                <Cell wide muted>{store}</Cell>
+                <Cell wide>{store}</Cell>
                 <Cell right>
                   <Dialog className="btn btn-quiet btn-small" trigger="Editar" label={`Editar ${user.full_name}`} title={user.full_name} icon={<UserRound size={19} aria-hidden />}>
                     <ActionForm action={updateUser} submit="Salvar">

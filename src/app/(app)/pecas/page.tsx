@@ -1,10 +1,11 @@
-import { PackageSearch, Plus } from "lucide-react";
+import { Factory, PackageSearch, Plus, Shapes, Store, Tag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Filters, Pages } from "@/components/list-controls";
+import { PartPhoto } from "@/components/part-photo";
 import { SearchBox } from "@/components/search-box";
-import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
-import { formatPrice, formatQuantity, hasPrice } from "@/lib/format";
+import { Badge, Cell, Empty, Lead, ListTop, PageHeader, Panel, Row, RowLink, StockCount, Sub, Table } from "@/components/ui";
+import { formatPrice, formatQuantity, hasPrice, partName } from "@/lib/format";
 import { PAGE_SIZE, readSearch, searchParts } from "@/lib/parts";
 import { getSession } from "@/lib/session";
 
@@ -51,11 +52,11 @@ export default async function PartsPage({ searchParams }: PageProps<"/pecas">) {
         ) : (
           <Table
             columns={[
-              { label: "Peça" },
-              { label: "Código", width: "w-24", wide: true },
-              { label: "Fabricante", width: "w-44", wide: true },
-              { label: "Preço", width: "w-28", right: true, wide: true },
-              ...stores.map((s, index) => ({ label: s.name, width: "w-24", right: true, wide: index > 0 })),
+              { label: "Código / Peça" },
+              { label: "Grupo", width: "w-56", wide: "xl", icon: Shapes },
+              { label: "Fabricante", width: "w-40", wide: true, icon: Factory },
+              ...stores.map((s, index) => ({ label: s.name, width: "w-24", wide: index > 0, icon: Store })),
+              { label: "Preço", width: "w-28", right: true, wide: true, icon: Tag },
             ]}
           >
             {rows.map((part) => {
@@ -63,22 +64,22 @@ export default async function PartsPage({ searchParams }: PageProps<"/pecas">) {
               return (
                 <Row key={part.id} link>
                   <Cell>
-                    <RowLink href={`/pecas/${part.id}`}>{part.name}</RowLink>
-                    <Sub phone><span className="font-medium text-ink">{formatPrice(part.price)}</span> · {part.code}{stores[1] && ` · ${stores[1].name} ${formatQuantity(other)}`}</Sub>
+                    <Lead code={part.code} picture={<PartPhoto photo={part.photo} name={part.name} group={part.group_name} small />}>
+                      <RowLink href={`/pecas/${part.id}`}>{partName(part.name)}</RowLink>
+                      <Sub phone><span className="font-medium text-ink">{formatPrice(part.price)}</span> · {part.code}{stores[1] && ` · ${stores[1].name} ${formatQuantity(other)}`}</Sub>
+                    </Lead>
                   </Cell>
-                  <Cell wide muted>{part.code}</Cell>
-                  <Cell wide muted>{part.manufacturer_code}</Cell>
-                  <Cell wide right muted={!hasPrice(part.price)}>{formatPrice(part.price)}</Cell>
+                  <Cell wide="xl">{part.group_name ? partName(part.group_name) : "—"}</Cell>
+                  <Cell wide>{part.manufacturer_code ?? "—"}</Cell>
                   {stores.map((s, index) => {
                     const { quantity = 0, minimum = 0 } = part.stock[s.id] ?? {};
                     return (
-                      <Cell key={s.id} right wide={index > 0} strong={index === 0 && quantity > 0} muted={!quantity}>
-                        {quantity < 0 ? <Badge tone="danger">{formatQuantity(quantity)}</Badge>
-                          : minimum > 0 && quantity <= minimum ? <Badge tone="warning">{formatQuantity(quantity)}</Badge>
-                          : formatQuantity(quantity)}
+                      <Cell key={s.id} wide={index > 0}>
+                        {quantity >= 0 && minimum > 0 && quantity <= minimum ? <Badge tone="warning">{formatQuantity(quantity)}</Badge> : <StockCount quantity={quantity} />}
                       </Cell>
                     );
                   })}
+                  <Cell wide right strong={hasPrice(part.price)} muted={!hasPrice(part.price)}>{formatPrice(part.price)}</Cell>
                 </Row>
               );
             })}

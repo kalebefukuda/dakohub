@@ -1,11 +1,11 @@
-import { Plus, Receipt } from "lucide-react";
+import { AlignLeft, CalendarDays, Plus, Receipt, Tag } from "lucide-react";
 import type { Metadata } from "next";
 import { BillForm } from "@/components/bill-form";
 import { Dialog } from "@/components/dialog";
 import { Filters, Pages } from "@/components/list-controls";
 import { PayBillForm } from "@/components/pay-bill-form";
 import { SearchBox } from "@/components/search-box";
-import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Stats, Sub, Table } from "@/components/ui";
+import { Badge, Cell, Empty, Initials, Lead, ListTop, PageHeader, Panel, Row, RowLink, Stats, Sub, Table } from "@/components/ui";
 import { formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
 import { addDays, dueState, formatDay, WARNING_DAYS } from "@/lib/purchases";
@@ -83,9 +83,10 @@ export default async function BillsPage({ searchParams }: PageProps<"/contas">) 
           <Table
             columns={[
               { label: "Conta" },
-              { label: paid ? "Paga em" : "Vencimento", width: "w-32", wide: true },
+              { label: "Descrição", width: "w-64", wide: "xl", icon: AlignLeft },
+              { label: paid ? "Paga em" : "Vencimento", width: "w-36", wide: true, icon: CalendarDays },
               { label: "Situação", width: "w-44", wide: true },
-              { label: "Valor", width: "w-32", right: true },
+              { label: "Valor", width: "w-28 lg:w-32", right: true, icon: Tag },
               ...(paid ? [] : [{ label: "Pagar", width: "w-28", right: true, wide: true, silent: true }]),
             ]}
           >
@@ -95,10 +96,13 @@ export default async function BillsPage({ searchParams }: PageProps<"/contas">) 
               return (
                 <Row key={bill.id} link>
                   <Cell>
-                    <RowLink href={`/contas/${bill.id}`}>{bill.suppliers?.name ?? bill.description}</RowLink>
-                    {bill.suppliers && <Sub>{bill.description}</Sub>}
-                    <Sub phone><span className="mr-2">{day}</span><Badge tone={state.tone}>{state.label}</Badge></Sub>
+                    <Lead picture={<Initials name={bill.suppliers?.name ?? bill.description} />}>
+                      <RowLink href={`/contas/${bill.id}`}>{bill.suppliers?.name ?? bill.description}</RowLink>
+                      {bill.suppliers && <Sub phone="xl">{bill.description}</Sub>}
+                      <Sub phone><span className="mr-2">{day}</span><Badge tone={state.tone}>{state.label}</Badge></Sub>
+                    </Lead>
                   </Cell>
+                  <Cell wide="xl">{bill.suppliers ? bill.description : "—"}</Cell>
                   <Cell wide>{day}</Cell>
                   <Cell wide><Badge tone={state.tone}>{state.label}</Badge></Cell>
                   <Cell right strong>{formatMoney(bill.paid_amount ?? bill.amount)}</Cell>

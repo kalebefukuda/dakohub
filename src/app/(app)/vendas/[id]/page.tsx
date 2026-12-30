@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { Dialog } from "@/components/dialog";
 import { PrintButton } from "@/components/print-button";
 import { Badge, Field, PageHeader } from "@/components/ui";
-import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
+import { formatDateTime, formatMoney, formatQuantity, partName } from "@/lib/format";
 import { formatDocument, methodLabels } from "@/lib/sales";
 import { getSession } from "@/lib/session";
 import { cancelOrder } from "../../caixa/actions";
@@ -66,7 +66,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
         {invoice?.status === "blocked" && (
           <div className="mb-5 max-w-xl rounded-[10px] bg-danger-soft px-4 py-3">
             <p className="font-medium text-danger">Se fosse o cupom de verdade, ele não sairia</p>
-            <p className="mt-1">Falta o NCM certo de: {invoice.blocked_parts.join(", ")}. A venda está salva normalmente.</p>
+            <p className="mt-1">Falta o NCM certo de: {invoice.blocked_parts.map(partName).join(", ")}. A venda está salva normalmente.</p>
           </div>
         )}
       </div>
@@ -80,7 +80,7 @@ export default async function SalePage({ params, searchParams }: PageProps<"/ven
           <ul className="grid gap-2">
             {items.map((item) => (
               <li key={item.line}>
-                <p>{item.code} {item.name}</p>
+                <p>{item.code} {partName(item.name)}</p>
                 <p className="flex justify-between tabular-nums">
                   <span>{formatQuantity(item.quantity)} {item.unit} × {formatMoney(item.unit_price)}</span>
                   <span>{formatMoney(item.total)}</span>

@@ -1,4 +1,4 @@
-import { formatMoney, formatQuantity } from "@/lib/format";
+import { formatMoney, formatQuantity, partName } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
 import { Panel } from "./ui";
 
@@ -14,9 +14,9 @@ export function OrderLines({ order, items, storeNames }: Props) {
     <Panel title="Peças do pedido">
       <ul className="divide-y divide-line">
         {[...items].sort((a, b) => a.line - b.line).map((item) => (
-          <li key={item.line} className="flex justify-between gap-4 px-4 py-3.5 md:px-5">
+          <li key={item.line} className="flex justify-between gap-4 px-4 py-3.5">
             <div className="min-w-0">
-              <p className="font-medium [overflow-wrap:anywhere]">{item.name}</p>
+              <p className="font-medium [overflow-wrap:anywhere]">{partName(item.name)}</p>
               <p className="text-sm text-muted">
                 {item.code} · {formatQuantity(item.quantity)} {item.unit} × {formatMoney(item.unit_price)}
               </p>
@@ -28,7 +28,7 @@ export function OrderLines({ order, items, storeNames }: Props) {
           </li>
         ))}
       </ul>
-      <dl className="grid gap-1 border-t border-line bg-subtle px-4 py-4 tabular-nums md:px-5">
+      <dl className="grid gap-1 border-t border-line bg-subtle px-4 py-4 tabular-nums">
         {order.discount > 0 && (
           <>
             <div className="flex justify-between text-muted"><dt>Peças</dt><dd>{formatMoney(order.subtotal)}</dd></div>

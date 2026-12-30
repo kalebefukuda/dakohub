@@ -1,13 +1,13 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, Shapes, Tag } from "lucide-react";
 import { useState, useTransition } from "react";
 import { importNcm, setNcm } from "@/app/(app)/impostos/actions";
-import { formatQuantity } from "@/lib/format";
+import { formatQuantity, partName } from "@/lib/format";
 import { formatNcm, readSheet, taxState, type TaxStatus } from "@/lib/taxes";
 import { FileDrop } from "./file-drop";
 import { toast } from "./toaster";
-import { Badge, Cell, Notice, Row, Sub, Table } from "./ui";
+import { Badge, Cell, Code, Notice, Row, Sub, Table } from "./ui";
 
 type Part = { id: string; code: string; name: string; group: string | null; ncm: string | null; status: TaxStatus };
 const BATCH = 300;
@@ -45,26 +45,27 @@ export function TaxReview({ parts, accountant }: { parts: Part[]; accountant: bo
 
   return (
     <>
-      <label className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-line px-4 text-sm font-medium md:px-5">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 border-b border-line px-4 text-sm font-medium lg:text-[13px]">
         <input
-          type="checkbox" className="size-5 accent-accent" checked={selected.length === parts.length}
+          type="checkbox" className="size-5 accent-accent lg:size-4" checked={selected.length === parts.length}
           onChange={(e) => { setMessage(""); setChosen(e.target.checked ? parts.map((p) => p.id) : []); }}
         />
         Marcar todas desta página
       </label>
-      <Table columns={[{ label: "Peça" }, { label: "Grupo", width: "w-48", wide: true }, { label: "NCM", width: "w-28" }, { label: "Situação", width: "w-56", wide: true }]}>
+      <Table columns={[{ label: "Código / Peça" }, { label: "Grupo", width: "w-60", wide: true, icon: Shapes }, { label: "NCM", width: "w-28", icon: Tag }, { label: "Situação", width: "w-56", wide: true }]}>
         {parts.map((part) => {
           const state = taxState(part.ncm, part.status);
           return (
             <Row key={part.id}>
               <Cell>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                  <input type="checkbox" className="size-5 shrink-0 accent-accent" checked={chosen.includes(part.id)} onChange={() => toggle(part.id)} />
-                  <span className="min-w-0"><span className="font-medium">{part.name}</span><Sub>{part.code}</Sub></span>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 lg:min-h-7">
+                  <input type="checkbox" className="size-5 shrink-0 accent-accent lg:size-4" checked={chosen.includes(part.id)} onChange={() => toggle(part.id)} />
+                  <span className="hidden shrink-0 lg:flex"><Code>{part.code}</Code></span>
+                  <span className="min-w-0"><span className="font-medium">{partName(part.name)}</span><Sub phone>{part.code}</Sub></span>
                 </label>
                 <Sub phone><Badge tone={state.tone}>{state.label}</Badge></Sub>
               </Cell>
-              <Cell wide muted>{part.group}</Cell>
+              <Cell wide>{part.group ? partName(part.group) : "—"}</Cell>
               <Cell>{part.ncm ? formatNcm(part.ncm) : <span className="text-muted">Falta</span>}</Cell>
               <Cell wide><Badge tone={state.tone}>{state.label}</Badge></Cell>
             </Row>
@@ -75,7 +76,7 @@ export function TaxReview({ parts, accountant }: { parts: Part[]; accountant: bo
       {/* Sits above the phone menu, and stays in sight in a long list. */}
       {selected.length > 0 && (
         <form
-          className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-[5] flex flex-wrap items-center gap-3 border-t border-accent bg-accent-soft px-4 py-3 md:bottom-0 md:px-5"
+          className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-[5] flex flex-wrap items-center gap-3 border-t border-accent bg-accent-soft px-4 py-3 md:bottom-0"
           onSubmit={(event) => { event.preventDefault(); save(ncm); }}
         >
           <p className="w-full font-semibold text-accent-strong md:mr-auto md:w-auto">{selected.length === 1 ? "1 peça marcada" : `${selected.length} peças marcadas`}</p>

@@ -6,7 +6,7 @@ import { MovementList } from "@/components/movement-list";
 import { PartPhoto, PhotoField } from "@/components/part-photo";
 import { StockActions } from "@/components/stock-actions";
 import { Badge, Empty, Facts, PageHeader, Panel, PanelBody } from "@/components/ui";
-import { formatDateTime, formatMoney, formatPrice, formatQuantity, hasPrice } from "@/lib/format";
+import { formatDateTime, formatMoney, formatPrice, formatQuantity, hasPrice, partName } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Peça" };
@@ -40,10 +40,10 @@ export default async function PartPage({ params }: PageProps<"/pecas/[id]">) {
   return (
     <>
       <PageHeader
-        title={part.name} back="/pecas" badge={!part.active && <Badge>Inativa</Badge>}
+        title={partName(part.name)} back="/pecas" badge={!part.active && <Badge>Inativa</Badge>}
         action={owner && <Link className="btn btn-quiet" href={`/pecas/${part.id}/editar`}><Pencil size={16} aria-hidden /> Editar</Link>}
       >
-        {part.code}{part.group_name && ` · ${part.group_name}`}
+        {part.code}{part.group_name && ` · ${partName(part.group_name)}`}
       </PageHeader>
 
       <section aria-label="Preço e estoque" className="mb-5 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">

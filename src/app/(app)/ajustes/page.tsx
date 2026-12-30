@@ -27,7 +27,7 @@ export default async function SettingsPage() {
       <ul className="mb-5 grid gap-3 md:grid-cols-2 md:gap-4">
         {links.map(({ href, label, text, icon: Icon }) => (
           <li key={href}>
-            <Link href={href} className="card flex h-full items-center gap-4 px-4 py-4 transition-colors hover:border-[#a9abc0] md:px-5">
+            <Link href={href} className="card flex h-full items-center gap-4 px-4 py-4 transition-colors hover:border-[#a9abc0]">
               <IconTile><Icon size={19} strokeWidth={1.8} /></IconTile>
               <span className="flex-1"><span className="block font-semibold">{label}</span><span className="block text-sm text-muted">{text}</span></span>
               <ChevronRight size={18} aria-hidden className="shrink-0 text-muted" />
@@ -68,7 +68,7 @@ export default async function SettingsPage() {
           {technicians.length === 0 ? <Empty title="Nenhum técnico ainda" /> : (
             <ul className="divide-y divide-line">
               {technicians.map((technician) => (
-                <li key={technician.id} className="flex items-center justify-between gap-4 px-4 py-2.5 md:px-5">
+                <li key={technician.id} className="flex items-center justify-between gap-4 px-4 py-2.5">
                   <span className={technician.active ? "font-medium" : "text-muted"}>{technician.name}{!technician.active && " · fora da lista"}</span>
                   <ActionForm action={setTechnicianActive} submit={technician.active ? "Tirar da lista" : "Voltar para a lista"} quiet>
                     <input type="hidden" name="technician" value={technician.id} />

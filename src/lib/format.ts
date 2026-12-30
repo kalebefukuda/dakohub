@@ -13,11 +13,17 @@ export const formatPrice = (value: number | null) => (hasPrice(value) ? money.fo
 export const formatQuantity = (value: number) => quantity.format(value);
 export const formatDateTime = (value: string) => dateTime.format(new Date(value));
 
+/** First and last name, in two letters. */
+export function initials(name: string) {
+  const words = name.trim().split(/\s+/);
+  return `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length - 1][0] : ""}`.toUpperCase();
+}
+
 /** Without accents or capitals, to compare what people type. */
 export const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /** Short words that are not brands or codes, already without accents. */
-const words = new Set("aba aco aro aut biv cav con cx dir esq ext fio gas inf inj int ita kit lav liq mad maq med min mod new pao par pas pc pe peq plq po pop por pot rep sub sup taq te top".split(" "));
+const words = new Set("aba aco aro aut biv cav con cx dir esq ext fim fio gas inf inj int ita kit lav liq mad maq med min mod new pao par pas pc pe peq plq po pop por pot rep sub sup taq te top".split(" "));
 const joining = new Set("com da das de do dos e em na no para por sem".split(" "));
 
 /** The old system wrote the names in capitals. Only for the eyes: codes, brands and sizes stay as they are, and so does the register. */

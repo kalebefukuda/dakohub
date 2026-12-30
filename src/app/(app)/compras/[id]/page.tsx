@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Dialog } from "@/components/dialog";
 import { PurchaseEditor } from "@/components/purchase-editor";
-import { Badge, Cell, Facts, PageHeader, Panel, PanelBody, Row, RowLink, Sub, Table } from "@/components/ui";
-import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
+import { Badge, Cell, Facts, Lead, PageHeader, Panel, PanelBody, Row, RowLink, Sub, Table } from "@/components/ui";
+import { formatDateTime, formatMoney, formatQuantity, partName } from "@/lib/format";
 import { dueState, formatDay, purchaseLabels, purchaseTones } from "@/lib/purchases";
 import { formatDocument, today } from "@/lib/sales";
 import { requireOwner } from "@/lib/session";
@@ -70,14 +70,14 @@ export default async function PurchasePage({ params }: PageProps<"/compras/[id]"
       ) : (
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
           <Panel title="Itens">
-            <Table columns={[{ label: "Peça" }, { label: "Na nota", width: "w-60", wide: true }, { label: "Quantidade", width: "w-28", right: true, wide: true }, { label: "Total", width: "w-28", right: true }]}>
+            <Table columns={[{ label: "Código / Peça" }, { label: "Na nota", width: "w-60", wide: true }, { label: "Quantidade", width: "w-28", right: true, wide: true }, { label: "Total", width: "w-28", right: true }]}>
               {items.map((item) => {
                 const arrived = `${formatQuantity(item.quantity * item.pack)} ${item.parts?.unit ?? item.unit}`;
                 return (
                   <Row key={item.line} link={Boolean(item.parts)}>
                     <Cell>
                       {item.parts && item.stocked ? (
-                        <><RowLink href={`/pecas/${item.parts.id}`}>{item.parts.name}</RowLink><Sub>{item.parts.code}</Sub></>
+                        <Lead code={item.parts.code}><RowLink href={`/pecas/${item.parts.id}`}>{partName(item.parts.name)}</RowLink><Sub phone>{item.parts.code}</Sub></Lead>
                       ) : <><span className="font-medium">{item.description}</span><Sub>{item.stocked ? "Sem peça escolhida" : "Não vai para o estoque"}</Sub></>}
                       <Sub phone>{arrived}</Sub>
                     </Cell>
@@ -108,7 +108,7 @@ export default async function PurchasePage({ params }: PageProps<"/compras/[id]"
                       const state = bill.paid_on ? { label: "Paga", tone: "success" as const } : dueState(bill.due_on, today());
                       return (
                         <li key={bill.id}>
-                          <Link href={`/contas/${bill.id}`} className="flex items-center justify-between gap-3 px-4 py-3 -outline-offset-2 transition-colors hover:bg-subtle md:px-5">
+                          <Link href={`/contas/${bill.id}`} className="flex items-center justify-between gap-3 px-4 py-3 -outline-offset-2 transition-colors hover:bg-subtle">
                             <span><span className="mr-2">{formatDay(bill.due_on)}</span><Badge tone={state.tone}>{state.label}</Badge></span>
                             <span className="font-semibold tabular-nums">{formatMoney(bill.amount)}</span>
                           </Link>

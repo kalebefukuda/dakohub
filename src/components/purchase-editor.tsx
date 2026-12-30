@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, PackagePlus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { matchItems, partCost, savePurchase, type MatchedPart } from "@/app/(app)/compras/actions";
-import { formatMoney, formatQuantity, hasPrice, parseNumber } from "@/lib/format";
+import { formatMoney, formatQuantity, hasPrice, parseNumber, partName } from "@/lib/format";
 import { readInvoice } from "@/lib/invoice-xml";
 import type { PartRow } from "@/lib/parts";
 import { addDays, split, unitCost } from "@/lib/purchases";
@@ -208,7 +208,7 @@ export function PurchaseEditor({ stores, suppliers, initial }: Props) {
                   <li key={index} className={`px-4 py-4 md:px-6 ${line.stocked && !part ? "bg-warning-soft/40" : ""}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 [overflow-wrap:anywhere]">
-                        <p className="font-medium">{line.stocked && part ? part.name : line.description}{line.stocked && part && <span className="ml-2 font-normal text-muted">{part.code}</span>}</p>
+                        <p className="font-medium">{line.stocked && part ? partName(part.name) : line.description}{line.stocked && part && <span className="ml-2 font-normal text-muted">{part.code}</span>}</p>
                         {line.stocked && part && line.description !== part.name && (
                           <p className="text-sm text-muted">Na nota: {line.description}{line.supplierCode && ` (${line.supplierCode})`}</p>
                         )}

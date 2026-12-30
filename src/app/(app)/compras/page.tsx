@@ -1,8 +1,8 @@
-import { Plus, Truck } from "lucide-react";
+import { CalendarDays, Plus, ReceiptText, Tag, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Filters, Pages } from "@/components/list-controls";
-import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
+import { Badge, Cell, Empty, Initials, Lead, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
 import { purchaseLabels, purchaseTones, type PurchaseStatus } from "@/lib/purchases";
@@ -48,21 +48,25 @@ export default async function PurchasesPage({ searchParams }: PageProps<"/compra
         ) : (
           <Table
             columns={[
-              { label: "Fornecedor" },
-              { label: "Lançada em", width: "w-36", wide: true },
+              { label: "Compra / Fornecedor" },
+              { label: "Nota", width: "w-32", wide: true, icon: ReceiptText },
+              { label: "Lançada em", width: "w-40", wide: "xl", icon: CalendarDays },
               { label: "Situação", width: "w-44", wide: true },
-              { label: "Total", width: "w-32", right: true },
+              { label: "Total", width: "w-28 lg:w-32", right: true, icon: Tag },
               { label: "Abrir", width: "w-28", right: true, wide: true, silent: true },
             ]}
           >
             {purchases.map((purchase) => (
               <Row key={purchase.id} link>
                 <Cell>
-                  <RowLink href={`/compras/${purchase.id}`}>{purchase.suppliers.name}</RowLink>
-                  <Sub>Compra {purchase.number}{purchase.invoice_number && ` · nota ${purchase.invoice_number}`}</Sub>
-                  <Sub phone><Badge tone={purchaseTones[purchase.status]}>{purchaseLabels[purchase.status]}</Badge></Sub>
+                  <Lead code={purchase.number} picture={<Initials name={purchase.suppliers.name} />}>
+                    <RowLink href={`/compras/${purchase.id}`}>{purchase.suppliers.name}</RowLink>
+                    <Sub phone>Compra {purchase.number}{purchase.invoice_number && ` · nota ${purchase.invoice_number}`}</Sub>
+                    <Sub phone><Badge tone={purchaseTones[purchase.status]}>{purchaseLabels[purchase.status]}</Badge></Sub>
+                  </Lead>
                 </Cell>
-                <Cell wide muted>{formatDateTime(purchase.created_at)}</Cell>
+                <Cell wide>{purchase.invoice_number || "—"}</Cell>
+                <Cell wide="xl">{formatDateTime(purchase.created_at)}</Cell>
                 <Cell wide><Badge tone={purchaseTones[purchase.status]}>{purchaseLabels[purchase.status]}</Badge></Cell>
                 <Cell right strong>{formatMoney(purchase.total)}</Cell>
                 <Cell wide right><span aria-hidden className="btn btn-quiet btn-small">{purchase.status === "draft" ? "Conferir" : "Ver"}</span></Cell>

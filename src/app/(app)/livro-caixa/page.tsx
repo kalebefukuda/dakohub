@@ -64,7 +64,7 @@ export default async function CashBookPage({ searchParams }: PageProps<"/livro-c
                   {sessions.map((s) => {
                     const difference = s.closed_at ? sum([s.counted_amount ?? 0, -(s.expected_amount ?? 0)]) : null;
                     return (
-                      <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3.5 md:px-5">
+                      <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3.5">
                         <p>
                           Aberto por {s.opened_by} em {formatDateTime(s.opened_at)}, com {formatMoney(s.opening_amount)} de troco.
                           <span className="block text-muted">

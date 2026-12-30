@@ -100,7 +100,7 @@ export default async function OverviewPage() {
               <ul className="divide-y divide-line">
                 {tasks.map(({ icon: Icon, tone, title, text, href }) => (
                   <li key={title}>
-                    <Link href={href} className="flex items-center gap-4 px-4 py-3.5 -outline-offset-2 transition-colors hover:bg-subtle md:px-5">
+                    <Link href={href} className="flex items-center gap-4 px-4 py-3.5 -outline-offset-2 transition-colors hover:bg-subtle">
                       <IconTile tone={tone}><Icon size={19} strokeWidth={1.8} /></IconTile>
                       <span className="min-w-0 flex-1"><span className="block font-medium">{title}</span><span className="block text-sm text-muted">{text}</span></span>
                       <span aria-hidden className="shrink-0 text-sm font-medium text-accent">Abrir ›</span>

@@ -15,7 +15,7 @@ export default async function MovementsPage({ searchParams }: PageProps<"/movime
   const start = (search.page - 1) * SIZE;
   const { data, count, error } = await supabase
     .from("stock_movements")
-    .select("*, parts(code, name)", { count: "exact" })
+    .select("*, parts(code, name, photo, group_name)", { count: "exact" })
     .eq("store_id", store.id)
     .neq("kind", "import")
     .order("id", { ascending: false })
@@ -26,11 +26,11 @@ export default async function MovementsPage({ searchParams }: PageProps<"/movime
     <>
       <PageHeader title="Histórico">Tudo que mudou no estoque da {store.name}, com data e quem fez.</PageHeader>
       <Panel footer={<Pages path="/movimentos" search={search} total={count ?? 0} size={SIZE} />}>
-      {data.length ? (
-        <MovementList movements={data} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
-      ) : (
-        <Empty icon={<ArrowLeftRight size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma mudança ainda">As contagens, ajustes e trocas entre lojas aparecem aqui.</Empty>
-      )}
+        {data.length ? (
+          <MovementList movements={data} storeNames={new Map(stores.map((s) => [s.id, s.name]))} />
+        ) : (
+          <Empty icon={<ArrowLeftRight size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma mudança ainda">As contagens, ajustes e trocas entre lojas aparecem aqui.</Empty>
+        )}
       </Panel>
     </>
   );

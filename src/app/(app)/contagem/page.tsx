@@ -28,7 +28,7 @@ export default async function CountPage({ searchParams }: PageProps<"/contagem">
         Conte uma prateleira por vez. Dá para parar e continuar outro dia: a peça que falta contar continua vendendo.
       </PageHeader>
       {progress && (
-        <div className="card mb-5 px-4 py-4 md:px-5">
+        <div className="card mb-5 px-4 py-4">
           <p className="mb-2.5 flex items-baseline justify-between gap-4">
             <span className="text-muted">{formatQuantity(progress.counted)} de {formatQuantity(progress.active_parts)} peças contadas na {session.store.name}</span>
             <strong className="tabular-nums">{Math.floor(share)}%</strong>
@@ -53,7 +53,7 @@ export default async function CountPage({ searchParams }: PageProps<"/contagem">
             {rows.map((part) => (
               <CountRow
                 key={part.id}
-                part={{ id: part.id, code: part.code, name: part.name, unit: part.unit }}
+                part={{ id: part.id, code: part.code, name: part.name, unit: part.unit, photo: part.photo, group: part.group_name }}
                 store={session.store.id}
                 current={part.stock[session.store.id]?.quantity ?? 0}
               />

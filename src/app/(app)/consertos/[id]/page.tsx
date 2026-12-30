@@ -7,7 +7,7 @@ import { Dialog } from "@/components/dialog";
 import { PaymentForm } from "@/components/payment-form";
 import { PrintButton } from "@/components/print-button";
 import { Badge, Facts, Field, PageHeader, Panel, Steps } from "@/components/ui";
-import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
+import { formatDateTime, formatMoney, formatQuantity, partName } from "@/lib/format";
 import { formatPhone, statusLabels, statusTones, type RepairStatus } from "@/lib/repairs";
 import { methodLabels, sum, type PaymentMethod } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -168,7 +168,7 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
                 title="Orçamento"
                 action={canQuote && <Link className="link" href={`/consertos/${id}/orcamento`}>Alterar orçamento</Link>}
                 footer={
-                  <div className="border-t border-line bg-subtle px-4 py-4 md:px-5">
+                  <div className="border-t border-line bg-subtle px-4 py-4">
                     <p className="flex items-baseline justify-between">
                       <span className="text-muted">Total</span><span className="text-2xl font-bold tracking-[-0.03em] tabular-nums">{formatMoney(quoted)}</span>
                     </p>
@@ -177,17 +177,17 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
                 }
               >
                 {(repair.diagnosis || repair.technicians) && (
-                  <dl className="grid gap-3 border-b border-line px-4 py-4 md:px-5">
+                  <dl className="grid gap-3 border-b border-line px-4 py-4">
                     {repair.diagnosis && <Detail label="O que precisa ser feito">{repair.diagnosis}</Detail>}
                     {repair.technicians && <Detail label="Técnico">{repair.technicians.name}</Detail>}
                   </dl>
                 )}
-                <ul className="divide-y divide-line px-4 md:px-5">
+                <ul className="divide-y divide-line px-4">
                   <li className="flex justify-between gap-4 py-3"><span className="font-medium">Mão de obra</span><span className="tabular-nums">{formatMoney(repair.labor)}</span></li>
                   {items.map((item) => (
                     <li key={item.part_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
                       <span className="min-w-0 flex-1 basis-52 [overflow-wrap:anywhere]">
-                        <span className="font-medium">{item.name}</span> {item.used && <Badge tone="success">Usada</Badge>}
+                        <span className="font-medium">{partName(item.name)}</span> {item.used && <Badge tone="success">Usada</Badge>}
                         <span className="block text-sm text-muted">{item.code} · {formatQuantity(item.quantity)} {item.unit} × {formatMoney(item.unit_price)}</span>
                       </span>
                       {(status === "approved" || (status === "quoted" && item.used)) && (
@@ -230,7 +230,7 @@ export default async function RepairPage({ params }: PageProps<"/consertos/[id]"
                 ) : (
                   <>
                     <Row label="Mão de obra" value={repair.labor} />
-                    {items.map((i) => <Row key={i.part_id} label={`${formatQuantity(i.quantity)} ${i.unit} ${i.name}`} value={i.total} />)}
+                    {items.map((i) => <Row key={i.part_id} label={`${formatQuantity(i.quantity)} ${i.unit} ${partName(i.name)}`} value={i.total} />)}
                   </>
                 )}
                 <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(repair.total)}</dd></div>

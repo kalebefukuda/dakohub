@@ -1,5 +1,5 @@
 import { ReceiptText } from "lucide-react";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, partName } from "@/lib/format";
 import type { Database } from "@/lib/supabase/types";
 import { Dialog } from "./dialog";
 import { Badge, Cell, Panel, Row, RowLink, Sub, Table, type Tone } from "./ui";
@@ -36,7 +36,7 @@ export function SentOrders({ orders }: { orders: Order[] }) {
                   Pedido {order.number}{order.customer_name && ` · ${order.customer_name}`}
                 </RowLink>
                 <Sub>{formatDateTime(order.created_at)}</Sub>
-                <Sub><span className="line-clamp-2">{order.order_items.map((i) => i.name).join(", ")}</span></Sub>
+                <Sub><span className="line-clamp-2">{order.order_items.map((i) => partName(i.name)).join(", ")}</span></Sub>
                 <Sub phone><Badge tone={tone}>{label}</Badge></Sub>
               </Cell>
               <Cell wide><Badge tone={tone}>{label}</Badge></Cell>

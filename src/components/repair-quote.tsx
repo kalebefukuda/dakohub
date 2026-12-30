@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveQuote } from "@/app/(app)/consertos/actions";
-import { formatMoney, formatQuantity, hasPrice, parseNumber } from "@/lib/format";
+import { formatMoney, formatQuantity, hasPrice, parseNumber, partName } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
 import { lineTotal, sum } from "@/lib/sales";
 import type { Store } from "@/lib/session";
@@ -40,7 +40,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
   function add(part: PartRow) {
     setMessage("");
     const existing = quote.lines.find((line) => line.part === part.id);
-    if (existing?.used) return setMessage(`${part.name} já foi usada. Devolva ao estoque antes de mudar a quantidade.`);
+    if (existing?.used) return setMessage(`${partName(part.name)} já foi usada. Devolva ao estoque antes de mudar a quantidade.`);
     if (existing) return changeLine(part.id, { quantity: formatQuantity((parseNumber(existing.quantity) ?? 0) + 1) });
     change({
       lines: [...quote.lines, {
@@ -99,11 +99,11 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
                 <li key={line.part} className="py-4">
                   <div className="flex items-start justify-between gap-3">
                     <p className="min-w-0 font-medium [overflow-wrap:anywhere]">
-                      {line.name} <span className="block text-sm font-normal text-muted">{line.code}{line.used && " · já usada"}</span>
+                      {partName(line.name)} <span className="block text-sm font-normal text-muted">{line.code}{line.used && " · já usada"}</span>
                     </p>
                     {!line.used && (
                       <button
-                        aria-label={`Tirar ${line.name}`}
+                        aria-label={`Tirar ${partName(line.name)}`}
                         className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-[10px] text-muted hover:text-danger"
                         onClick={() => change({ lines: quote.lines.filter((l) => l.part !== line.part) })}
                       >
@@ -112,7 +112,7 @@ export function RepairQuote({ repair, store, stores, technicians, approvedTotal,
                     )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <Quantity name={line.name} unit={line.unit} disabled={line.used} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
+                    <Quantity name={partName(line.name)} unit={line.unit} disabled={line.used} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
                     {!line.fixedPrice && (
                       <label className="flex items-center gap-2 text-sm text-muted">
                         Preço (R$)

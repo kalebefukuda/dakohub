@@ -11,7 +11,7 @@ import { toast } from "./toaster";
 const appliances: [RegExp, LucideIcon, string][] = [
   [/lavad|lavar|tanq|centrif/, WashingMachine, "bg-[#e2f2f0] text-[#1b6f68]"],
   [/gelad|refrig|freezer|bebedouro|degelo|compressor/, Refrigerator, "bg-[#e4eefb] text-[#2a5f9e]"],
-  [/forno|microond/, Heater, "bg-[#fbe8e6] text-[#a3453a]"],
+  [/forno|micro/, Heater, "bg-[#fbe8e6] text-[#a3453a]"],
   [/fogao|fogoes|queimador|boca/, Flame, "bg-[#fdeede] text-[#a85a14]"],
   [/panela/, CookingPot, "bg-[#fbf2d6] text-[#856108]"],
   [/liquid/, Blender, "bg-[#f0e9fb] text-[#6a45a8]"],

@@ -12,10 +12,10 @@ function href(path: string, { query, filter, page }: Search) {
   return `${path}?${params}`;
 }
 
-/** Tabs over a list. The number says how many are waiting there. */
+/** One click for each part of a list. The number says how many are waiting there. */
 export function Filters({ path, search, options }: { path: string; search: Search; options: [value: string, label: string, count?: number][] }) {
   return (
-    <div className="flex min-w-0 gap-1 overflow-x-auto px-2 [scrollbar-width:none] md:px-3">
+    <div className="flex min-w-0 gap-0.5 overflow-x-auto rounded-xl bg-[#eeeff4] p-[3px] [scrollbar-width:none] sm:self-start lg:self-auto">
       {options.map(([value, label, count]) => {
         const current = search.filter === value;
         return (
@@ -23,12 +23,12 @@ export function Filters({ path, search, options }: { path: string; search: Searc
             key={value}
             href={href(path, { ...search, filter: value, page: 1 })}
             aria-current={current ? "true" : undefined}
-            className={`-mb-px flex h-12 shrink-0 items-center gap-2 border-b-2 px-2.5 text-sm font-medium transition-colors ${
-              current ? "border-accent text-accent-strong" : "border-transparent text-muted hover:text-ink"
+            className={`flex h-10 shrink-0 items-center gap-2 rounded-[9px] px-3 text-sm font-medium -outline-offset-2 transition-colors md:h-7 md:rounded-lg md:text-[13px] ${
+              current ? "bg-surface text-accent-strong shadow-[0_1px_2px_rgb(23_24_43/0.12)]" : "text-muted hover:text-ink"
             }`}
           >
             {label}
-            {Boolean(count) && <span className={`rounded-full px-2 text-xs leading-5 tabular-nums ${current ? "bg-accent-soft" : "bg-[#eeeff4]"}`}>{formatQuantity(count!)}</span>}
+            {Boolean(count) && <span className={`rounded-full px-1.5 text-[11px] font-semibold leading-[18px] tabular-nums ${current ? "bg-accent-soft" : "bg-[#dfe1ea]"}`}>{formatQuantity(count!)}</span>}
           </Link>
         );
       })}
@@ -48,7 +48,7 @@ export function Pages({ path, search, total, size }: { path: string; search: Sea
       : <Link aria-label={label} className={`${style} text-ink hover:border-[#a9abc0]`} href={href(path, { ...search, page })}><Icon size={16} aria-hidden /></Link>;
   };
   return (
-    <nav aria-label="Páginas" className="flex min-h-12 items-center justify-between gap-4 border-t border-line bg-subtle px-4 py-2 text-[13px] tabular-nums text-muted md:px-5">
+    <nav aria-label="Páginas" className="flex min-h-12 items-center justify-between gap-4 border-t border-line bg-subtle px-4 py-1.5 text-[13px] tabular-nums text-muted md:min-h-11">
       <span>{last > 1 ? `${formatQuantity(from + 1)} a ${formatQuantity(Math.min(from + size, total))} de ${formatQuantity(total)}` : `${formatQuantity(total)} no total`}</span>
       {last > 1 && (
         <span className="flex items-center gap-2">

@@ -1,10 +1,11 @@
-import { Plus, Wrench } from "lucide-react";
+import { CalendarDays, Phone, Plus, Tag, UserRound, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Filters, Pages } from "@/components/list-controls";
+import { PartPhoto } from "@/components/part-photo";
 import { SearchBox } from "@/components/search-box";
-import { Badge, Cell, Empty, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
+import { Badge, Cell, Empty, Lead, ListTop, PageHeader, Panel, Row, RowLink, Sub, Table } from "@/components/ui";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { readSearch } from "@/lib/parts";
 import { formatPhone, statusLabels, statusTones, type RepairStatus } from "@/lib/repairs";
@@ -55,7 +56,7 @@ export default async function RepairsPage({ searchParams }: PageProps<"/conserto
       <Panel
         top={
           <ListTop search={<SearchBox placeholder="Nome, telefone ou número" />}>
-            {text ? <p className="px-4 py-3 text-sm text-muted md:px-5">Procurando “{text}” em todos os consertos</p> : (
+            {text ? <p className="py-1.5 text-sm text-muted">Procurando “{text}” em todos os consertos</p> : (
               <Filters path="/consertos" search={search} options={filters.map(([value, label, list]) => [value, label, many(list)])} />
             )}
           </ListTop>
@@ -69,23 +70,28 @@ export default async function RepairsPage({ searchParams }: PageProps<"/conserto
         ) : (
           <Table
             columns={[
-              { label: "Aparelho" },
-              { label: "Cliente", width: "w-52", wide: true },
-              { label: "Chegou", width: "w-36", wide: true },
-              { label: "Situação", width: "w-40 md:w-48" },
-              { label: "Valor", width: "w-28", right: true, wide: true },
+              { label: "Conserto / Aparelho" },
+              { label: "Cliente", width: "w-52", wide: true, icon: UserRound },
+              { label: "Telefone", width: "w-40", wide: "xl", icon: Phone },
+              { label: "Chegou", width: "w-36", wide: "xl", icon: CalendarDays },
+              { label: "Situação", width: "w-44", wide: true },
+              { label: "Valor", width: "w-28", right: true, wide: true, icon: Tag },
             ]}
           >
             {repairs.map((repair) => (
               <Row key={repair.id} link>
                 <Cell>
-                  <RowLink href={`/consertos/${repair.id}`}>{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</RowLink>
-                  <Sub>Conserto {repair.number}<span className="lg:hidden"> · {repair.customer_name}</span></Sub>
+                  <Lead code={repair.number} picture={<PartPhoto name={repair.appliance} small />}>
+                    <RowLink href={`/consertos/${repair.id}`}>{repair.appliance}{repair.brand_model && ` ${repair.brand_model}`}</RowLink>
+                    <Sub phone>Conserto {repair.number} · {repair.customer_name}</Sub>
+                    <Sub phone><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Sub>
+                  </Lead>
                 </Cell>
-                <Cell wide>{repair.customer_name}{repair.customer_phone && <Sub>{formatPhone(repair.customer_phone)}</Sub>}</Cell>
-                <Cell wide muted>{formatDateTime(repair.created_at)}</Cell>
-                <Cell><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
-                <Cell wide right strong>{repair.status !== "received" && formatMoney(repair.total)}</Cell>
+                <Cell wide>{repair.customer_name}</Cell>
+                <Cell wide="xl">{repair.customer_phone ? formatPhone(repair.customer_phone) : "—"}</Cell>
+                <Cell wide="xl">{formatDateTime(repair.created_at)}</Cell>
+                <Cell wide><Badge tone={statusTones[repair.status]}>{statusLabels[repair.status]}</Badge></Cell>
+                <Cell wide right strong>{repair.status === "received" ? "—" : formatMoney(repair.total)}</Cell>
               </Row>
             ))}
           </Table>

@@ -3,12 +3,8 @@ import { PhoneNav, Screens, SideNav } from "@/components/nav";
 import { OfflineKeeper } from "@/components/offline-keeper";
 import { StoreSwitch } from "@/components/store-switch";
 import { Toaster } from "@/components/toaster";
+import { initials } from "@/lib/format";
 import { accessLabel, getSession } from "@/lib/session";
-
-const initials = (name: string) => {
-  const words = name.trim().split(/\s+/);
-  return `${words[0]?.[0] ?? ""}${words.length > 1 ? words[words.length - 1][0] : ""}`.toUpperCase();
-};
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { supabase, profile, stores, store, canSell, canReceive } = await getSession();
@@ -35,7 +31,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <Link href="/conta" aria-label="Minha conta" className="grid size-11 place-items-center md:hidden">{avatar}</Link>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1480px] px-4 pb-28 pt-5 md:px-5 md:pb-16 md:pt-6 print:p-0">
+        <main className="mx-auto w-full max-w-[1920px] px-4 pb-28 pt-4 md:px-5 md:pb-10 print:p-0">
           <OfflineKeeper access={{ user: profile.full_name, store, stores, canReceive, limited: profile.role === "employee" }} />
           {children}
         </main>

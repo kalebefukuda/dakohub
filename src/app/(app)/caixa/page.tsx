@@ -9,7 +9,7 @@ import { CloseCashForm } from "@/components/close-cash-form";
 import { Dialog } from "@/components/dialog";
 import { QueueWatcher } from "@/components/queue-watcher";
 import { Badge, Cell, Empty, Field, IconTile, PageHeader, Panel, Row, RowLink, Stats, Sub, Table } from "@/components/ui";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, partName } from "@/lib/format";
 import { statusLabels, statusTones } from "@/lib/repairs";
 import { isDrawerOnly, sum, type PaymentMethod } from "@/lib/sales";
 import { getSession } from "@/lib/session";
@@ -31,9 +31,9 @@ export default async function CashierPage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-md pt-4 md:pt-14">
-        <section className="card p-6 md:p-8">
+        <section className="card rounded-[20px] p-6 md:p-8">
           <span className="mb-5 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent"><Wallet size={26} strokeWidth={1.7} aria-hidden /></span>
-          <h1 className="text-[22px] font-semibold tracking-[-0.03em]">O caixa da {store.name} está fechado</h1>
+          <h1 className="text-xl font-semibold tracking-[-0.03em]">O caixa da {store.name} está fechado</h1>
           <p className="mb-6 mt-1 text-muted">Conte o dinheiro que está na gaveta e abra o caixa para começar a receber.</p>
           <ActionForm action={openCash} submit="Abrir caixa" block>
             <input type="hidden" name="store" value={store.id} />
@@ -97,7 +97,7 @@ export default async function CashierPage() {
                       <span className="hidden sm:block"><IconTile><ShoppingCart size={18} strokeWidth={1.8} /></IconTile></span>
                       <span className="min-w-0">
                         <RowLink href={`/caixa/${order.id}`}>Pedido {order.number}{order.customer_name && ` · ${order.customer_name}`}</RowLink>
-                        <Sub>{order.order_items.map((i) => i.name).join(", ")}</Sub>
+                        <Sub>{order.order_items.map((i) => partName(i.name)).join(", ")}</Sub>
                         <Sub phone>{order.seller_name}</Sub>
                       </span>
                     </span>
