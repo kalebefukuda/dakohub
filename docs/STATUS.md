@@ -137,7 +137,7 @@ Looked up on 2026-12-28. Confirm with accounting before relying on it.
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261226120000` are applied online; `20261230120000` (customers) waits for Kalebe to run it. For a new one:
+All migrations in `supabase/migrations` up to `20261230120000` are applied online. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:
