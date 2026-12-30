@@ -10,6 +10,8 @@ export type OrderInput = {
   store: number;
   items: { part_id: string; quantity: number; source_store_id: number; unit_price: number | null }[];
   discount: number;
+  /** Someone from the register. The database then uses the name and the document from there. */
+  customer: string | null;
   customerName: string;
   customerDocument: string;
   technician: boolean;
@@ -27,6 +29,7 @@ export async function saveOrder(input: OrderInput): Promise<{ ok: boolean; messa
     p_customer_name: input.customerName,
     p_customer_document: document,
     p_technician: input.technician,
+    p_customer: input.customer ?? undefined,
   });
   if (error) return failure(error)!;
   revalidatePath("/", "layout");

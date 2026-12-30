@@ -139,6 +139,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customers": {
+                  Row: {
+                    "created_at": string,"created_by": string,"document": string | null,"id": string,"name": string,"phone": string | null,"search_text": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"document"?: string | null,"id"?: string,"name": string,"phone"?: string | null,"search_text"?: never
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"document"?: string | null,"id"?: string,"name"?: string,"phone"?: string | null,"search_text"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"invoices": {
                   Row: {
                     "blocked_parts": (string)[],"created_at": string,"order_id": string,"status": Database["public"]['Enums']["invoice_status"],"store_id": number
@@ -199,17 +213,23 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cashier_id": string | null,"cashier_name": string | null,"created_at": string,"customer_document": string | null,"customer_name": string | null,"discount": number,"id": string,"number": number,"offline_sold_at": string | null,"paid_at": string | null,"review": (string)[],"seller_id": string | null,"seller_name": string,"status": Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician": boolean,"total": number
+                    "cancel_reason": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"cashier_id": string | null,"cashier_name": string | null,"created_at": string,"customer_document": string | null,"customer_id": string | null,"customer_name": string | null,"discount": number,"id": string,"number": number,"offline_sold_at": string | null,"paid_at": string | null,"review": (string)[],"seller_id": string | null,"seller_name": string,"status": Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician": boolean,"total": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id": string,"number"?: never,"offline_sold_at"?: string | null,"paid_at"?: string | null,"review"?: (string)[],"seller_id"?: string | null,"seller_name": string,"status"?: Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician"?: boolean,"total": number
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount"?: number,"id": string,"number"?: never,"offline_sold_at"?: string | null,"paid_at"?: string | null,"review"?: (string)[],"seller_id"?: string | null,"seller_name": string,"status"?: Database["public"]['Enums']["order_status"],"store_id": number,"subtotal": number,"technician"?: boolean,"total": number
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_name"?: string | null,"discount"?: number,"id"?: string,"number"?: never,"offline_sold_at"?: string | null,"paid_at"?: string | null,"review"?: (string)[],"seller_id"?: string | null,"seller_name"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: number,"subtotal"?: number,"technician"?: boolean,"total"?: number
+                    "cancel_reason"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"cashier_id"?: string | null,"cashier_name"?: string | null,"created_at"?: string,"customer_document"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"discount"?: number,"id"?: string,"number"?: never,"offline_sold_at"?: string | null,"paid_at"?: string | null,"review"?: (string)[],"seller_id"?: string | null,"seller_name"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: number,"subtotal"?: number,"technician"?: boolean,"total"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "orders_store_id_fkey"
       columns: ["store_id"]
 isOneToOne: false
@@ -571,6 +591,9 @@ isOneToOne: false
 "count_stock":
 { Args: { "p_note"?: string,"p_part": string,"p_quantity": number,"p_store": number }; Returns: number
                            },
+"delete_customer":
+{ Args: { "p_customer": string }; Returns: undefined
+                           },
 "deliver_repair":
 { Args: { "p_payments": Json,"p_repair": string,"p_total": number }; Returns: undefined
                            },
@@ -616,8 +639,11 @@ isOneToOne: false
 "save_bill":
 { Args: { "p_amount": number,"p_description": string,"p_due_on": string,"p_id"?: string,"p_store": number,"p_supplier_name"?: string }; Returns: undefined
                            },
+"save_customer":
+{ Args: { "p_document"?: string,"p_id"?: string,"p_name": string,"p_phone"?: string }; Returns: string
+                           },
 "save_order":
-{ Args: { "p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number,"p_technician"?: boolean }; Returns: number
+{ Args: { "p_customer"?: string,"p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number,"p_technician"?: boolean }; Returns: number
                            },
 "save_part":
 { Args: { "p_active": boolean,"p_barcode": string,"p_code": string,"p_cost": number,"p_group": string,"p_id": string,"p_manufacturer_code": string,"p_name": string,"p_notes": string,"p_price": number,"p_unit": string }; Returns: string
@@ -630,6 +656,11 @@ isOneToOne: false
                            },
 "save_repair_quote":
 { Args: { "p_diagnosis": string,"p_items": Json,"p_labor": number,"p_repair": string,"p_technician"?: number }; Returns: undefined
+                           },
+"search_customers":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: {
+              "document": string,"id": string,"last_purchase_at": string,"name": string,"phone": string,"total": number
+            }[]
                            },
 "search_parts":
 { Args: { "p_filter"?: string,"p_groups"?: (string)[],"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_sort"?: string,"p_store"?: number }; Returns: {

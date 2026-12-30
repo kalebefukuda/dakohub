@@ -1,5 +1,5 @@
 import {
-  ArrowLeftRight, BookOpen, ClipboardCheck, House, Landmark, Package, Percent, Receipt, Settings, ShoppingCart, Truck, UserRound, Wallet, Warehouse, Wrench,
+  ArrowLeftRight, BookOpen, ClipboardCheck, House, Landmark, Package, Percent, Receipt, Settings, ShoppingCart, Truck, UserRound, Users, Wallet, Warehouse, Wrench,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "./session";
@@ -24,6 +24,7 @@ const items: NavItem[] = [
   { href: "/contagem", label: "Contagem", icon: ClipboardCheck, roles: staff, group: "Estoque" },
   { href: "/movimentos", label: "Histórico", icon: ArrowLeftRight, roles: [...staff, "accountant"], group: "Estoque" },
   { href: "/consertos", label: "Consertos", icon: Wrench, roles: staff },
+  { href: "/clientes", label: "Clientes", icon: Users, roles: staff },
   { href: "/compras", label: "Compras", icon: Truck, roles: ["owner"] },
   { href: "/contas", label: "Contas a pagar", icon: Receipt, roles: ["owner"], group: "Financeiro" },
   { href: "/livro-caixa", label: "Livro caixa", icon: BookOpen, roles: ["owner", "accountant"], group: "Financeiro" },

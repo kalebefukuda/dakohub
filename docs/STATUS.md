@@ -42,6 +42,9 @@ White page, thin lines and one accent (the brand blue). The sign-in screen is th
 - The owner's home lists what is waiting for a person, each line with a link. What is at zero does not show up.
 - Selling (`/vender`) is the exception: it goes from edge to edge (`data-counter`), opens full of parts, and only the lists scroll.
   On a phone the list and the order take turns.
+- A line of the order only says where the part leaves from when it is **not** the store in use, or when the store has too few. Otherwise
+  "Pegar na Filial" shows up with the mouse over the line. With one left, the minus of `Quantity` is the bin.
+- The customer is picked in `CustomerSheet`, which slides over the order: search, register, or use a name or document only for that order.
 - Filters over that list are `FilterMenu`: one button each, which shows what is chosen, as in LíderHub. Kalebe turned down
   a column of groups, loose checkboxes and a view of cards with photos. Both stores' stock stays in sight.
 - On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
@@ -90,6 +93,13 @@ Accounting (holds steps 5 and 6). On 2026-12-28 Kalebe had sent the ones on card
 - Confirm the tax regime. The data from Infopoint uses codes 102 and 500, which only exist in Simples Nacional. What changes with IBS/CBS?
 - Some receipts today seem to join several paper sales. Is that so, and what should happen? DakoHub makes one per sale.
 
+## Customers
+
+- One register for both stores, seen by the owner and employees. The accountant does not see it. Anyone at the counter registers or corrects; only the owner erases.
+- An order with a registered customer takes the name and the document from the register, and keeps its own copy. Offline sales have only the typed name and document.
+- Nothing about discount for a customer was decided. Kalebe said it may come later.
+- Repairs still have their own name and phone, not linked to the register.
+
 ## Real invoices: what is known
 
 Looked up on 2026-12-28. Confirm with accounting before relying on it.
@@ -124,7 +134,7 @@ Looked up on 2026-12-28. Confirm with accounting before relying on it.
 
 ### Changing the online database
 
-All migrations in `supabase/migrations` up to `20261226120000` are applied online. For a new one:
+All migrations in `supabase/migrations` up to `20261226120000` are applied online; `20261230120000` (customers) waits for Kalebe to run it. For a new one:
 
 1. Create `supabase/migrations/<timestamp>_<name>.sql` and its test, then run `npm run db:reset && npm run db:types && npm run test:db`.
 2. Give Kalebe the same SQL to paste in the Supabase **SQL Editor** and run, wrapped so it is all or nothing and leaves a record:

@@ -8,9 +8,9 @@ const accountant = { role: "accountant", canSell: false, canReceive: false } as 
 const labels = (access: Parameters<typeof navTree>[0]) => navTree(access).map((e) => e.label);
 
 test("the menu folds the groups and hides what the person cannot use", () => {
-  expect(labels(owner)).toEqual(["Início", "Vender", "Caixa", "Estoque", "Consertos", "Compras", "Financeiro", "Ajustes"]);
-  expect(labels(seller)).toEqual(["Vender", "Estoque", "Consertos"]);
-  expect(labels(cashier)).toEqual(["Caixa", "Estoque", "Consertos", "Livro caixa"]);
+  expect(labels(owner)).toEqual(["Início", "Vender", "Caixa", "Estoque", "Consertos", "Clientes", "Compras", "Financeiro", "Ajustes"]);
+  expect(labels(seller)).toEqual(["Vender", "Estoque", "Consertos", "Clientes"]);
+  expect(labels(cashier)).toEqual(["Caixa", "Estoque", "Consertos", "Clientes", "Livro caixa"]);
   expect(labels(accountant)).toEqual(["Início", "Estoque", "Financeiro"]);
 });
 

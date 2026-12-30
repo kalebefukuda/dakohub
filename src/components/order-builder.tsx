@@ -1,19 +1,20 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, Minus, PackageSearch, Plus, Search, ShoppingCart, Trash2 } from "lucide-react";
+import { ChevronLeft, Minus, PackageSearch, Plus, Search, ShoppingCart, Store as StoreIcon, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ComponentProps, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { saveOrder } from "@/app/(app)/vender/actions";
 import { formatMoney, formatPrice, formatQuantity, hasPrice, parseNumber, partName } from "@/lib/format";
 import type { PartRow } from "@/lib/parts";
 import { lineTotal, percentOf, sum } from "@/lib/sales";
 import type { Store } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
+import { CustomerButton, CustomerSheet, type OrderCustomer } from "./customer-picker";
 import { PartCatalog } from "./part-catalog";
 import { PartPhoto } from "./part-photo";
 import { toast } from "./toaster";
-import { Empty, Field, Panel, StockCount } from "./ui";
+import { Empty, Panel, StockCount } from "./ui";
 
 export type CartLine = {
   part: string;
@@ -28,9 +29,11 @@ export type CartLine = {
   /** Only to recognize the part. */
   photo?: string | null;
   group?: string | null;
+  /** By store id, when the part came in. Only to say that there is not enough here. */
+  stock?: Record<string, number>;
 };
 
-type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean; customerName: string; customerDocument: string };
+type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean } & OrderCustomer;
 export type OrderToSend = Parameters<typeof saveOrder>[0];
 type Search = (query: string, store: number) => Promise<PartRow[] | null>;
 /** Without internet, the search uses the copy on the device and the order goes straight to payment. */
@@ -45,7 +48,7 @@ type Props = {
 
 const draftKey = (store: number) => `pedido-${store}`;
 export const forgetDraft = (store: number) => localStorage.removeItem(draftKey(store));
-const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerName: "", customerDocument: "" });
+const newDraft = (): Draft => ({ id: crypto.randomUUID(), lines: [], discount: "", technician: false, customerId: null, customerName: "", customerDocument: "" });
 const unitPrice = (line: CartLine) => (hasPrice(line.price) ? line.price : parseNumber(line.typedPrice));
 
 export function OrderBuilder({ store, stores, technicianDiscount, after, editing, offline, counter }: Props) {
@@ -57,6 +60,9 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
   /** On a phone only one of the two fits. */
   const [showOrder, setShowOrder] = useState(Boolean(editing));
   const [sent, setSent] = useState(0);
+  /** Each time it opens is a new turn, so it never shows the last search. */
+  const [customers, setCustomers] = useState({ open: false, turn: 0 });
+  const customerButton = useRef<HTMLDivElement>(null);
   const last = useRef<HTMLLIElement>(null);
   const storageKey = draftKey(store.id);
 
@@ -83,9 +89,10 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
   function add(part: PartRow) {
     if (!draft) return;
     setMessage("");
+    const stock = Object.fromEntries(Object.entries(part.stock).map(([id, { quantity }]) => [id, quantity]));
     const existing = draft.lines.find((line) => line.part === part.id);
     if (existing) {
-      changeLine(part.id, { quantity: formatQuantity((parseNumber(existing.quantity) ?? 0) + 1) });
+      changeLine(part.id, { quantity: formatQuantity((parseNumber(existing.quantity) ?? 0) + 1), stock });
       return;
     }
     const here = part.stock[store.id]?.quantity ?? 0;
@@ -96,12 +103,18 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
         {
           part: part.id, code: part.code, name: part.name, unit: part.unit, price: part.price,
           typedPrice: "", quantity: "1", source: here <= 0 && elsewhere ? elsewhere.id : store.id,
-          photo: part.photo, group: part.group_name,
+          photo: part.photo, group: part.group_name, stock,
         },
       ],
     });
     requestAnimationFrame(() => last.current?.scrollIntoView({ block: "nearest" }));
   }
+
+  const closeCustomers = () => {
+    setCustomers({ ...customers, open: false });
+    // After the button is back on the screen.
+    requestAnimationFrame(() => customerButton.current?.querySelector("button")?.focus({ preventScroll: true }));
+  };
 
   const subtotal = sum((draft?.lines ?? []).map((line) => lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0)));
   const automatic = draft?.technician ? percentOf(subtotal, technicianDiscount) : 0;
@@ -118,7 +131,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     }));
     const order: OrderToSend = {
       id: draft!.id, store: store.id, items, discount,
-      customerName: draft!.customerName, customerDocument: draft!.customerDocument,
+      customer: draft!.customerId ?? null, customerName: draft!.customerName, customerDocument: draft!.customerDocument,
       technician: draft!.technician,
     };
     setNoConnection(false);
@@ -146,8 +159,9 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       aria-label="Pedido"
       className={`${showOrder ? "" : "max-lg:hidden"} ${counter
         ? "flex flex-col max-lg:flex-1 lg:my-4 lg:mr-4 lg:min-h-0 lg:w-[364px] lg:shrink-0 lg:rounded-[20px] lg:border"
-        : "rounded-[20px] border lg:sticky lg:top-20"} overflow-hidden border-line bg-canvas`}
+        : "rounded-[20px] border lg:sticky lg:top-20"} relative overflow-clip border-line bg-canvas`}
     >
+      <div inert={customers.open} className="contents">
       <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 px-4 pb-1 pt-2">
         <h2 className="section-title whitespace-nowrap">{editing ? `Pedido ${editing.number}` : "Pedido"}{items > 0 && <span className="ml-2 text-sm font-normal text-muted">{items === 1 ? "1 peça" : `${items} peças`}</span>}</h2>
         {counter?.action}
@@ -156,52 +170,19 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
         <div className="my-auto pb-14"><Empty icon={<ShoppingCart size={22} strokeWidth={1.8} aria-hidden />} title="Nenhuma peça ainda">Toque em uma peça da lista.</Empty></div>
       ) : (
         <>
-          <ul className={`grid content-start gap-2 px-3 pb-3 pt-1 lg:overflow-y-auto ${counter ? "lg:min-h-0 lg:flex-1" : "lg:max-h-[calc(100dvh-520px)] lg:min-h-32"}`}>
-            {draft.lines.map((line) => (
-              <li key={line.part} className="rounded-xl border border-line bg-surface p-3">
-                <div className="flex items-start gap-2.5">
-                  <span className="size-9 shrink-0 overflow-hidden rounded-lg ring-1 ring-line"><PartPhoto photo={line.photo} name={line.name} group={line.group} small /></span>
-                  <p className="min-w-0 flex-1 text-[13px] font-medium leading-snug [overflow-wrap:anywhere]">
-                    {partName(line.name)} <span className="block text-xs font-normal text-muted">{line.code}{hasPrice(line.price) && ` · ${formatMoney(line.price)} por ${line.unit}`}</span>
-                  </p>
-                  <p className="text-sm font-semibold tabular-nums">{formatMoney(lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0))}</p>
-                </div>
-                {!hasPrice(line.price) && (
-                  <label className="mt-2 flex items-center gap-2 text-sm text-muted">
-                    Preço (R$)
-                    <input
-                      className="field w-28 text-ink" inputMode="decimal" value={line.typedPrice}
-                      onChange={(e) => changeLine(line.part, { typedPrice: e.target.value })}
-                    />
-                  </label>
-                )}
-                <div className="mt-2.5 flex items-center gap-2">
-                  <Quantity name={partName(line.name)} unit={line.unit} value={line.quantity} onChange={(quantity) => changeLine(line.part, { quantity })} />
-                  <label className="relative flex items-center whitespace-nowrap text-[13px] text-muted">
-                    <span className="sr-only">Loja de onde a peça</span> sai de
-                    <ChevronDown size={13} aria-hidden className="pointer-events-none absolute right-1.5" />
-                    <select
-                      className="h-9 appearance-none rounded-lg bg-transparent pl-1.5 pr-6 font-medium text-ink hover:bg-subtle" value={line.source}
-                      onChange={(e) => changeLine(line.part, { source: Number(e.target.value) })}
-                    >
-                      {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                    </select>
-                  </label>
-                  <button
-                    type="button" aria-label={`Tirar ${partName(line.name)}`}
-                    className="-mr-1 ml-auto grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-soft hover:text-danger md:size-9"
-                    onClick={() => change({ lines: draft.lines.filter((l) => l.part !== line.part) })}
-                  >
-                    <Trash2 size={16} strokeWidth={1.8} aria-hidden />
-                  </button>
-                </div>
-              </li>
-            ))}
-            {/* The last part added is always in sight. */}
-            <li ref={last} aria-hidden />
-          </ul>
-          <div className="grid shrink-0 border-t border-line px-4 py-2">
-            <div className="flex items-center justify-between gap-3">
+          <div className={`px-3 pb-3 pt-1 ${counter ? "lg:min-h-0 lg:flex-1" : ""}`}>
+            <ul className={`divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface lg:overflow-y-auto ${counter ? "lg:max-h-full" : "lg:max-h-[max(240px,calc(100dvh-480px))]"}`}>
+              {draft.lines.map((line, index) => (
+                <OrderLine
+                  key={line.part} line={line} store={store} stores={stores} ref={index === draft.lines.length - 1 ? last : undefined}
+                  onChange={(values) => changeLine(line.part, values)} onRemove={() => change({ lines: draft.lines.filter((l) => l.part !== line.part) })}
+                />
+              ))}
+            </ul>
+          </div>
+          <div className="grid shrink-0 gap-1 border-t border-line px-3 pb-2 pt-3">
+            <div ref={customerButton}><CustomerButton customer={draft} onOpen={() => setCustomers({ open: true, turn: customers.turn + 1 })} onChange={change} /></div>
+            <div className="flex items-center justify-between gap-3 px-1">
               <label className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium">
                 <input
                   type="checkbox" className="size-[18px] accent-accent" checked={draft.technician}
@@ -217,17 +198,6 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
                 />
               </label>
             </div>
-            <details open={Boolean(draft.customerName || draft.customerDocument) || undefined}>
-              <summary className="flex min-h-9 items-center text-sm font-medium text-accent">Colocar nome ou CPF do cliente</summary>
-              <div className="mb-2 mt-1 grid grid-cols-2 gap-3">
-                <Field label="Nome">
-                  <input className="field" autoComplete="off" value={draft.customerName} onChange={(e) => change({ customerName: e.target.value })} />
-                </Field>
-                <Field label="CPF ou CNPJ">
-                  <input className="field" autoComplete="off" value={draft.customerDocument} onChange={(e) => change({ customerDocument: e.target.value })} />
-                </Field>
-              </div>
-            </details>
           </div>
           <div className="brand-panel m-3 mt-0 shrink-0 rounded-2xl p-4">
             <p className="mb-3.5 flex items-baseline justify-between">
@@ -243,6 +213,11 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       {editing && <Link className="grid min-h-11 shrink-0 place-items-center border-t border-line text-sm font-medium text-muted hover:text-ink" href={after}>Voltar sem salvar</Link>}
       {message && <p role="alert" className="px-4 pb-3 text-sm font-medium text-danger">{message}</p>}
       {noConnection && !editing && <a className="btn btn-quiet mx-3 mb-3" href="/sem-internet">Vender sem internet</a>}
+      </div>
+      <CustomerSheet
+        {...customers} chosen={draft?.customerId} offline={Boolean(offline)} onClose={closeCustomers}
+        onChoose={(customer) => { change(customer); closeCustomers(); }}
+      />
     </section>
   );
 
@@ -268,22 +243,88 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
   );
 }
 
+type LineProps = {
+  line: CartLine; store: Store; stores: Store[]; ref?: Ref<HTMLLIElement>;
+  onChange: (values: Partial<CartLine>) => void; onRemove: () => void;
+};
+
+/** A part on the order. Where it leaves from only shows up when it is not from this store, or when it may have to be. */
+function OrderLine({ line, store, stores, ref, onChange, onRemove }: LineProps) {
+  const name = partName(line.name);
+  const quantity = parseNumber(line.quantity) ?? 0;
+  const from = stores.find((s) => s.id === line.source);
+  const away = from && from.id !== store.id ? from : null;
+  const here = line.stock?.[store.id] ?? 0;
+  const other = stores.find((s) => s.id !== store.id && (line.stock?.[s.id] ?? 0) > 0);
+  const short = !away && line.stock && other && here < quantity;
+  return (
+    <li ref={ref} className="rise group/line flex gap-3 p-3">
+      <span className="size-11 shrink-0 overflow-hidden rounded-[10px] ring-1 ring-line"><PartPhoto photo={line.photo} name={line.name} group={line.group} small /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-medium leading-snug [overflow-wrap:anywhere]">{name}</p>
+        <div className="flex min-h-5 items-center justify-between gap-2 text-xs text-muted">
+          {/* With only one, the price is already on the right. */}
+          <span>{line.code}{hasPrice(line.price) && quantity !== 1 && ` · ${formatMoney(line.price)} ${line.unit === "UN" ? "cada" : `por ${line.unit}`}`}</span>
+          {!away && !short && other && (
+            <button
+              type="button" onClick={() => onChange({ source: other.id })} aria-label={`Pegar ${name} na ${other.name}`}
+              className="-my-2 shrink-0 py-2 font-medium transition-opacity hover:text-accent focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/line:opacity-100"
+            >
+              Pegar na {other.name}
+            </button>
+          )}
+        </div>
+        {away && (
+          <p className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-warning-soft px-2 text-xs font-medium text-warning">
+            <StoreIcon size={13} aria-hidden className="shrink-0" /> <span className="flex-1 py-1">Sai da {away.name}</span>
+            <button type="button" onClick={() => onChange({ source: store.id })} aria-label={`Pegar ${name} na ${store.name}`} className="-my-2 py-2.5 underline-offset-2 hover:underline">Trocar</button>
+          </p>
+        )}
+        {short && (
+          <p className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-subtle px-2 text-xs text-muted">
+            <span className="flex-1 py-1">{here > 0 ? `Só tem ${formatQuantity(here)} aqui` : "Não tem aqui"}</span>
+            <button type="button" onClick={() => onChange({ source: other.id })} aria-label={`Pegar ${name} na ${other.name}`} className="-my-2 py-2.5 font-medium text-accent underline-offset-2 hover:underline">
+              Pegar na {other.name} ({formatQuantity(line.stock![other.id])})
+            </button>
+          </p>
+        )}
+        {!hasPrice(line.price) && (
+          <label className="mt-2 flex items-center justify-between gap-2 text-[13px] text-muted">
+            Preço (R$)
+            <input className="field control w-24 text-right text-ink" inputMode="decimal" value={line.typedPrice} onChange={(e) => onChange({ typedPrice: e.target.value })} />
+          </label>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <Quantity name={name} unit={line.unit} value={line.quantity} onChange={(next) => onChange({ quantity: next })} onRemove={onRemove} />
+          <p className="text-[15px] font-semibold tracking-[-0.01em] tabular-nums">{formatMoney(lineTotal(quantity, unitPrice(line) ?? 0))}</p>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+type QuantityProps = {
+  name: string; unit: string; value: string; onChange: (value: string) => void; disabled?: boolean;
+  /** With it, one less than one takes the part out. */
+  onRemove?: () => void;
+};
+
 /** One tap for one more or one less, and the field for the rest, such as 2,5 meters. */
-export function Quantity({ name, unit, value, onChange, disabled }: { name: string; unit: string; value: string; onChange: (value: string) => void; disabled?: boolean }) {
+export function Quantity({ name, unit, value, onChange, disabled, onRemove }: QuantityProps) {
   const number = parseNumber(value) ?? 0;
+  const button = "grid size-10 place-items-center rounded-lg text-muted transition-colors disabled:opacity-40 md:size-7 md:rounded-md";
   const step = (to: number, label: string, icon: ReactNode) => (
-    <button
-      type="button" aria-label={`${label} ${name}`} disabled={disabled || to <= 0} onClick={() => onChange(formatQuantity(to))}
-      className="grid size-10 place-items-center text-muted hover:text-ink disabled:opacity-40 md:size-9"
-    >
+    <button type="button" aria-label={`${label} ${name}`} disabled={disabled || to <= 0} onClick={() => onChange(formatQuantity(to))} className={`${button} enabled:hover:bg-surface enabled:hover:text-ink enabled:hover:shadow-sm`}>
       {icon}
     </button>
   );
   return (
-    <span className="flex items-center rounded-[10px] border border-[#d3d4e0] bg-surface">
-      {step(number - 1, "Menos um de", <Minus size={15} aria-hidden />)}
+    <span className="inline-flex items-center rounded-[10px] bg-[#eeeff4] p-0.5">
+      {onRemove && number <= 1
+        ? <button type="button" aria-label={`Tirar ${name}`} onClick={onRemove} className={`${button} hover:bg-danger-soft hover:text-danger`}><Trash2 size={15} strokeWidth={1.8} aria-hidden /></button>
+        : step(number - 1, "Menos um de", <Minus size={15} aria-hidden />)}
       <input
-        className="h-10 w-11 bg-transparent text-center text-[16px] font-semibold tabular-nums disabled:text-muted md:h-9 md:text-sm" inputMode="decimal" disabled={disabled}
+        className="h-10 w-11 rounded-md bg-transparent text-center text-[16px] font-semibold tabular-nums focus-visible:bg-surface focus-visible:outline-offset-0 disabled:text-muted md:h-7 md:w-10 md:text-[13px]" inputMode="decimal" disabled={disabled}
         aria-label={`Quantidade (${unit}) de ${name}`} value={value} onChange={(e) => onChange(e.target.value)}
       />
       {step(number + 1, "Mais um de", <Plus size={15} aria-hidden />)}
