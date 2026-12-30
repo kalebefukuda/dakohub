@@ -23,13 +23,19 @@ Receipts are simulated and have no fiscal value. The store does not use the syst
 
 ## Look
 
-Gray page with white blocks, and one accent (the brand blue). Tokens are in `src/app/globals.css`; the pieces are in `src/components/ui.tsx`.
+White page, thin lines and one accent (the brand blue). The sign-in screen is the model. Tokens are in `src/app/globals.css`; the pieces are in `src/components/ui.tsx`.
 
 - Space on the screen comes first. On a computer the side menu (`src/lib/nav.ts`) is always narrow: icon with a small name, and over it only the logo.
 - The top bar says where the person is (`Screens`), the cash state and the store, and has room for what comes later. Both stores are in sight and
   one click changes it (`StoreSwitch`); the choice applies to every screen. Kalebe turned down the store in the side menu, under the logo.
 - An item with more than one screen (Estoque, Financeiro) opens the first, and the others are beside it in the top bar.
 - Every screen is a `PageHeader` with its main button, then `Panel` blocks. `Table` and `Empty` go inside a `Panel`; search and filters go in its `ListTop`.
+- Every list is the same table: 36 px header with an icon per column (`Column.icon`), column lines and compact rows. The first cell is `Lead`
+  (`Code`, picture, name); stock is `StockCount`, and a person or supplier gets `Initials`. `Filters` is one row of joined buttons, and a search
+  or filter button has the `control` size.
+- A part without a photo shows a tinted icon of its appliance (`PartPhoto`), guessed from the name and then the group. It is only a picture.
+- The old system wrote names all in capitals. `partName` makes them easier to read **on the screen only**; the database keeps the original.
+- `brand-panel` is the blue block of the sign-in screen. It holds the total to send or receive, and nothing else.
 - A short form, a payment or anything that cancels opens in a `Dialog`. Only long forms get their own page.
 - Work with an order to it (purchase, repair) shows `Steps`, and always one clear next button.
 - A choice with few options is `Choices`, not a list to open. A finished action says so with `toast`; `ActionForm` already does it.
@@ -39,6 +45,7 @@ Gray page with white blocks, and one accent (the brand blue). Tokens are in `src
 - Filters over that list are `FilterMenu`: one button each, which shows what is chosen, as in LíderHub. Kalebe turned down
   a column of groups, loose checkboxes and a view of cards with photos. Both stores' stock stays in sight.
 - On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
+  A column that does not fit a small computer either is `wide="xl"`.
 
 ## Plan
 
