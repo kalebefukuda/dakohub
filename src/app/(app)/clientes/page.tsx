@@ -32,7 +32,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/client
         title="Clientes"
         action={
           <>
-            <div className="max-sm:basis-full sm:w-[280px]"><SearchBox placeholder="Nome, telefone ou CPF" /></div>
+            <div className="max-sm:basis-full! max-sm:px-0! sm:w-[280px]"><SearchBox placeholder="Nome, telefone ou CPF" /></div>
             <Dialog className="btn btn-primary" trigger={<><Plus size={18} aria-hidden /> Novo cliente</>} title="Novo cliente" icon={<UserRound size={19} aria-hidden />}>
               <ActionForm action={saveCustomer} submit="Cadastrar cliente"><CustomerFields /></ActionForm>
             </Dialog>
