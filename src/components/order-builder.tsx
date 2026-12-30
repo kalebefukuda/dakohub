@@ -34,7 +34,8 @@ export type CartLine = {
 };
 
 type Draft = { id: string; lines: CartLine[]; discount: string; technician: boolean } & OrderCustomer;
-export type OrderToSend = Parameters<typeof saveOrder>[0];
+/** Without internet the customer has no id, only what was typed. */
+export type OrderToSend = Omit<Parameters<typeof saveOrder>[0], "customer"> & { customerName: string; customerDocument: string };
 type Search = (query: string, store: number) => Promise<PartRow[] | null>;
 /** Without internet, the search uses the copy on the device and the order goes straight to payment. */
 type Offline = { search: Search; receive: (order: OrderToSend, subtotal: number, total: number) => string };
@@ -61,8 +62,9 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
   const [showOrder, setShowOrder] = useState(Boolean(editing));
   const [sent, setSent] = useState(0);
   /** Each time it opens is a new turn, so it never shows the last search. */
-  const [customers, setCustomers] = useState({ open: false, turn: 0 });
+  const [customers, setCustomers] = useState({ open: false, turn: 0, missing: false, onward: false });
   const customerButton = useRef<HTMLDivElement>(null);
+  const sendButton = useRef<HTMLButtonElement>(null);
   const last = useRef<HTMLLIElement>(null);
   const storageKey = draftKey(store.id);
 
@@ -110,11 +112,19 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
     requestAnimationFrame(() => last.current?.scrollIntoView({ block: "nearest" }));
   }
 
-  const closeCustomers = () => {
-    setCustomers({ ...customers, open: false });
-    // After the button is back on the screen.
-    requestAnimationFrame(() => customerButton.current?.querySelector("button")?.focus({ preventScroll: true }));
-  };
+  /** Every order has one. An order from before the register may have only a name, which is not enough. */
+  const customer = draft && (draft.customerId || (offline && draft.customerName && draft.customerDocument)) ? draft : null;
+  const openCustomers = (missing: boolean) => setCustomers({ open: true, turn: customers.turn + 1, missing, onward: false });
+  function closeCustomers(chosen?: OrderCustomer) {
+    if (chosen) change({ customerId: null, ...chosen });
+    setCustomers({ ...customers, open: false, onward: customers.missing && Boolean(chosen) });
+  }
+
+  // Whoever was sending the order goes on from there. Not before the order is back on the screen, or it takes no focus.
+  useEffect(() => {
+    if (customers.open || customers.turn === 0) return;
+    (customers.onward ? sendButton.current : customerButton.current?.querySelector("button"))?.focus({ preventScroll: true });
+  }, [customers]);
 
   const subtotal = sum((draft?.lines ?? []).map((line) => lineTotal(parseNumber(line.quantity) ?? 0, unitPrice(line) ?? 0)));
   const automatic = draft?.technician ? percentOf(subtotal, technicianDiscount) : 0;
@@ -129,17 +139,15 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       source_store_id: line.source,
       unit_price: unitPrice(line),
     }));
-    const order: OrderToSend = {
-      id: draft!.id, store: store.id, items, discount,
-      customer: draft!.customerId ?? null, customerName: draft!.customerName, customerDocument: draft!.customerDocument,
-      technician: draft!.technician,
-    };
+    const { id, technician, customerId, customerName, customerDocument } = draft!;
+    const order = { id, store: store.id, items, discount, technician };
     setNoConnection(false);
-    if (offline) return setMessage(offline.receive(order, subtotal, total));
     setMessage("");
+    if (!customer) return openCustomers(true);
+    if (offline) return setMessage(offline.receive({ ...order, customerName, customerDocument }, subtotal, total));
     startTransition(async () => {
       try {
-        const result = await saveOrder(order);
+        const result = await saveOrder({ ...order, customer: customerId! });
         if (!result.ok) return setMessage(result.message);
         if (editing) return router.push(after);
         toast(`Pedido ${result.number} enviado para o caixa.`);
@@ -181,7 +189,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
             </ul>
           </div>
           <div className="grid shrink-0 gap-1 border-t border-line px-3 pb-2 pt-3">
-            <div ref={customerButton}><CustomerButton customer={draft} onOpen={() => setCustomers({ open: true, turn: customers.turn + 1 })} onChange={change} /></div>
+            <div ref={customerButton}><CustomerButton customer={customer} onOpen={() => openCustomers(false)} /></div>
             <div className="flex items-center justify-between gap-3 px-1">
               <label className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-medium">
                 <input
@@ -204,7 +212,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
               <span className="text-sm text-white/80">Total</span>
               <span className="text-[28px] font-bold leading-none tracking-[-0.03em] tabular-nums">{formatMoney(total)}</span>
             </p>
-            <button className="btn w-full bg-white text-accent-strong hover:bg-accent-soft focus-visible:outline-white md:min-h-11 md:text-[15px]" onClick={send} disabled={pending}>
+            <button ref={sendButton} className="btn w-full bg-white text-accent-strong hover:bg-accent-soft focus-visible:outline-white md:min-h-11 md:text-[15px]" onClick={send} disabled={pending}>
               {pending ? "Enviando…" : offline ? "Receber" : editing ? "Salvar pedido" : "Enviar para o caixa"}
             </button>
           </div>
@@ -215,8 +223,7 @@ export function OrderBuilder({ store, stores, technicianDiscount, after, editing
       {noConnection && !editing && <a className="btn btn-quiet mx-3 mb-3" href="/sem-internet">Vender sem internet</a>}
       </div>
       <CustomerSheet
-        {...customers} chosen={draft?.customerId} offline={Boolean(offline)} onClose={closeCustomers}
-        onChoose={(customer) => { change(customer); closeCustomers(); }}
+        open={customers.open} turn={customers.turn} missing={customers.missing} chosen={draft?.customerId} offline={Boolean(offline)} onClose={() => closeCustomers()} onChoose={closeCustomers}
       />
     </section>
   );

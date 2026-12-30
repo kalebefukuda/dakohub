@@ -11,6 +11,7 @@ create temp table t as select
   (select id from public.parts where code = '00102') b,
   (select id from public.parts where code = '00112') z;
 grant select on t to authenticated, anon;
+insert into public.customers (id, name, document, created_by) values ('30000000-0000-0000-0000-00000000000a', 'Ana', '52998224725', 'x');
 update public.stock set quantity = 10 where part_id in (select a from t union select b from t);
 insert into public.part_taxes (part_id, ncm) select b, '00000000' from t on conflict (part_id) do update set ncm = excluded.ncm;
 create function pg_temp.o(n int) returns uuid language sql as $$ select ('10000000-0000-0000-0000-00000000000' || n)::uuid $$;
@@ -27,29 +28,29 @@ select pg_temp.login('b');
 select lives_ok($$ select public.save_order(pg_temp.o(1), 1::smallint,
   (select jsonb_build_array(
     jsonb_build_object('part_id', a, 'quantity', 2, 'source_store_id', 1, 'unit_price', 1),
-    jsonb_build_object('part_id', b, 'quantity', 1, 'source_store_id', 2)) from t), 10, ' Ana ', '') $$, 'employee creates an order');
+    jsonb_build_object('part_id', b, 'quantity', 1, 'source_store_id', 2)) from t), '30000000-0000-0000-0000-00000000000a', 10) $$, 'employee creates an order');
 select is((select total from public.orders where id = pg_temp.o(1)), 108.50, 'price comes from the register, not from the device');
-select is((select customer_name from public.orders where id = pg_temp.o(1)), 'Ana', 'customer name is trimmed');
+select is((select customer_name from public.orders where id = pg_temp.o(1)), 'Ana', 'customer name comes from the register');
 select is(pg_temp.qty((select a from t), 1), 10::numeric, 'an unpaid order does not touch stock');
 select is(public.save_order(pg_temp.o(1), 1::smallint, (select jsonb_build_array(
     jsonb_build_object('part_id', a, 'quantity', 2, 'source_store_id', 1),
-    jsonb_build_object('part_id', b, 'quantity', 1, 'source_store_id', 2)) from t), 10),
+    jsonb_build_object('part_id', b, 'quantity', 1, 'source_store_id', 2)) from t), '30000000-0000-0000-0000-00000000000a', 10),
   (select number from public.orders where id = pg_temp.o(1)), 'sending twice keeps the same order');
 select is((select count(*)::int from public.order_items where order_id = pg_temp.o(1)), 2, 'and does not repeat items');
-select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 5) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a', 5) $$,
   '42501', null, 'employee discount has a limit');
-select lives_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 4.50, null, null, true) $$,
+select lives_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a', 4.50, true) $$,
   'a technician gets 20%');
 select is((select technician from public.orders where id = pg_temp.o(3)), true, 'and the order says so');
-select throws_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), 4.51, null, null, true) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(3), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a', 4.51, true) $$,
   '42501', null, 'but not more than that');
 select throws_ok('select public.set_discounts(50, 50)', '42501', null, 'employee cannot change the discounts');
-select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', z, 'quantity', 1)) from t)) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', z, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a') $$,
   '22023', null, 'a part without price needs one');
-select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, '[]') $$, '22023', null, 'empty order refused');
-select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', -1)) from t)) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, '[]', '30000000-0000-0000-0000-00000000000a') $$, '22023', null, 'empty order refused');
+select throws_ok($$ select public.save_order(pg_temp.o(2), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', -1)) from t), '30000000-0000-0000-0000-00000000000a') $$,
   '22023', null, 'negative quantity refused');
-select throws_ok($$ select public.save_order(pg_temp.o(2), 2::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t)) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(2), 2::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a') $$,
   '42501', null, 'employee cannot sell for the other store');
 select throws_ok('update public.orders set total = 1', '42501', null, 'no direct order write');
 select throws_ok($$ insert into public.cash_entries (store_id, session_id, category, method, amount, actor_name) values (1, 1, 'expense', 'cash', -1, 'x') $$,
@@ -68,7 +69,7 @@ select is(array[pg_temp.qty((select b from t), 1), pg_temp.qty((select b from t)
 select is((select sum(amount) from public.cash_entries where order_id = pg_temp.o(1)), 108.50, 'cash book gets the sale');
 select is((select status::text from public.invoices where order_id = pg_temp.o(1)), 'blocked', 'doubtful NCM blocks the receipt');
 select is((select array_length(blocked_parts, 1) from public.invoices where order_id = pg_temp.o(1)), 1, 'and says which part');
-select throws_ok($$ select public.save_order(pg_temp.o(1), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t)) $$,
+select throws_ok($$ select public.save_order(pg_temp.o(1), 1::smallint, (select jsonb_build_array(jsonb_build_object('part_id', b, 'quantity', 1)) from t), '30000000-0000-0000-0000-00000000000a') $$,
   '22023', null, 'a paid order cannot change');
 select throws_ok($$ select public.cancel_order(pg_temp.o(1), ' ') $$, '22023', null, 'undoing a paid sale needs a reason');
 

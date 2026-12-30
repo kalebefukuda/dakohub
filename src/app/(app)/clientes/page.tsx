@@ -48,15 +48,15 @@ export default async function CustomersPage({ searchParams }: PageProps<"/client
           <Table
             columns={[
               { label: "Cliente" },
-              { label: "Telefone", width: "w-44", wide: true, icon: Phone },
               { label: "CPF ou CNPJ", width: "w-52", wide: true, icon: IdCard },
+              { label: "Telefone", width: "w-44", wide: true, icon: Phone },
               { label: "Última compra", width: "w-44", wide: "xl", icon: CalendarDays },
               ...(owner ? [{ label: "Apagar", width: "w-14", silent: true }] : []),
             ]}
           >
             {rows.map((customer) => {
               const phone = customer.phone && formatPhone(customer.phone);
-              const document = customer.document && formatDocument(customer.document);
+              const document = formatDocument(customer.document);
               return (
                 <Row key={customer.id} link>
                   <Cell>
@@ -70,11 +70,11 @@ export default async function CustomersPage({ searchParams }: PageProps<"/client
                           <CustomerFields start={startFrom(customer)} />
                         </ActionForm>
                       </Dialog>
-                      {(phone || document) && <Sub phone>{[phone, document].filter(Boolean).join(" · ")}</Sub>}
+                      <Sub phone>{[document, phone].filter(Boolean).join(" · ")}</Sub>
                     </Lead>
                   </Cell>
+                  <Cell wide>{document}</Cell>
                   <Cell wide>{phone ?? "—"}</Cell>
-                  <Cell wide>{document ?? "—"}</Cell>
                   <Cell wide="xl">{customer.last_purchase_at ? formatDateTime(customer.last_purchase_at) : "—"}</Cell>
                   {owner && (
                     <Cell>

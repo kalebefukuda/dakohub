@@ -82,8 +82,8 @@ function Sell({ access, copy }: Device) {
     if (order.discount < 0 || total <= 0) return "O desconto não pode ser maior que o pedido.";
     const limit = order.technician ? Math.max(copy.employeeLimit, copy.technicianDiscount) : copy.employeeLimit;
     if (access.limited && order.discount > percentOf(subtotal, limit)) return `O desconto máximo é de ${formatQuantity(limit)}%.`;
-    const document = order.customerDocument.trim() ? parseDocument(order.customerDocument) : "";
-    if (document === null) return "O CPF ou CNPJ não confere. Corrija ou deixe em branco.";
+    const document = parseDocument(order.customerDocument);
+    if (document === null) return "O CPF ou CNPJ do cliente não confere.";
     setUnpaid({ order: { ...order, customerDocument: document }, total });
     return "";
   }

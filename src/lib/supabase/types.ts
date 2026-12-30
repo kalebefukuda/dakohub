@@ -141,14 +141,14 @@ isOneToOne: false
                   ]
                 },"customers": {
                   Row: {
-                    "created_at": string,"created_by": string,"document": string | null,"id": string,"name": string,"phone": string | null,"search_text": string
+                    "created_at": string,"created_by": string,"document": string,"id": string,"name": string,"phone": string | null,"search_text": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"document"?: string | null,"id"?: string,"name": string,"phone"?: string | null,"search_text"?: never
+                    "created_at"?: string,"created_by": string,"document": string,"id"?: string,"name": string,"phone"?: string | null,"search_text"?: never
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"document"?: string | null,"id"?: string,"name"?: string,"phone"?: string | null,"search_text"?: never
+                    "created_at"?: string,"created_by"?: string,"document"?: string,"id"?: string,"name"?: string,"phone"?: string | null,"search_text"?: never
                   }
                   Relationships: [
                     
@@ -640,10 +640,10 @@ isOneToOne: false
 { Args: { "p_amount": number,"p_description": string,"p_due_on": string,"p_id"?: string,"p_store": number,"p_supplier_name"?: string }; Returns: undefined
                            },
 "save_customer":
-{ Args: { "p_document"?: string,"p_id"?: string,"p_name": string,"p_phone"?: string }; Returns: string
+{ Args: { "p_document": string,"p_id"?: string,"p_name": string,"p_phone"?: string }; Returns: string
                            },
 "save_order":
-{ Args: { "p_customer"?: string,"p_customer_document"?: string,"p_customer_name"?: string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number,"p_technician"?: boolean }; Returns: number
+{ Args: { "p_customer": string,"p_discount"?: number,"p_id": string,"p_items": Json,"p_store": number,"p_technician"?: boolean }; Returns: number
                            },
 "save_part":
 { Args: { "p_active": boolean,"p_barcode": string,"p_code": string,"p_cost": number,"p_group": string,"p_id": string,"p_manufacturer_code": string,"p_name": string,"p_notes": string,"p_price": number,"p_unit": string }; Returns: string

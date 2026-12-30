@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/types";
 
-export type CustomerRow = { id: string; name: string; phone: string | null; document: string | null; last_purchase_at: string | null; total: number };
+export type CustomerRow = { id: string; name: string; phone: string | null; document: string; last_purchase_at: string | null; total: number };
 
 /** By any part of the name, the phone or the document. Without a text, who came last is first. */
 export async function findCustomers(supabase: SupabaseClient<Database>, query: string, limit = 30, offset = 0) {

@@ -44,7 +44,7 @@ White page, thin lines and one accent (the brand blue). The sign-in screen is th
   On a phone the list and the order take turns.
 - A line of the order only says where the part leaves from when it is **not** the store in use, or when the store has too few. Otherwise
   "Pegar na Filial" shows up with the mouse over the line. With one left, the minus of `Quantity` is the bin.
-- The customer is picked in `CustomerSheet`, which slides over the order: search, register, or use a name or document only for that order.
+- The customer is picked in `CustomerSheet`, which slides over the order: search or register. Sending an order without one opens it.
 - Filters over that list are `FilterMenu`: one button each, which shows what is chosen, as in LíderHub. Kalebe turned down
   a column of groups, loose checkboxes and a view of cards with photos. Both stores' stock stays in sight.
 - On a phone a table keeps at most the name and one or two numbers; mark the other columns `wide` and repeat what matters in `Sub phone`.
@@ -96,7 +96,10 @@ Accounting (holds steps 5 and 6). On 2026-12-28 Kalebe had sent the ones on card
 ## Customers
 
 - One register for both stores, seen by the owner and employees. The accountant does not see it. Anyone at the counter registers or corrects; only the owner erases.
-- An order with a registered customer takes the name and the document from the register, and keeps its own copy. Offline sales have only the typed name and document.
+- **Every order needs a customer, and every customer needs a CPF or CNPJ** (Kalebe, 2026-12-30). The phone is optional. The database refuses an order without one.
+- The order takes the name and the document from the register and keeps its own copy.
+- Without internet the register is out of reach, so the name and document are typed. When the sale arrives, the document finds the customer or registers a new one.
+  A sale already paid is never refused for not having one.
 - Nothing about discount for a customer was decided. Kalebe said it may come later.
 - Repairs still have their own name and phone, not linked to the register.
 

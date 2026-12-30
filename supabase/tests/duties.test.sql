@@ -5,9 +5,11 @@ create function pg_temp.login(n text) returns void language sql as $$
   select set_config('request.jwt.claims',
     json_build_object('sub', '00000000-0000-0000-0000-00000000000' || n, 'role', 'authenticated')::text, true),
     set_config('role', 'authenticated', true) $$;
+insert into public.customers (id, name, document, created_by) values ('30000000-0000-0000-0000-00000000000a', 'Ana', '52998224725', 'x');
 create function pg_temp.save() returns bigint language sql as $$
   select public.save_order('20000000-0000-0000-0000-000000000001', 1::smallint,
-    (select jsonb_build_array(jsonb_build_object('part_id', id, 'quantity', 1)) from public.parts where code = '00102')) $$;
+    (select jsonb_build_array(jsonb_build_object('part_id', id, 'quantity', 1)) from public.parts where code = '00102'),
+    '30000000-0000-0000-0000-00000000000a') $$;
 grant execute on function pg_temp.save() to authenticated;
 
 select pg_temp.login('f');
